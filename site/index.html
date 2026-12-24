@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Untilup: the break alarm that waits for your meeting</title>
+<meta name="description" content="An iPhone alarm for movement breaks. It holds the break until your meeting is over, then rings and comes back until you have moved.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The break alarm that waits for your meeting">
+<meta property="og:description" content="Then it rings, and comes back until you have moved. For iPhone.">
+<!-- Needs a full address. Change it when the site has its own domain. -->
+<meta property="og:image" content="https://symonbaikov.github.io/untilup/pictures/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* Colours are those of the app, tools/design/tokens.json. Nothing here comes from another server. */
+@font-face { font-family: Manrope; src: url(manrope.ttf) format("truetype"); font-weight: 200 800; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --bg: #fafaf8; --surface: #efefeb; --border: #dcdbd5; --text: #1a1a18; --muted: #57564f;
+  --accent: #ff6a1a; --on-accent: #1a1a18; --ink: #b03f00; --earned: #1a1a18; --on-earned: #ff8a4a;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111110; --surface: #1e1e1c; --border: #363633; --text: #f5f4f0; --muted: #b9b8b0; --ink: #ff8a4a; --earned: #45230f; --on-earned: #ffa06e; }
+}
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--text); font: 500 1.0625rem/1.6 Manrope, system-ui, sans-serif; }
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+header.wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 1.5rem; padding-bottom: 1.5rem; }
+.brand { display: flex; align-items: center; gap: .75rem; font-weight: 800; font-size: 1.25rem; color: var(--text); text-decoration: none; }
+.brand img { width: 2.5rem; height: 2.5rem; }
+a { color: var(--ink); text-underline-offset: .2em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6.5vw, 4.25rem); font-weight: 800; }
+h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 1.5rem; }
+h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: .5rem; }
+section { padding: 3.5rem 0; }
+.muted { color: var(--muted); }
+.button { display: inline-block; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; padding: 1rem 2rem; border-radius: 999px; }
+.button:focus-visible { border-radius: 999px; }
+.small { font-size: .9375rem; }
+.hero { display: grid; gap: 2.5rem; padding-top: 2rem; }
+.hero p { font-size: 1.1875rem; margin: 1.5rem 0 2rem; max-width: 34rem; }
+.hero .small { font-size: .9375rem; margin: 1rem 0 0; }
+/* The top of a real screen. The rest of it is empty. */
+.phone { border: 10px solid #1a1a18; border-bottom: 0; border-radius: 3rem 3rem 0 0; overflow: hidden; width: min(100%, 21rem); margin: 0 auto; outline: 1px solid var(--border); }
+.phone img { display: block; width: 100%; height: auto; aspect-ratio: 460 / 415; object-fit: cover; object-position: top; }
+.phone.tall { border-bottom: 10px solid #1a1a18; border-radius: 3rem; }
+.phone.tall img { aspect-ratio: auto; }
+.grid { display: grid; gap: 1rem; list-style: none; padding: 0; }
+.card { background: var(--surface); border-radius: 1.5rem; padding: 1.5rem; }
+.steps { counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step); display: block; font-size: 1.75rem; font-weight: 800; color: var(--ink); line-height: 1.2; margin-bottom: .5rem; }
+.pair { display: grid; gap: 2rem; justify-items: center; margin-top: 3rem; }
+.lead { background: var(--earned); color: var(--on-earned); }
+.price { font-size: 3.5rem; font-weight: 800; line-height: 1; margin-bottom: 1rem; }
+details { border-top: 1px solid var(--border); padding: 1.1rem 0; }
+details:last-of-type { border-bottom: 1px solid var(--border); }
+summary { font-weight: 700; cursor: pointer; }
+details p { margin-top: .75rem; max-width: 46rem; }
+.end { text-align: center; padding-bottom: 5rem; }
+.end p { margin-bottom: 2rem; }
+footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+@media (min-width: 48rem) {
+  .hero { grid-template-columns: 1.25fr 1fr; align-items: end; }
+  .hero > div:first-child { padding-bottom: 3rem; }
+  .three { grid-template-columns: repeat(3, 1fr); }
+  .two { grid-template-columns: repeat(2, 1fr); }
+  .pair { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="./"><img src="icon.svg" alt=""> Untilup</a>
+  <a href="https://github.com/symonbaikov/untilup">Source code</a>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>The break alarm that waits for your meeting</h1>
+      <p>For people who sit at a desk and ignore gentle reminders. Untilup holds your break until the meeting is over. Then it rings, and comes back until you have moved.</p>
+      <a class="button" href="https://github.com/symonbaikov/untilup">See it on GitHub</a>
+      <p class="small muted">For iPhone with iOS 26. Not in the App Store yet: today you build it yourself.</p>
+    </div>
+    <div class="phone"><img src="pictures/hold.png" width="660" height="1434" alt="Today in Untilup: Busy in your calendar. Quiet until the meeting ends. Then your break comes."></div>
+  </section>
+
+  <section>
+    <h2>Why breaks do not happen</h2>
+    <ul class="grid two">
+      <li class="card"><h3>Gentle reminders fade</h3><p>A quiet banner is easy to swipe away, and soon you stop seeing it.</p></li>
+      <li class="card"><h3>Strict ones pick the wrong moment</h3><p>An alarm does not know that you are presenting. So you switch it off, and it stays off.</p></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="grid three steps">
+      <li class="card"><h3>Say when you work</h3><p>Your days, your hours, and how often you want to get up.</p></li>
+      <li class="card"><h3>It rings, or it waits</h3><p>The iPhone's own alarm rings, also in silent mode and with the app closed. If you are in a meeting, it waits for the end.</p></li>
+      <li class="card"><h3>You move, it stops</h3><p>Ten squats, ten push-ups, both, or a hundred steps. Walk away from it, and it comes back.</p></li>
+    </ol>
+    <div class="pair">
+      <div class="phone tall"><img src="pictures/set.png" width="660" height="1434" loading="lazy" alt="A set: 3 of 10 squats counted, with a stick figure in place of a person"></div>
+      <div class="phone tall"><img src="pictures/bolt.png" width="660" height="1434" loading="lazy" alt="Set finished: 10 squats logged, and a small fire boar is glad about it"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What is different</h2>
+    <ul class="grid two">
+      <li class="card lead"><h3>It knows about meetings</h3><p>Let it read your calendar, or tap "I'm in a meeting" for 30, 60 or 90 minutes. The break comes when the meeting ends, unless your work day is over by then.</p></li>
+      <li class="card"><h3>You are never stuck with the camera</h3><p>If it sees no rep for 20 seconds, you can count them yourself and the break is done.</p></li>
+      <li class="card"><h3>No squats today? Walk</h3><p>A hundred steps count as a break. No camera and no floor needed.</p></li>
+      <li class="card"><h3>Nothing leaves your phone</h3><p>No account, no ads, no tracking. The app has no code that uses the network, and the code is open, so you can check.</p></li>
+      <li class="card"><h3>You can test the alarm</h3><p>"Ring in one minute" in Settings shows that it really rings, before you rely on it.</p></li>
+      <li class="card"><h3>One bad day does not end it</h3><p>Good days earn a freeze that saves your streak. If you do not like streaks, hide them.</p></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Price</h2>
+    <div class="card">
+      <p class="price">Free</p>
+      <p>Everything is in it. There is nothing to buy in the app, no trial that runs out, and no ads.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <details><summary>Does the camera record me?</summary><p>No. Each picture is looked at once on the phone to find your shoulders, hips and knees, and then dropped. The camera runs during a set only. The microphone is never used. <a href="https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md">What is kept, line by line</a>.</p></details>
+    <details><summary>What if a meeting is added at the last minute?</summary><p>The calendar is read when you open the app or answer an alarm. A meeting added after that can still be interrupted. For that there is a meeting pass, twice a day.</p></details>
+    <details><summary>Does it notice when I am on the phone?</summary><p>No. It knows the busy times in your calendar and what you tell it, nothing else.</p></details>
+    <details><summary>Can I stop it without moving?</summary><p>Yes. "Stop and skip" ends the alarm. The break then counts as skipped. If nobody answers for five minutes, it counts as missed.</p></details>
+    <details><summary>What if I get a new phone?</summary><p>Your history is on your iPhone only. The iPhone's own backup includes it. If you delete the app without a backup, the history is gone. That is the price of having no account.</p></details>
+    <details><summary>Is there an app for Android or Apple Watch?</summary><p>No. Only iPhone.</p></details>
+  </section>
+
+  <section class="end">
+    <h2>Up, once the meeting is over</h2>
+    <p>The code is open. Build it for your iPhone, or watch the project to hear when it is in the App Store.</p>
+    <a class="button" href="https://github.com/symonbaikov/untilup">See it on GitHub</a>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap small muted">
+    <span>© 2026 Symon Baikov</span>
+    <a href="https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md">Privacy</a>
+    <a href="https://github.com/symonbaikov/untilup/issues">Questions and mistakes</a>
+  </div>
+</footer>
+</body>
+</html>
