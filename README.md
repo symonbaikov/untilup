@@ -1,6 +1,6 @@
-<p align="center"><img src="tools/icon/favicon-180.png" width="96" alt="Untilup: a black bolt on orange"></p>
+<p align="center"><img src="docs/pictures/logo.svg" width="160" alt="Untilup: a black bolt on orange"></p>
 
-# Untilup
+<h1 align="center">Untilup</h1>
 
 An alarm for movement breaks, for iPhone. It rings while you sit at your desk, and comes back until you have done your set:
 ten squats, ten push-ups, both, or a hundred steps. The camera counts for you.
