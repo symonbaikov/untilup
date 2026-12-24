@@ -1,0 +1,7 @@
+// A stand-in, enough for the simulator. For a phone put your own two lines into Local.xcconfig,
+// see Local.xcconfig.example: the id has to be yours, and Apple gives each id to one team only.
+BUNDLE_ID = com.example.untilup
+APP_GROUP = group.$(BUNDLE_ID)
+
+// Not committed.
+#include? "Local.xcconfig"

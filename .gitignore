@@ -1,0 +1,8 @@
+# The Xcode project is generated from ios/project.yml
+*.xcodeproj
+.build/
+.swiftpm/
+DerivedData/
+ios/Generated/
+ios/Local.xcconfig
+.DS_Store

@@ -1,0 +1,3 @@
+// Copy to Local.xcconfig. Both are yours and stay on your computer.
+DEVELOPMENT_TEAM = YOURTEAMID
+BUNDLE_ID = com.yourname.untilup

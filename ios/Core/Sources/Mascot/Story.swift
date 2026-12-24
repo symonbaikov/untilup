@@ -1,0 +1,100 @@
+import CoreGraphics
+import Foundation
+
+/// What the boar does. Each is a small story of its own: docs/boar.md.
+public enum Story: String, CaseIterable, Sendable {
+    // Any set.
+    case dash, squat, pushup, chase
+    // A certain one.
+    case trot, lift, rekindle, bolt, perfect, snow, rocket, bar, medal
+    // On Today.
+    case sleep, thaw
+
+    /// Then he only stands there and breathes.
+    public var length: Double { script.length }
+    public var isLoop: Bool { script.isLoop }
+
+    /// Seconds he goes on breathing. After that nothing moves, and nothing costs power.
+    public static let idle = 24.0
+    public var end: Double { (isLoop ? 0 : length) + Self.idle }
+
+    /// Everything to draw at this time. `reach` is how far from the middle he is out of sight; `mane` how high it
+    /// stands in this story, 1 being as he was drawn.
+    public func frame(at time: Double, reach: Double, mane: Double = 1) -> (pose: BoarPose, props: [Prop]) {
+        let script = script, calm = 1 - ramp(time, end - 1.5, end)
+        let time = isLoop ? time.truncatingRemainder(dividingBy: length) : time
+        var pose = script.pose(at: time, reach: reach, calm: calm)
+        let props = script.props(time, pose, reach)
+        pose[.flame] *= mane
+        return (pose, props)
+    }
+
+    /// One picture for all of it.
+    public func picture(mane: Double = 1) -> (pose: BoarPose, props: [Prop]) {
+        frame(at: script.still, reach: 400, mane: mane)
+    }
+
+    private static let scripts: [Story: Script] = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.write()) })
+    var script: Script { Self.scripts[self]! }
+
+    private func write() -> Script {
+        switch self {
+        case .dash: Self.dash()
+        case .squat: Self.squat()
+        case .pushup: Self.pushup()
+        case .chase: Self.chase()
+        case .trot: Self.trot()
+        case .lift: Self.lift()
+        case .rekindle: Self.rekindle()
+        case .bolt: Self.bolt()
+        case .perfect: Self.perfect()
+        case .snow: Self.snow()
+        case .rocket: Self.rocket()
+        case .bar: Self.bar()
+        case .medal: Self.medal()
+        case .sleep: Self.sleep()
+        case .thaw: Self.thaw()
+        }
+    }
+}
+
+// MARK: - Things that fly
+
+/// The same picture every time: no dice.
+func chance(_ i: Int, _ salt: Int) -> Double {
+    let x = sin(Double(i) * 127.1 + Double(salt) * 311.7) * 43758.5453
+    return x - x.rounded(.down)
+}
+
+/// Thrown from one place, or from all over an area, and down again by their weight.
+func burst(
+    _ kind: Prop.Kind, _ count: Int, at start: Double, from place: CGPoint, now: Double, speed: Double, up: Double = 1, fall: Double = 700,
+    lasts: Double = 0.75, size: Double = 1, area: CGSize = .zero, spread: Double = 1, side: Double = 0, isBehind: Bool = false, salt: Int = 0
+) -> [Prop] {
+    guard now > start, now < start + lasts * 1.2 else { return [] }
+    return (0..<count).compactMap { i in
+        let life = lasts * (0.75 + 0.45 * chance(i, salt + 1)), t = now - start
+        guard t < life else { return nil }
+        let angle = (Double(i) + 0.5) / Double(count) * 2 - 1 + (chance(i, salt + 2) - 0.5) * 0.35
+        let v = speed * (0.6 + 0.6 * chance(i, salt + 3))
+        let x = Double(place.x) + angle * area.width + (angle * spread + side) * v * t * (1 - 0.25 * t / life)
+        let y = Double(place.y) + (chance(i, salt + 6) - 0.5) * 2 * area.height - (up * v * (1 - 0.45 * abs(angle)) * t - fall / 2 * t * t)
+        let large = size * (0.6 + 0.7 * chance(i, salt + 4))
+        // It lies on the ground then, not in it.
+        return Prop(
+            kind: kind, at: CGPoint(x: x, y: min(y, BoarPose.ground - 5 * large)), size: large * ramp(t, -0.05, 0.08),
+            turn: (chance(i, salt + 5) - 0.5) * 720 * t, opacity: 1 - ramp(t, life * 0.55, life), isBehind: isBehind)
+    }
+}
+
+/// Dust from under the feet: it swells, drifts and is gone.
+func puffs(_ count: Int, at start: Double, over: Double, now: Double, side: Double = 1, size: Double = 1, place: (Double) -> CGPoint) -> [Prop] {
+    (0..<count).compactMap { i in
+        let born = start + over * Double(i) / Double(max(1, count - 1)), life = 0.45 + 0.2 * chance(i, 11), t = now - born
+        guard t > 0, t < life else { return nil }
+        let u = t / life, from = place(born)
+        return Prop(
+            kind: .dust, at: CGPoint(x: from.x + side * (26 * u + 12 * chance(i, 12)), y: from.y - 4 - (10 + 14 * chance(i, 13)) * u),
+            size: size * (0.45 + 0.85 * ramp(u, -0.2, 0.8)), opacity: 0.75 * (1 - ramp(u, 0.35, 1)), isBehind: i % 2 == 0)
+    }
+}

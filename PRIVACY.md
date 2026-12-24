@@ -1,0 +1,23 @@
+# Privacy
+
+Untilup keeps what it knows on your phone. It has no server, no account, no analytics and no advertisements, and no code that uses the network.
+
+| what | what for | what is kept |
+| --- | --- | --- |
+| Camera | counts squats and push-ups during a set | the number. Pictures and the places of your joints are used at once and dropped |
+| Motion | counts your steps during a walk | the number of steps, up to a hundred for each walk |
+| Calendar, only if you switch it on | lets a break wait until a meeting is over | start and end of the times you are busy. No titles, places or people. Nothing in the calendar is changed |
+| Alarms | rings when it is time | your work days, hours and interval |
+
+Also kept: when each break was due and how it ended, your medals and your settings.
+
+**Where it is.** In one file in the app's own storage. The backup of your iPhone, in iCloud or on a computer, includes it when backups are on. That is
+between you and Apple; we cannot see it.
+
+**How to delete it.** Delete the app. That deletes the history, too, except in backups you have made.
+
+**Without permissions.** Each of them can be refused, and all but the alarms can be done without: count by hand, or leave the calendar off.
+
+**For developers.** Debug builds also write a text file about alarms and steps on the phone. Builds for release do not.
+
+If this ever changes, for instance with a history kept in your iCloud, it will be written here first. Questions: open an issue.

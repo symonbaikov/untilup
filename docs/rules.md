@@ -1,0 +1,71 @@
+# Rules
+
+How Untilup counts. The code that does it is in `ios/Core`, and the tests there hold it to this.
+
+A break is due at a **slot**. The words in `code` are the ones in the database.
+
+| rule | definition |
+| --- | --- |
+| slots | fixed grid from work start, every interval, strictly before work end. First slot = start + interval |
+| "Start now" | takes the next slot of today early. With no slot left, creates a `manual` break (reps count, not part of the day's total). Leaving before the slot's time deletes the row and the slot rings as planned |
+| grace window | 90 s without progress: starts when the alert is stopped or the mission opens, restarts on every counted rep |
+| empty day | a work day with zero slots is treated as a non-work day |
+| day counts | on a work day: at least one completed, and either (completed + busy_skip) / slots >= 50% or every slot after the day's last restart completed or busy_skip |
+| restart | the hours, days or interval changed, or time off ended, with breaks still left that day. Another exercise or a repair is none |
+| another phone, from a backup | the history is as it was, no alarm is set and alarms may have to be allowed again: Today says so until they are. Breaks since the backup are neither done nor missed: those days end no streak, use no freeze and are empty in the calendar. The day of the backup can still count, by all its breaks, and the day of the restore by those that were left |
+| what is a restored file | the number the file system gave `breaks.sqlite` is kept in it (`file_home`). A copy has another one. Not a marker outside the backup: Apple calls that flag guidance only. Whoever moves the file one day has to rename it, not copy it. A backup from before schema v8 has no number: its days are missed as before |
+| finished day | it counts and no slot is left. A changed schedule then starts the next day: today gets no new slots and no new alarms |
+| time off | a switch. Nothing rings and no slot is missed. The day it begins cannot break the streak, also when an alarm was missed that morning |
+| day streak | consecutive work days that count. Non-work days and time off neither add nor break. Today cannot break it until it ends. A missed work day uses a freeze if there is one, and leaves the streak as it was; without one it ends it. Before `schedule.freezes_from` an older rule holds: the first missed work day of a month passes |
+| bolts and freezes | not stored, worked out with the streak. A day that counts gives 1 bolt, a full day 2; 10 bolts make a freeze by themselves, 2 at most, and a full stock gathers none. Everybody begins with 1 freeze. A frozen day is a missed one for the week and all medals |
+| hidden streaks | a switch in Settings: no day or rep streak on Today, Progress and after a break. Both are still counted, and medals, the calendar and the bars stay |
+| a day in the calendar | started: a break done, but it does not count. Counts: as above. Full: every slot completed or passed |
+| more than last week or month | said only when there is more, compared up to the same day, and never when either period has time off or began before the app was used |
+| last week and the year | sums of camera-counted reps, like lifetime reps. The year shows from 15 December to 31 January with at least 10 days that count |
+| rep streak | reps from completed breaks since the last `skipped` or `missed` break; best = highest ever |
+| lifetime reps | sum over completed breaks |
+| counted by hand | offered when the camera fails, or runs 20 s without a rep. Finishes the break, so it counts for the day and its streak, and shows in today's reps. Left out of the rep streak, lifetime reps and rep medals, but does not end a rep streak. The two week medals are about breaks, so it counts for them. Nothing limits it: who stands still for 20 s can tap the alarm away |
+| walk | the fourth choice for a break: 100 steps, counted by the phone, no camera. A break is a walk or a set, never both |
+| where steps count from | the first answer to the alarm (or "Start walking" when begun early), so who stops the alarm can walk off at once. Up to the moment the break is lost: 90 s without a new step plus 5 min. Later steps do not bring a lost break back |
+| steps | are no reps. A walk counts for the day, the day streak and the week medals; it neither adds to nor ends the rep streak, and gives nothing towards lifetime reps and rep medals. Capped at the target, shown on their own |
+| "I have walked" | offered a minute after the start, when no new step was counted for 20 s. Finishes the break like counting by hand. No steps are made up: the day keeps what the phone counted. Nothing limits it |
+| hold | a time in which nothing rings: 30, 60 or 90 minutes from Today, or a busy calendar event. Not past midnight. Not offered with a break open, during time off, without alarms, or when no break is left today. No second one while one runs |
+| held slot | a slot in a hold is no slot: it is not missed, not in the day's total and not in the countdown. A slot done early stays done |
+| due break | when a hold held at least one slot, one break is due at its end, unless the work day is over by then: nothing rings after work, and what was held is gone. It is a slot like any other: in the total, missed when nobody answers. It cannot be held by the hold it ends. The next slot is held too when it is less than 10 minutes later |
+| ending a hold early | what was held so far is due now; if nothing was, nothing is |
+| overlapping holds | are one, and so one break. Events that touch as well |
+| busy event | not all-day, not longer than 4 hours, not cancelled, not marked free, not declined by the user |
+| Perfect week | every slot on every work day of a Monday-Sunday week is completed or busy_skip, with at least one completed each day. Judged for the current week only. Time off is left out, but at least half of the work days have to be left |
+| 4-week streak | four weeks in a row in which every day with slots counts. Time off is left out; a week without slots is skipped |
+| medals in general | worked out from the whole history each time, so a new kind counts what was done before it, with the date it was done. Given once, never taken back. Shown after a break only when that break earned it |
+| rep medals | 100, 500, 1,000, 2,500, 5,000, 10,000 lifetime reps |
+| break medals | 1, 10, 50, 100, 250, 500, 1,000, 2,500 breaks done: sets, walks and extra ones, also counted by hand or ended with "I have walked" |
+| height | squats the camera counted, 40 cm each: Eiffel Tower 330 m, Burj Khalifa 828 m, Mont Blanc 4,806 m, Everest 8,849 m. No push-ups. |
+| distance | steps in finished walks, 70 cm each: 10 km, half marathon |
+| medal of the month | half of the month's work days count, in any order. Time off is not left out: half is little enough. Days before the first break and days to come are taken from today's schedule |
+| best day, best week | more breaks in a day than on any day before, after at least 5 days with a break; more camera reps in a Monday-Sunday week than in any before, after at least 2 weeks with reps. One medal per record day or week, given at the moment it is beaten; its number grows if the day gets better |
+| Back again | the first day that counts after 7 days or more without a break. Once. Not announced before |
+| After the meeting | a break that was held and done at or after its new time |
+| First ring | ten breaks whose alarm was answered exactly once. Those started early do not count |
+| Ahead | five breaks of the schedule finished before their time |
+| medals still to come | the next one of each kind, the nearest first. No reps or height for who only walks, no distance for who never does |
+
+Half of the breaks, five minutes and the grid of slots are choices. Ignoring an alarm and skipping it weigh the same for streaks.
+
+## A break, step by step
+
+The app does not run when an alarm fires: the system rings by itself. So a break is known from the first contact, a button of the alarm or the next look into the
+app, with the time it was due. A break nobody answered is known as missed only then.
+
+```
+scheduled --first contact after the slot time / "Start now"--> ringing (or mission, if started by hand)
+ringing   --Open / "Let's go"---------> mission   grace_until = now + 90 s
+mission   --targets reached------------> completed
+mission   --counted rep---------------> mission   grace_until = now + 90 s again
+mission   --grace_until passes---------> ringing   90 s with no rep; ring_count + 1, reps kept
+ringing | mission --busy skip (2/day)--> busy_skip
+ringing | mission --emergency stop-----> skipped
+ringing   --5 min unanswered, or next slot due--> missed   (decided at the next contact)
+```
+
+Never more than one break is open, and never more than two are passed in a day.

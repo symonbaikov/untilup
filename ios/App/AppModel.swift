@@ -1,0 +1,446 @@
+import Core
+import Mascot
+import Foundation
+import Storage
+
+/// What the screens show. Intents run in the app's process and share this instance.
+@MainActor @Observable
+final class AppModel {
+    private static var loaded: AppModel?
+
+    /// A failed start is not remembered: before the first unlock after a reboot the
+    /// database cannot be read, and an alarm may start the app then.
+    static func shared() throws -> AppModel {
+        if let loaded { return loaded }
+        let model = try AppModel()
+        loaded = model
+        return model
+    }
+
+    struct NoContainer: LocalizedError {
+        var errorDescription: String? { String(localized: "The app cannot reach its storage. Try installing it again.") }
+    }
+
+    enum BreakStep { case alarm, mission, done }
+
+    /// What the break that ended added.
+    enum Gain { case bolts, freeze }
+
+    /// Days a freeze was used for since the user last looked.
+    struct Freeze {
+        let days: [Int]
+        var isShown = false
+    }
+
+    private(set) var schedule: Schedule?
+    private(set) var today = DaySummary()
+    private(set) var totals = Totals()
+    /// Medals the break on screen earned.
+    private(set) var newAwards: [GivenAward] = []
+    private(set) var gain: Gain?
+    /// Stays on Today until it is closed, or the app is opened again.
+    private(set) var freeze: Freeze?
+    /// The break on screen. After the last rep it stays until the user leaves.
+    private(set) var current: BreakRecord?
+    private(set) var step = BreakStep.alarm
+    private(set) var alarmAccess = PermissionCard.Status.needed
+    private(set) var cameraAccess = PermissionCard.Status.needed
+    /// For walks, in the place of the camera.
+    private(set) var stepAccess = PermissionCard.Status.needed
+    private(set) var passesLeft = 0
+    /// Alarms had vanished and were set again. Until the user has read it.
+    var alarmsRestored = false
+    private(set) var missingAlarms = 0
+    private(set) var proof = AlarmProof()
+    var error: String?
+
+    /// The switch, and whether the phone lets us read the calendar.
+    private(set) var waitsForEvents = false
+    private(set) var calendarAccess = PermissionCard.Status.needed
+    private(set) var hidesStreaks = false
+    private(set) var hidesBoar = false
+    /// What the boar does about the break on screen.
+    private(set) var story = Story.dash
+
+    let service: AlarmService
+    private let store: BreakStore
+    private let calendar: any BusyTimes
+    private let steps: any StepCounter
+
+    private init() throws {
+        #if DEBUG
+        if let demo = Demo.current {
+            store = try demo.makeStore()
+            service = AlarmService(store: store, backend: try demo.prepare(store))
+            calendar = PretendBusyTimes()
+            steps = PretendSteps()
+            refresh()
+            if [.mission, .bolt, .both, .medal, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
+            if demo == .early { Task { await beginEarly() } }
+            if demo == .passed { useMeetingPass() }
+            return
+        }
+        #endif
+        guard let url = AppFiles.database else { throw NoContainer() }
+        store = try BreakStore(path: url.path)
+        if let restore = try store.lastRestore() { EventLog.add("put back from a backup, last at \(restore)") }
+        service = AlarmService(store: store, backend: SystemAlarms())
+        calendar = CalendarBusyTimes()
+        steps = SystemSteps()
+        refresh()
+    }
+
+    func makePoseSource() -> any PoseSource {
+        #if DEBUG
+        if Demo.current != nil { return ScriptedReps(exercises: current?.exercises ?? [], demo: Demo.current) }
+        #endif
+        return CameraPoseSource()
+    }
+
+    /// The app came to the front.
+    func activate() async {
+        if freeze?.isShown == true { freeze = nil }
+        await readSteps()
+        await attempt { try await service.contactRinging() }
+        await reconcile()
+    }
+
+    /// Catches up with what happened while nobody looked: breaks that passed, alarms
+    /// that vanished, another time zone.
+    func reconcile() async {
+        let isKnown = await readSteps()
+        await attempt {
+            if isKnown { service.cancel(try store.missAbandonedBreaks()) }
+            try store.recordMissedSlots()
+            try store.giveAwards()
+            try syncCalendar()
+            refresh()
+            if try await service.repair(translating: true) > 0 { alarmsRestored = true }
+        }
+        refresh()
+        // Only now: the breaks nobody answered are recorded.
+        await attempt {
+            guard freeze == nil, !hidesStreaks else { return }
+            let days = try store.newFreezes()
+            if !days.isEmpty { freeze = Freeze(days: days) }
+        }
+    }
+
+    /// The ice was on screen.
+    func noteFreezeShown() {
+        guard let day = freeze?.days.max(), freeze?.isShown == false else { return }
+        freeze?.isShown = true
+        do { try store.setFreezesShown(upTo: day) } catch { show(error) }
+    }
+
+    func closeFreeze() { freeze = nil }
+
+    func askForAlarms() async {
+        await attempt { try await service.ask() }
+        // With a schedule from a backup there are alarms to set at once.
+        await reconcile()
+    }
+
+    func askForCamera() async {
+        await CameraAccess.ask()
+        refresh()
+    }
+
+    /// The way of counting this exercise needs. Asked now, not when an alarm rings.
+    func askToCount(_ mission: Mission) async {
+        if mission == .walk {
+            if stepAccess == .needed { await askForSteps() }
+        } else if cameraAccess == .needed {
+            await askForCamera()
+        }
+    }
+
+    func askForSteps() async {
+        await steps.ask()
+        refresh()
+    }
+
+    func contact(_ alarmID: UUID, via button: String) async throws {
+        defer { refresh() }
+        // The answer has to find this alarm, so the steps leave it alone.
+        await readSteps(movesAlarm: false)
+        try await service.contact(alarmID, via: button)
+        // For people who answer alarms and never open the app otherwise.
+        await calendarChanged()
+    }
+
+    /// Returns false when alarms are not allowed. `startToday` also on a finished day.
+    func save(_ schedule: Schedule, startToday: Bool = false) async -> Bool {
+        defer { refresh() }
+        do {
+            try await service.save(schedule, startToday: startToday)
+            return true
+        } catch is AlarmService.Denied {
+            return false
+        } catch {
+            self.error = String(localized: "The alarms could not be set. Try again.")
+            return true
+        }
+    }
+
+    /// Time off: nothing rings, and the days do not count for the streak or the week.
+    func setTimeOff(_ off: Bool) async -> Bool {
+        guard var changed = schedule else { return true }
+        changed.enabled = !off
+        return await save(changed)
+    }
+
+    /// Asks for the calendar the first time. Refused, the switch stays off.
+    func setWaitsForEvents(_ waits: Bool) async {
+        if waits, calendar.access == .needed { await calendar.ask() }
+        await attempt { try store.setWaitsForEvents(waits && calendar.access == .granted) }
+        await calendarChanged()
+    }
+
+    /// They are still counted.
+    func setHidesStreaks(_ hides: Bool) {
+        do {
+            try store.setHidesStreaks(hides)
+            freeze = nil
+            // What froze while they were hidden is old news.
+            if let last = today.streak.frozen.last { try store.setFreezesShown(upTo: last) }
+        } catch { show(error) }
+        refresh()
+    }
+
+    func setHidesBoar(_ hides: Bool) {
+        do { try store.setHidesBoar(hides) } catch { show(error) }
+        refresh()
+    }
+
+    /// Higher with every day in a row.
+    var mane: Double { Story.mane(streak: hidesStreaks ? nil : today.streak.current) }
+
+    func calendarChanged() async {
+        await attempt {
+            try syncCalendar()
+            try await service.moveAlarms()
+        }
+        refresh()
+    }
+
+    private func syncCalendar() throws {
+        guard let end = Calendar.current.date(
+            byAdding: .day, value: BreakStore.daysAhead, to: Calendar.current.startOfDay(for: .now))
+        else { return }
+        try store.syncEvents(try store.waitsForEvents() ? calendar.between(.now, and: end) : [])
+    }
+
+    /// A test alarm a minute from now.
+    func testAlarm() async {
+        do { try await service.test() } catch {
+            self.error = String(localized: "The alarms could not be set. Try again.")
+        }
+        refresh()
+    }
+
+    /// Today's next break now, or an extra one. An alarm that rings already comes first.
+    func beginEarly() async {
+        await attempt { try await service.contactRinging() }
+        await attempt {
+            guard let start = try store.beginEarly() else { return }
+            refresh()
+            await attempt { try await service.moveAlarms() }
+            try await service.register(start.grace)
+        }
+        refresh()
+    }
+
+    /// "I'm in a meeting". An alarm that rings already comes first.
+    func hold(minutes: Int) async {
+        await attempt { try await service.contactRinging() }
+        await attempt {
+            _ = try store.beginHold(minutes: minutes)
+            refresh()
+            try await service.moveAlarms()
+        }
+        refresh()
+    }
+
+    /// The meeting is over sooner. A break that was held comes at once.
+    func endHold() async {
+        await attempt { try await service.contactRinging() }
+        await attempt {
+            let grace = try store.endHold()
+            refresh()
+            await attempt { try await service.moveAlarms() }
+            if let grace { try await service.register(grace) }
+        }
+        refresh()
+    }
+
+    func startSet() {
+        guard let id = current?.id else { return }
+        do {
+            guard let grace = try store.startMission(id) else { return refresh() }
+            step = .mission
+            refresh()
+            register(grace)
+        } catch { show(error) }
+    }
+
+    func count(_ exercise: Exercise, done: Int, byHand: Bool = false) {
+        guard let id = current?.id else { return }
+        do {
+            try take(try store.saveReps(id, exercise, done: done, byHand: byHand), for: id)
+        } catch { show(error) }
+    }
+
+    private func take(_ result: RepResult, for id: UUID) throws {
+        switch result {
+        case .saved(let grace):
+            refresh()
+            if let grace { register(grace) }
+        case .completed(let alarms):
+            service.cancel(alarms)
+            try finish(id)
+            refresh()
+        case .ignored: refresh()
+        }
+    }
+
+    /// While the walk is on screen. Ends with it, or when the phone does not count.
+    func countSteps() async {
+        if stepAccess == .needed { await askForSteps() }
+        guard let walk = current, walk.isWalk, let start = walk.startedAt else { return }
+        for await count in steps.updates(since: start) {
+            EventLog.add("\(count) steps after \(Int(Date.now.timeIntervalSince(start))) s")
+            do { try take(try store.saveSteps(walk.id, steps: count), for: walk.id) } catch { show(error) }
+        }
+        refresh()
+    }
+
+    /// Steps from while nobody looked. Before anything decides that the break was missed.
+    /// False when the phone gave no answer: then nobody knows, and the break waits for the next
+    /// look. Not for ever: an hour after its time it is missed.
+    @discardableResult private func readSteps(movesAlarm: Bool = true) async -> Bool {
+        var isKnown = true
+        await attempt {
+            guard let walk = try store.openBreak(), let time = walk.walkTime(until: .now), steps.access == .granted
+            else { return }
+            let moves = try movesAlarm && !service.isRinging
+            // An alarm does not wait long for it.
+            guard let count = await steps.steps(in: time, within: moves ? 5 : 2) else {
+                EventLog.add("no steps read: no answer")
+                isKnown = Date.now.timeIntervalSince(walk.lostAt ?? .now) > 3600
+                return
+            }
+            EventLog.add("\(count) steps read for \(Int(time.duration)) s")
+            try take(try store.saveSteps(walk.id, steps: count, movesAlarm: moves), for: walk.id)
+        }
+        return isKnown
+    }
+
+    func finishWalkByHand() {
+        guard let id = current?.id else { return }
+        do {
+            if let alarms = try store.finishWalkByHand(id) {
+                service.cancel(alarms)
+                try finish(id)
+            }
+        } catch { show(error) }
+        refresh()
+    }
+
+    func skip() {
+        do { service.cancel(try store.skipOpenBreaks()) } catch { show(error) }
+        refresh()
+        // A break that was started early gets its alarm back.
+        Task {
+            await attempt { try await service.moveAlarms() }
+            refresh()
+        }
+    }
+
+    func useMeetingPass() {
+        guard let id = current?.id else { return }
+        do {
+            if let alarms = try store.useMeetingPass(id) {
+                service.cancel(alarms)
+                try finish(id)
+            }
+        } catch { show(error) }
+        refresh()
+    }
+
+    /// Shows how the break ended.
+    private func finish(_ id: UUID) throws {
+        current = try store.record(id)
+        passesLeft = try store.passesLeft(for: id)
+        newAwards = try store.awards(for: id)
+        let wasPerfect = today.isPerfect, before = today.streak, summary = try store.summary(), now = summary.streak
+        gain = now.freezes > before.freezes ? .freeze : now.worth > before.worth ? .bolts : nil
+        if let current { story = Story(after: moment(current, before: before, now: summary, wasPerfect: wasPerfect)) }
+        step = .done
+    }
+
+    private func moment(_ record: BreakRecord, before: DayStreak, now: DaySummary, wasPerfect: Bool) -> Moment {
+        var moment = Moment(kind: record.isWalk ? .walk : record.exercises.count > 1 ? .both : record.exercises == [.pushups] ? .pushups : .squats)
+        moment.isExtra = record.isExtra
+        moment.isPerfect = now.isPerfect && !wasPerfect
+        moment.turn = Date.now.dayNumber + now.completed
+        for medal in newAwards.map(\.award) {
+            switch medal {
+            case .bestDay, .bestWeek: moment.isRecord = true
+            case .backAgain: moment.isBack = true
+            default: moment.hasMedal = true
+            }
+        }
+        guard !hidesStreaks else { return moment }
+        moment.hasFreeze = gain == .freeze
+        if now.streak.current > before.current {
+            moment.newStreak = now.streak.current
+            // It had been longer, and began again today.
+            if before.current == 0, now.streak.best > 1 { moment.isBack = true }
+        }
+        return moment
+    }
+
+    func leaveDone() {
+        current = nil
+        refresh()
+    }
+
+    private func refresh() {
+        do {
+            schedule = try store.schedule()
+            today = try store.summary()
+            alarmAccess = service.access
+            waitsForEvents = try store.waitsForEvents()
+            hidesStreaks = try store.hidesStreaks()
+            hidesBoar = try store.hidesBoar()
+            calendarAccess = calendar.access
+            cameraAccess = CameraAccess.status
+            stepAccess = steps.access
+            missingAlarms = try service.missingAlarms()
+            proof = try service.proof()
+            if let open = try store.openBreak() {
+                if open.id != current?.id { step = .alarm }
+                current = open
+                passesLeft = try store.passesLeft(for: open.id)
+            } else {
+                if step != .done { current = nil }
+                // Not during a set: it reads the whole history.
+                totals = try store.totals()
+            }
+        } catch { show(error) }
+    }
+
+    private func register(_ grace: GraceChange) {
+        Task { await attempt { try await service.register(grace) } }
+    }
+
+    private func attempt(_ work: () async throws -> Void) async {
+        do { try await work() } catch { show(error) }
+    }
+
+    private func show(_ error: any Error) {
+        EventLog.add("ERROR \(error)")
+        self.error = String(localized: "Something went wrong. Your break may not be saved.")
+    }
+}

@@ -1,0 +1,82 @@
+<p align="center"><img src="tools/icon/favicon-180.png" width="96" alt="Untilup: a black bolt on orange"></p>
+
+# Untilup
+
+An alarm for movement breaks, for iPhone. It rings while you sit at your desk, and comes back until you have done your set:
+ten squats, ten push-ups, both, or a hundred steps. The camera counts for you.
+
+<p align="center">
+  <img src="docs/pictures/today.png" width="19%" alt="Today: all breaks are over and the boar sleeps, the day streak is 15">
+  <img src="docs/pictures/set.png" width="19%" alt="A set: the camera counts squats, here with a stick figure">
+  <img src="docs/pictures/done.png" width="19%" alt="The break is done, and a small boar is glad about it">
+  <img src="docs/pictures/progress.png" width="19%" alt="Progress: a calendar of the month">
+  <img src="docs/pictures/awards.png" width="19%" alt="Awards: medals">
+</p>
+
+It is not in the App Store yet.
+
+## The camera, and what happens to the picture
+
+An app that watches you through the camera should be open about it. That is why the code is here.
+
+- **Nothing is recorded.** Each picture is looked at once on the phone, by Apple's Vision, which answers with the places of shoulders, hips, knees and so on.
+  The picture is then dropped. See [`CameraPoseSource.swift`](ios/App/CameraPoseSource.swift).
+- **The camera runs during a set only,** and iOS shows its green dot while it does. (Debug builds have a test screen for it, too.)
+- **No microphone.** The app never asks for it.
+- **No network.** The app has no code that sends or fetches anything, no account, no analytics, no advertisements.
+- [`tools/check-privacy.sh`](tools/check-privacy.sh) looks for all of this and runs with the tests.
+
+You can also do without the camera: count by hand, or walk. More in [PRIVACY.md](PRIVACY.md).
+
+This is the code the app is built from. That a copy from a store was built from exactly this code, nobody can see from outside; to be sure, build it yourself.
+
+## What it does
+
+- Rings with the system's own alarm, also in silent mode and with the app closed.
+- Waits while you are in a meeting, by hand or by your calendar.
+- Counts days in a row, with freezes for a day that went wrong. Streaks can be hidden.
+- Medals, a calendar, and a look back at the year.
+- A small fire boar who is glad about your breaks. He can be switched off.
+- Ten languages: English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese, Dutch, Polish.
+
+How a day, a streak or a hold is counted is written down in [docs/rules.md](docs/rules.md).
+
+## Build it
+
+You need a Mac with Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The app needs iOS 26.
+
+```bash
+cd ios
+xcodegen generate
+open Breaks.xcodeproj    # scheme Breaks, any iPhone simulator
+```
+
+For your own iPhone copy `ios/Local.xcconfig.example` to `ios/Local.xcconfig` and put in your team and an id of your own.
+
+A simulator has no camera. Debug builds can pretend: start the app with `-demo mission` for a set, `-demo journal` for a history,
+or `-catalog 11` for all stories of the boar. The other names are in [`Demo.swift`](ios/App/Demo.swift).
+
+```bash
+tools/test.sh            # every test, at once on: iPhone 17, 17e, Air, 18 Pro, 18 Pro Max
+cd ios/Core && swift test    # the rules alone, without a simulator
+```
+
+| where | what |
+| --- | --- |
+| `ios/App` | screens, camera, alarms, steps, calendar |
+| `ios/Core` | counting, streaks, medals and storage, without any screen |
+| `ios/AlarmUI`, `ios/Intents`, `ios/Shared` | the alarm on the lock screen and its buttons |
+| `ios/UITests` | the app, tapped through |
+| `tools` | tests, screenshots, colours, icon |
+
+## Licence
+
+Copyright © 2026 Symon Baikov.
+
+The code is free software under the [GNU General Public License, version 3 only](LICENSE): you may use, read, change and share it, and whoever shares
+a changed version has to share its code under the same licence. It comes without any warranty.
+
+**The name Untilup, the bolt icon and the drawing of the boar are not part of that.** See [ARTWORK.md](ARTWORK.md).
+
+Others' work in the app: [GRDB](https://github.com/groue/GRDB.swift) by Gwendal Roué (MIT) and the font
+[Manrope](https://fonts.google.com/specimen/Manrope) ([Open Font License](licenses/Manrope-OFL.txt)).

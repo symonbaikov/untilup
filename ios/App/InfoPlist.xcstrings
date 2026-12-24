@@ -1,0 +1,262 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAlarmKitUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klingelt, wenn es Zeit für eine Bewegungspause ist, auch im Stummmodus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rings when it is time for a movement break, even in silent mode."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suena cuando toca una pausa activa, incluso en modo Silencio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonne quand c’est l’heure d’une pause active, même en mode Silence."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suona quando è ora di una pausa in movimento, anche in modalità silenziosa."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaat af als het tijd is voor een beweegpauze, ook in de stille modus."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzwoni, gdy pora na przerwę na ruch, także w trybie cichym."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca quando está na hora de uma pausa ativa, mesmo no modo sem som."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звонит, когда пора на перерыв с движением, даже в бесшумном режиме."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дзвонить, коли час на перерву з рухом, навіть у режимі тиші."
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lässt Pausen warten, bis ein Meeting aus deinem Kalender vorbei ist. Gelesen werden nur die Zeiten, auf diesem iPhone. Geändert wird nichts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lets breaks wait until a meeting in your calendar is over. Only the times are read, on this phone. Nothing is changed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace que las pausas esperen a que acabe una reunión de tu calendario. Solo se leen las horas, en este teléfono. No se cambia nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fait attendre les pauses jusqu’à la fin d’une réunion de votre calendrier. Seules les heures sont lues, sur ce téléphone. Rien n’est modifié."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fa aspettare le pause finché non finisce una riunione del calendario. Si leggono solo gli orari, su questo telefono. Non viene modificato nulla."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laat pauzes wachten tot een vergadering in je agenda voorbij is. Alleen de tijden worden gelezen, op deze telefoon. Er wordt niets gewijzigd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przerwy czekają, aż skończy się spotkanie z kalendarza. Odczytywane są tylko godziny, na tym telefonie. Nic nie jest zmieniane."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faz as pausas esperarem até acabar uma reunião do teu calendário. Só se leem as horas, neste telemóvel. Nada é alterado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перерывы ждут, пока закончится встреча из календаря. Читается только время, и только на этом телефоне. Ничего не меняется."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перерви чекають, доки закінчиться зустріч із календаря. Читається лише час, і лише на цьому телефоні. Нічого не змінюється."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählt deine Kniebeugen und Liegestütze. Das Video bleibt auf diesem iPhone und wird nie gespeichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counts your squats and push-ups. Video stays on this phone and is never saved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta tus sentadillas y flexiones. El vídeo se queda en este teléfono y nunca se guarda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte vos squats et vos pompes. La vidéo reste sur ce téléphone et n’est jamais enregistrée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta i tuoi squat e le tue flessioni. Il video resta su questo telefono e non viene mai salvato."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telt je squats en push-ups. De video blijft op deze telefoon en wordt nooit bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liczy przysiady i pompki. Wideo zostaje na tym telefonie i nigdy nie jest zapisywane."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta os teus agachamentos e flexões. O vídeo fica neste telemóvel e nunca é guardado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Считает приседания и отжимания. Видео остаётся на этом телефоне и никогда не сохраняется."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рахує присідання й віджимання. Відео лишається на цьому телефоні й ніколи не зберігається."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählt deine Schritte, wenn du in einer Pause gehst. Sie bleiben auf diesem iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counts your steps when you walk in a break. They stay on this phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta tus pasos cuando caminas en una pausa. Se quedan en este teléfono."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte vos pas quand vous marchez pendant une pause. Ils restent sur ce téléphone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta i tuoi passi quando cammini in una pausa. Restano su questo telefono."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telt je stappen als je in een pauze loopt. Ze blijven op deze telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liczy kroki, gdy spacerujesz w przerwie. Zostają na tym telefonie."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta os teus passos quando caminhas numa pausa. Ficam neste telemóvel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Считает шаги, когда вы ходите в перерыве. Данные остаются на этом телефоне."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рахує кроки, коли ви ходите в перерві. Дані лишаються на цьому телефоні."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

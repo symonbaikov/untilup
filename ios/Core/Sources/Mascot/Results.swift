@@ -1,0 +1,365 @@
+import CoreGraphics
+import Foundation
+
+/// When something came of it.
+extension Story {
+    /// The walk is done: the ground goes by under him, and a stone is no trouble.
+    static func trot() -> Script {
+        var s = Script(length: 3.5, still: 0.8)
+        let leap = 1.34, air = 0.46, stop = 2.75
+        s.move(.edge, [(0, -1), (0.5, -0.16), (0.8, 0)], flying: true)
+        s.trot(0, leap - 0.02, beat: 2.6, strength: 1.35)
+        s.trot(leap + air + 0.04, stop + 0.12, beat: 2.6, strength: 1.25)
+        s.move(.lookX, [(0.5, 0), (0.75, 6), (leap, 6), (leap + 0.4, 0)])
+        s.jump(at: leap, height: 62, air: air, windup: 0.14, tuck: 1.5)
+        // Glad about the fresh air.
+        s.move(.eyes, [(1.95, 0), (2.05, -1), (2.5, -1), (2.62, 0)])
+        s.move(.nod, [(1.9, 0), (2.1, -8), (2.5, -7), (2.75, 0)])
+        s.move(.lean, [(stop - 0.05, 0), (stop + 0.12, -5), (stop + 0.3, 2), (stop + 0.46, 0)])
+        s.beam(stop + 0.1, 3.46)
+        // As fast as his feet go back.
+        let way = Track([(0, 0), (2.5, 2.5 * 215), (2.95, 2.5 * 215 + 50)], flying: true)
+        s.props = { t, pose, _ in
+            // The stone is under him in the middle of the leap.
+            let under = way.value(at: leap + air * 0.46), gone = 1 - ramp(t, 2.95, 3.4)
+            let things: [(Prop.Kind, Double, Double, Bool)] = [
+                (.tuft, -130, 1.1, true), (.tuft, 95, 0.8, false), (.stone, 118 - 118 + under, 1.6, false), (.tuft, 340, 1.2, true),
+                (.stone, 440, 0.7, true), (.tuft, 480, 0.9, false), (.tuft, 640, 1.1, true), (.stone, 700, 0.8, false), (.tuft, 810, 1, false),
+            ]
+            var all = things.compactMap { kind, x, size, isBehind -> Prop? in
+                let at = 118 + x - way.value(at: t)
+                guard abs(at - 118) < 520 else { return nil }
+                return Prop(kind: kind, at: CGPoint(x: at, y: floor + (isBehind ? -4 : 2)), size: size, turn: kind == .tuft ? 4 * sin(t * 6 + x) : 0, opacity: gone, isBehind: isBehind)
+            }
+            all += puffs(8, at: 0.5, over: 0.8, now: t, side: -2, size: 0.6) { _ in CGPoint(x: 52, y: floor) }
+            return all
+        }
+        return s
+    }
+
+    /// An extra set: something heavy falls down, and up it goes.
+    static func lift() -> Script {
+        var s = Script(length: 3.9, still: 2.2)
+        arrive(&s, by: 0.46, at: -50)
+        let thud = 0.74, grip = 1.24, high = 1.94, sinks = 2.62, down = 2.9
+        s.move(.lookY, [(0.44, 0), (0.6, -6), (thud, 5), (1.0, 4), (high, -4), (sinks, -3), (down, 4), (down + 0.3, 0)])
+        s.move(.lookX, [(0.44, 0), (0.6, 6), (1.0, 7), (grip, 3), (high, 0)])
+        // It shakes the ground.
+        s.move(.y, [(thud, 0), (thud + 0.09, 15), (thud + 0.2, 0)])
+        s.move(.squash, [(thud, 0), (thud + 0.08, -0.05), (thud + 0.26, 0.05), (thud + 0.4, 0)])
+        s.move(.lean, [(0.98, 0), (grip, 7), (grip + 0.14, 8), (high, -13), (sinks, -12), (down, 6), (down + 0.36, 0)])
+        s.move(.crouch, [(0.98, 0), (grip, 9), (grip + 0.16, 12), (high, -9), (sinks, -8), (down, 8), (down + 0.34, -2), (down + 0.48, 0)])
+        s.move(.headX, [(0.98, 0), (grip, 10), (high, 5), (sinks, 5), (down, 9), (down + 0.34, 0)])
+        s.move(.headY, [(0.98, 0), (grip, 2), (high, -12), (sinks, -11), (down, 2), (down + 0.34, 0)])
+        s.move(.nod, [(0.98, 0), (grip, 3), (grip + 0.14, 5), (high, -9), (sinks, -8), (down, 3), (down + 0.34, 0)])
+        s.move(.squash, [(grip, 0), (grip + 0.14, 0.05), (high, -0.05), (sinks, -0.04), (down, 0.05), (down + 0.4, 0)])
+        for (i, x) in [(0, -14.0), (1, 9), (2, -16), (3, 11)] {
+            s.move(.footX(i), [(1.12, 0), (1.26, x), (down + 0.1, x), (down + 0.26, 0)])
+            s.move(.footY(i), [(1.12, 0), (1.19, 6), (1.26, 0), (down + 0.1, 0), (down + 0.18, 6), (down + 0.26, 0)])
+        }
+        s.shake(.sway, by: 1.8, beat: 12, grip + 0.2, sinks)
+        s.shake(.headX, by: 1.6, beat: 12, grip + 0.2, sinks, phase: 0.3)
+        s.move(.eyes, [(grip + 0.06, 0), (grip + 0.16, -1), (high - 0.06, -1), (high + 0.08, 0)])
+        s.move(.mood, [(grip, 0), (grip + 0.1, -0.75), (high - 0.04, -0.75), (high + 0.1, 0)])
+        s.move(.blush, [(grip, 0), (high, 0.9), (down, 0.5), (down + 0.5, 0)])
+        s.move(.flame, [(grip, 0), (high, 0.5), (sinks, 0.35), (down + 0.3, 0)])
+        // Two steps to it, and one hop away.
+        s.move(.x, [(0.94, 0), (grip - 0.02, 46), (down + 0.4, 46), (down + 0.74, 24)])
+        s.trot(0.94, grip + 0.06, beat: 3.4, strength: 0.7)
+        s.jump(at: down + 0.42, height: 28, air: 0.32, windup: 0.16)
+        s.beam(down + 0.4, 3.86)
+        let drop = Track([(0.46, 420), (thud, 0)], flying: true)
+        let held = Track([(grip - 0.02, 0), (grip + 0.14, 1), (down - 0.02, 1), (down + 0.06, 0)])
+        let wobble = Track([(thud, 0), (thud + 0.08, 7), (thud + 0.2, -4), (thud + 0.32, 0)])
+        s.props = { t, pose, reach in
+            guard t > 0.46 else { return [] }
+            let k = held.value(at: t), mouth = pose.onHead(CGPoint(x: 151, y: 159), reach: reach)
+            let stands = CGPoint(x: 184, y: floor - drop.value(at: t))
+            let swing = 4 * sin(2 * .pi * 1.6 * (t - grip)) * k
+            var all = [Prop(
+                kind: .kettlebell, at: CGPoint(x: stands.x + (mouth.x - swing - stands.x) * k, y: min(floor, stands.y + (mouth.y + 63 - stands.y) * k)),
+                size: 1.45, turn: wobble.value(at: t) + swing)]
+            for side in [-1.0, 1] {
+                all += puffs(4, at: thud, over: 0.05, now: t, side: side, size: 0.9) { _ in CGPoint(x: 184 + 26 * side, y: floor) }
+                all += puffs(4, at: down, over: 0.05, now: t, side: side, size: 0.9) { _ in CGPoint(x: 184 + 26 * side, y: floor) }
+            }
+            return all
+        }
+        return s
+    }
+
+    /// Back after a pause: the flame is small, and one good shake gets it going again.
+    static func rekindle() -> Script {
+        var s = Script(length: 3.5, still: 2.5)
+        let breath = 0.75, shakes = 1.3, lit = 1.86
+        s.move(.flame, [(0, -0.6), (breath, -0.6), (shakes, -0.5), (lit - 0.04, -0.58), (lit + 0.16, 0.75), (lit + 0.42, 0.1), (lit + 0.64, 0.24), (lit + 1.1, 0)])
+        // Oh, so small?
+        s.move(.lookY, [(0.1, 0), (0.3, -7), (0.62, -7), (breath + 0.1, 0)])
+        s.move(.lookX, [(0.1, 0), (0.3, -5), (0.62, -5), (breath + 0.1, 0)])
+        s.move(.nod, [(0.1, 0), (0.32, -9), (0.6, -8), (breath + 0.05, 0), (shakes - 0.1, -8), (shakes + 0.06, 4), (lit, 6), (lit + 0.14, -12), (lit + 0.5, -4), (lit + 0.8, 0)])
+        // A deep breath.
+        s.move(.squash, [(breath - 0.05, 0), (shakes - 0.08, -0.11), (shakes + 0.08, 0.06), (lit - 0.02, 0.09), (lit + 0.14, -0.1), (lit + 0.34, 0.03), (lit + 0.5, 0)])
+        s.move(.crouch, [(breath, 0), (shakes - 0.08, -5), (shakes + 0.08, 8), (lit - 0.02, 12), (lit + 0.12, -4), (lit + 0.34, 0)])
+        s.move(.eyes, [(breath, 0), (breath + 0.16, -1), (shakes, -1), (shakes + 0.08, 0)])
+        s.move(.mouth, [(breath + 0.05, 0), (shakes - 0.15, 0.4), (shakes, 0)])
+        s.shiver(shakes, lit)
+        s.move(.glow, [(lit - 0.02, 0), (lit + 0.12, 1), (lit + 0.95, 0)])
+        s.jump(at: 2.52, height: 38, air: 0.38)
+        s.beam(lit + 0.12, 3.42)
+        s.props = { t, pose, reach in
+            burst(.spark, 6, at: shakes + 0.12, from: CGPoint(x: 130, y: 70), now: t, speed: 190, lasts: 0.55, size: 0.6)
+                + burst(.spark, 6, at: shakes + 0.32, from: CGPoint(x: 130, y: 70), now: t, speed: 210, lasts: 0.55, size: 0.7, salt: 3)
+                + burst(.ember, 9, at: lit + 0.03, from: CGPoint(x: 130, y: 40), now: t, speed: 320, up: 1.1, lasts: 0.9, size: 0.85, spread: 0.8, isBehind: true, salt: 6)
+                + burst(.spark, 14, at: lit + 0.03, from: CGPoint(x: 130, y: 40), now: t, speed: 330, lasts: 0.9, size: 0.95, isBehind: true, salt: 9)
+        }
+        return s
+    }
+
+    /// The day counts: a bolt comes down, he snaps it up, and throws it into his mane.
+    static func bolt() -> Script {
+        var s = Script(length: 3.2, still: 1.62)
+        let leap = 0.86, air = 0.5, catches = leap + air * 0.46, toss = 2.05, home = 2.52
+        arrive(&s, by: 0.46)
+        // He sees it.
+        s.move(.lookX, [(0.4, 0), (0.56, 7), (leap, 6), (catches, 0)])
+        s.move(.lookY, [(0.4, 0), (0.56, -7), (leap, -6), (catches, 0), (toss, 0), (toss + 0.12, -7), (home, -6), (home + 0.25, 0)])
+        s.move(.nod, [(0.4, 0), (0.6, -10), (leap, -9), (leap + 0.15, 0)])
+        s.move(.mouth, [(leap, 0), (catches - 0.05, 1), (catches + 0.04, 0.1), (toss, 0.1), (toss + 0.08, 0.5), (home, 0)])
+        s.jump(at: leap, height: 62, air: air, windup: 0.24)
+        // Proud of it.
+        s.trot(leap + air + 0.12, toss - 0.1, beat: 2.7, strength: 0.6)
+        s.shake(.nod, by: 5, beat: 2.7, leap + air + 0.12, toss - 0.06)
+        s.shake(.tail, by: 18, beat: 3.6, leap + air, toss)
+        s.move(.crouch, [(toss - 0.2, 0), (toss - 0.04, 11), (toss + 0.1, -5), (toss + 0.3, 0)])
+        s.move(.nod, [(toss - 0.2, 0), (toss - 0.04, 11), (toss + 0.09, -14), (toss + 0.34, -9), (home + 0.05, 2), (home + 0.3, 0)])
+        // And it is his.
+        s.move(.flame, [(home - 0.02, 0), (home + 0.13, 0.55), (home + 0.34, 0.12), (home + 0.52, 0.22), (home + 0.9, 0)])
+        s.move(.glow, [(home - 0.03, 0), (home + 0.08, 1), (home + 0.72, 0)])
+        s.move(.squash, [(home - 0.02, 0), (home + 0.08, 0.1), (home + 0.24, -0.05), (home + 0.42, 0)])
+        s.beam(home, home + 0.64)
+        let fall = Track([(0.3, 400), (catches, 0)], flying: true)
+        let side = Track([(0.3, 230), (0.7, 96), (catches, 0)], flying: true)
+        let turn = Track([(0.3, -50), (0.7, 20), (catches, 72), (toss, 72), (home, 372)])
+        let up = Track([(toss, 0), (toss + 0.27, 100), (home, 0)], flying: true), back = Track([(toss, 0), (home, 1)])
+        s.props = { t, pose, reach in
+            var all: [Prop] = []
+            if t > 0.3, t < home + 0.05 {
+                let mouth = pose.onHead(CGPoint(x: 151, y: 160), reach: reach), crown = pose.onHead(CGPoint(x: 134, y: 56), reach: reach)
+                let k = back.value(at: t)
+                all.append(Prop(
+                    kind: .bolt, at: CGPoint(x: mouth.x + (crown.x - mouth.x) * k + side.value(at: t) + 190 * k * (1 - k), y: mouth.y + (crown.y - mouth.y) * k - fall.value(at: t) - up.value(at: t)),
+                    size: 1.35, turn: turn.value(at: t) + pose[.nod] * (t > catches && t < toss ? 1 : 0), opacity: 1 - ramp(t, home - 0.03, home + 0.05)))
+            }
+            all += burst(.spark, 7, at: catches, from: CGPoint(x: 152, y: 96), now: t, speed: 190, lasts: 0.5, size: 0.8)
+            all += burst(.spark, 16, at: home, from: CGPoint(x: 134, y: 46), now: t, speed: 330, up: 0.9, lasts: 0.85, isBehind: true, salt: 5)
+            return all
+        }
+        return s
+    }
+
+    /// Every break of the day: a lap with a burning trail, a somersault, and fireworks.
+    static func perfect() -> Script {
+        var s = Script(length: 3.7, still: 2.72)
+        let gone = 0.72, back = 1.0, leap = 1.5, air = 0.62, lands = leap + air
+        s.move(.edge, [(0, -1), (gone, 1), (gone, -1), (back, -1), (leap, -0.2), (lands, 0)], flying: true)
+        s.gallop(0, gone, beat: 4)
+        s.gallop(back, leap - 0.02, beat: 4)
+        s.move(.flame, [(0, 0.35), (leap, 0.35), (lands, 0.1), (lands + 0.4, 0)])
+        s.jump(at: leap, height: 108, air: air, windup: 0.12, tuck: 1.3)
+        // Once over, and the feet are down again in time.
+        s.move(.spin, [(leap + 0.04, 0), (leap + air * 0.5, 185), (lands - 0.05, 360), (lands - 0.05, 0)])
+        s.move(.glow, [(lands, 0), (lands + 0.12, 0.9), (lands + 1.1, 0)])
+        s.beam(lands + 0.02, 3.6)
+        s.jump(at: 2.74, height: 30, air: 0.34)
+        // Where he was, the ground burns for a while.
+        let path = Track([(0, -1), (gone, 1)], flying: true)
+        s.props = { t, _, reach in
+            var all: [Prop] = (0..<46).compactMap { i in
+                let at = Double(i) / 45 * gone, age = t - at - 0.05, life = 0.7 + 0.35 * chance(i, 3)
+                guard age > 0, age < life else { return nil }
+                return Prop(
+                    kind: .ember, at: CGPoint(x: 60 + path.value(at: at) * reach + 10 * (chance(i, 4) - 0.5), y: floor - 6),
+                    size: (0.8 + 1.7 * pow(chance(i, 5), 2)) * ramp(age, 0, 0.12) * (1 - ramp(age, life * 0.45, life)), turn: 8 * sin(t * 12 + Double(i)), isBehind: i % 3 != 0)
+            }
+            all += burst(.spark, 20, at: lands + 0.02, from: CGPoint(x: 118, y: 120), now: t, speed: 460, up: 1.1, lasts: 1.2, size: 1.25, spread: 1.1, isBehind: true, salt: 2)
+            all += burst(.ember, 10, at: lands + 0.02, from: CGPoint(x: 118, y: 120), now: t, speed: 430, up: 1.15, lasts: 1.1, size: 0.9, isBehind: true, salt: 7)
+            all += burst(.spark, 9, at: 2.98, from: CGPoint(x: 10, y: 130), now: t, speed: 260, up: 1.3, lasts: 0.8, size: 0.9, isBehind: true, salt: 12)
+            all += burst(.spark, 9, at: 3.08, from: CGPoint(x: 236, y: 120), now: t, speed: 260, up: 1.3, lasts: 0.8, size: 0.9, isBehind: true, salt: 15)
+            for side in [-1.0, 1] { all += puffs(4, at: lands, over: 0.05, now: t, side: side) { _ in CGPoint(x: 104 + 60 * side, y: floor) } }
+            return all
+        }
+        return s
+    }
+
+    /// A freeze is earned: a snowflake sits down on his nose, and that tickles.
+    static func snow() -> Script {
+        var s = Script(length: 3.9, still: 1.5)
+        let sits = 1.2, breath = 1.62, choo = 2.14
+        s.move(.lookY, [(0.05, 0), (0.25, -7), (sits - 0.1, -4), (sits + 0.1, 3), (breath, 3), (breath + 0.2, 0)])
+        s.shake(.lookX, by: 7, beat: 1.25, 0.15, sits)
+        s.move(.nod, [(0.05, 0), (0.28, -12), (sits - 0.1, -4), (sits + 0.12, 5), (breath, 4), (choo - 0.12, -17), (choo - 0.03, -18), (choo + 0.07, 17), (choo + 0.34, 6), (choo + 0.62, 0)])
+        // It tickles.
+        s.shake(.headX, by: 1.6, beat: 8, sits + 0.12, breath + 0.06)
+        s.move(.eyes, [(breath, 0), (choo - 0.2, -0.55), (choo - 0.05, -1), (choo + 0.24, -1), (choo + 0.36, 0)])
+        s.move(.mood, [(breath, 0), (choo - 0.1, -0.7), (choo + 0.24, -0.7), (choo + 0.4, 0)])
+        s.move(.mouth, [(breath, 0), (choo - 0.14, 0.7), (choo - 0.02, 0.5), (choo + 0.05, 1), (choo + 0.3, 0)])
+        s.move(.headX, [(breath, 0), (choo - 0.05, -10), (choo + 0.07, 13), (choo + 0.4, 0)])
+        s.move(.squash, [(breath, 0), (choo - 0.05, -0.09), (choo + 0.08, 0.13), (choo + 0.26, -0.04), (choo + 0.42, 0)])
+        s.move(.crouch, [(breath, 0), (choo - 0.05, -4), (choo + 0.08, 13), (choo + 0.3, 0)])
+        s.move(.wind, [(choo - 0.03, 0), (choo + 0.07, -30), (choo + 0.34, 9), (choo + 0.6, 0)])
+        s.move(.x, [(choo, 0), (choo + 0.12, -12), (choo + 0.5, 0)])
+        s.move(.y, [(choo, 0), (choo + 0.08, 11), (choo + 0.18, 0)])
+        s.beam(2.86, 3.8)
+        s.move(.lookY, [(2.6, 0), (2.8, -4), (3.5, -4), (3.8, 0)])
+        s.props = { t, pose, reach in
+            var all: [Prop] = []
+            if t < choo + 0.05 {
+                let nose = pose.onHead(CGPoint(x: 151 + pose[.lookX], y: 119 + pose[.lookY]), reach: reach), k = ramp(t, sits - 0.5, sits), u = min(1, t / sits)
+                let air = CGPoint(x: 151 + 100 * (1 - u) + 44 * sin(t * 2 * .pi * 1.25 + 0.4), y: -140 + 255 * u)
+                all.append(Prop(kind: .flake, at: CGPoint(x: air.x + (nose.x - air.x) * k, y: air.y + (nose.y - air.y) * k), size: 1.05, turn: 130 * (u - 1), opacity: 1 - ramp(t, choo - 0.01, choo + 0.05)))
+            }
+            // Out they fly, and down they come, slowly.
+            all += (0..<17).compactMap { i in
+                let a = t - choo, late = 0.04 * chance(i, 1), life = 1.35 + 0.35 * chance(i, 2), u = a - late
+                guard u > 0, u < life else { return nil }
+                let angle = (-75 + 150 * (Double(i) + 0.5) / 17) * .pi / 180, far = (120 + 130 * chance(i, 3)) * (1 - exp(-4.5 * u))
+                return Prop(
+                    kind: .flake, at: CGPoint(x: 160 + far * sin(angle) * 1.15 + 9 * sin(u * 5 + Double(i)), y: 132 - far * cos(angle) + 62 * u * u),
+                    size: (0.4 + 0.45 * chance(i, 4)) * ramp(u, 0, 0.1), turn: 160 * (chance(i, 5) - 0.5) * u, opacity: 1 - ramp(u, life * 0.6, life), isBehind: i % 2 == 0)
+            }
+            return all
+        }
+        return s
+    }
+
+    /// A round number of days: he goes off like a rocket.
+    static func rocket() -> Script {
+        var s = Script(length: 3.9, still: 2.74)
+        let off = 1.06, away = 1.5, back = 1.9, lands = 2.22
+        // It builds up.
+        s.move(.crouch, [(0.15, 0), (0.5, 8), (off - 0.05, 19), (off + 0.08, -4), (away, 0)])
+        s.move(.squash, [(0.15, 0), (0.5, 0.04), (off - 0.05, 0.14), (off + 0.1, -0.19), (away, -0.16), (lands - 0.03, -0.16), (lands + 0.08, 0.3), (lands + 0.24, -0.08), (lands + 0.4, 0.025), (lands + 0.54, 0)])
+        s.move(.flame, [(0.15, 0), (0.6, 0.4), (off, 0.85), (away, 0.8), (lands, 0.5), (lands + 0.5, 0)])
+        s.move(.glow, [(0.3, 0), (off, 0.8), (away, 0.5), (lands, 0.4), (lands + 0.12, 1), (lands + 1, 0)])
+        s.shake(.sway, by: 2.2, beat: 14, 0.3, off + 0.1)
+        s.shake(.headX, by: 2.4, beat: 14, 0.45, off + 0.1, phase: 0.3)
+        s.shake(.tail, by: 10, beat: 9, 0.3, off + 0.1)
+        s.move(.nod, [(0.15, 0), (0.5, 4), (off - 0.04, 9), (off + 0.1, -13), (away, -12), (back, -4), (lands, -4), (lands + 0.1, 13), (lands + 0.32, -3), (lands + 0.5, 0)])
+        s.move(.eyes, [(0.62, 0), (0.74, -1), (off - 0.02, -1), (off + 0.08, 0)])
+        s.move(.mood, [(0.6, 0), (0.7, -0.75), (off - 0.02, -0.75), (off + 0.08, 0)])
+        s.move(.mouth, [(off, 0), (off + 0.1, 0.9), (lands, 0.9), (lands + 0.1, 0.1), (lands + 0.2, 0)])
+        s.move(.y, [(off, 0), (off + 0.08, 16), (off + 0.18, 78), (off + 0.3, 235), (away, 620), (away, 620), (back, 620), (back + 0.16, 330), (lands, 0)])
+        for (i, x, y) in [(0, -6.0, 4.0), (1, 4, 8), (2, -8, 4), (3, 6, 8)] {
+            s.move(.footX(i), [(off, 0), (off + 0.2, x), (lands - 0.06, x), (lands + 0.1, 0)])
+            s.move(.footY(i), [(off, 0), (off + 0.2, y), (lands - 0.06, y), (lands, 0)])
+        }
+        s.move(.crouch, [(lands - 0.02, 0), (lands + 0.09, 18), (lands + 0.3, -3), (lands + 0.46, 0)])
+        s.jump(at: 2.94, height: 30, air: 0.34)
+        s.beam(lands + 0.3, 3.8)
+        let height = Track([(off, 0), (off + 0.08, 16), (off + 0.18, 78), (off + 0.3, 235), (away, 620)])
+        s.props = { t, _, _ in
+            var all: [Prop] = []
+            for side in [-1.0, 1] {
+                all += puffs(12, at: 0.45, over: 0.72, now: t, side: 1.7 * side, size: 1.1) { _ in CGPoint(x: 104 + 52 * side, y: floor) }
+                all += puffs(6, at: lands, over: 0.07, now: t, side: 2.6 * side, size: 1.35) { _ in CGPoint(x: 104 + 58 * side, y: floor) }
+            }
+            // The jet under him, which stays in the air behind him.
+            all += (0..<44).compactMap { i in
+                let born = off + 0.02 + 0.4 * Double(i) / 43, age = t - born, life = 0.45 + 0.3 * chance(i, 2)
+                guard age > 0, age < life else { return nil }
+                return Prop(
+                    kind: .ember, at: CGPoint(x: 104 + 58 * (chance(i, 3) - 0.5), y: min(floor - 4, floor - height.value(at: born) + 10 + 150 * age)),
+                    size: (0.8 + 1.5 * chance(i, 4)) * ramp(age, -0.03, 0.05) * (1 - ramp(age, life * 0.3, life)), turn: 180 + 30 * (chance(i, 5) - 0.5), isBehind: true)
+            }
+            // What is left of it rains down while he is away.
+            for i in 0..<3 {
+                all += burst(
+                    .spark, 7, at: away - 0.06 + 0.13 * Double(i), from: CGPoint(x: 118, y: -160), now: t, speed: 60, up: 0, fall: 560, lasts: 1, size: 1.1,
+                    area: CGSize(width: 150, height: 40), isBehind: true, salt: 3 + 9 * i)
+            }
+            all += burst(.spark, 18, at: lands + 0.01, from: CGPoint(x: 112, y: 190), now: t, speed: 460, up: 1.15, lasts: 1.05, size: 1.2, spread: 1.2, isBehind: true, salt: 8)
+            all += burst(.ember, 8, at: lands + 0.01, from: CGPoint(x: 112, y: 190), now: t, speed: 420, up: 1.2, lasts: 0.95, size: 0.9, spread: 1.2, isBehind: true, salt: 13)
+            return all
+        }
+        return s
+    }
+
+    /// A record: the bar is higher than ever, and he is over it.
+    static func bar() -> Script {
+        var s = Script(length: 3.8, still: 2.98)
+        let leap = 0.72, air = 0.74, lands = leap + air, from = -96.0, far = 178.0, pans = 1.8, over = 2.5
+        s.move(.edge, [(0, -0.92), (leap * 0.6, -0.26), (leap, 0)], flying: true)
+        s.move(.x, [(0, from + 40), (leap, from), (lands, far), (lands + 0.2, far + 10), (pans, far + 8), (over, 0)])
+        s.gallop(0, leap - 0.02, beat: 3.9)
+        s.jump(at: leap, height: 138, air: air, windup: 0.13, tuck: 1.9)
+        s.move(.lean, [(leap, 0), (leap + 0.12, -16), (leap + air * 0.5, 0), (lands - 0.08, 13), (lands + 0.2, 0)])
+        // Did it stay up? It did.
+        s.move(.lookX, [(lands + 0.2, 0), (lands + 0.36, -8), (over - 0.1, -8), (over + 0.12, 0)])
+        s.move(.nod, [(lands + 0.3, 0), (lands + 0.44, -5), (over - 0.1, -4), (over + 0.1, 0)])
+        s.trot(pans, over, beat: 3, strength: 0.7)
+        s.jump(at: 2.72, height: 48, air: 0.42)
+        s.beam(2.6, 3.7)
+        s.move(.glow, [(2.7, 0), (2.9, 0.7), (3.6, 0)])
+        // The stage goes along with him.
+        let pan = Track([(pans, 0), (over, -(far + 8))])
+        let shakes = lands - air * 0.3
+        s.props = { t, _, _ in
+            let x = 146 + pan.value(at: t), a = max(0, t - shakes), wobble = a > 0 ? 6 * exp(-3.2 * a) * sin(a * 26) : 0
+            var all = [
+                Prop(kind: .post, at: CGPoint(x: x - 27, y: floor - 4), isBehind: true),
+                Prop(kind: .post, at: CGPoint(x: x + 27, y: floor - 1), isBehind: true),
+                Prop(kind: .bar, at: CGPoint(x: x, y: floor - 92 - abs(wobble) * 0.5), size: 1, turn: wobble, width: 0.95, isBehind: true),
+            ]
+            for side in [-1.0, 1] { all += puffs(4, at: lands, over: 0.05, now: t, side: side) { _ in CGPoint(x: 104 + far + 60 * side, y: floor) } }
+            all += puffs(3, at: leap, over: 0.05, now: t, side: -1.4, size: 0.9) { _ in CGPoint(x: 40 + from, y: floor) }
+            all += burst(.spark, 16, at: 2.86, from: CGPoint(x: 118, y: 70), now: t, speed: 380, up: 1, lasts: 0.95, size: 1.1, isBehind: true, salt: 4)
+            return all
+        }
+        return s
+    }
+
+    /// Any other new medal: he smells it, digs it out, and bites it to be sure.
+    static func medal() -> Script {
+        var s = Script(length: 3.9, still: 2.95)
+        let digs = 0.42, pulls = 1.32, toss = 1.72, catches = 2.36, bites = 2.62
+        s.move(.nod, [(0, 5), (0.2, 10), (digs, 7), (pulls - 0.1, 10), (pulls + 0.16, -10), (toss - 0.1, 7), (toss + 0.08, -14), (catches - 0.05, -10), (catches + 0.1, 5), (catches + 0.3, 0)])
+        s.move(.headY, [(0, 5), (0.2, 11), (digs, 5), (pulls - 0.12, 9), (pulls + 0.14, -4), (pulls + 0.3, 0)])
+        s.move(.headX, [(0, 3), (digs, 5), (pulls - 0.1, 7), (pulls + 0.16, 0)])
+        s.move(.lean, [(0, 5), (digs, 8), (pulls - 0.1, 10), (pulls + 0.15, -7), (pulls + 0.4, 0)])
+        s.move(.crouch, [(0, 4), (digs, 9), (pulls - 0.1, 13), (pulls + 0.14, -5), (toss - 0.18, 0), (toss - 0.04, 10), (toss + 0.1, -4), (toss + 0.28, 0)])
+        s.move(.lookY, [(0, 3), (digs, 5), (pulls, 5), (pulls + 0.2, 0), (toss, 0), (toss + 0.12, -7), (catches - 0.06, -6), (catches + 0.06, 0)])
+        s.shake(.headX, by: 2.4, beat: 6, 0.02, digs)
+        // Both front feet, one after the other.
+        for (i, phase) in [(1, 0.0), (3, 0.5)] {
+            s.shake(.footX(i), by: 15, beat: 5.5, digs, pulls - 0.12, phase: phase)
+            s.shake(.footY(i), by: 7, beat: 5.5, digs, pulls - 0.12, phase: phase + 0.25)
+            s.move(.footY(i), [(digs, 0), (digs + 0.1, 7), (pulls - 0.22, 7), (pulls - 0.12, 0)])
+        }
+        s.shake(.sway, by: 2.5, beat: 5.5, digs, pulls - 0.1)
+        s.shake(.tail, by: 18, beat: 4, digs, pulls)
+        s.move(.mouth, [(toss, 0), (toss + 0.1, 0.5), (catches - 0.06, 1), (catches + 0.05, 0.1), (bites + 0.6, 0.1), (3.7, 0)])
+        s.jump(at: catches - 0.2, height: 26, air: 0.34, windup: 0.12)
+        // Real gold.
+        s.shake(.nod, by: 4.5, beat: 6, bites, bites + 0.4)
+        s.move(.eyes, [(bites, 0), (bites + 0.08, -1), (3.6, -1), (3.74, 0)])
+        s.move(.glow, [(bites + 0.3, 0), (bites + 0.45, 0.7), (3.8, 0)])
+        let up = Track([(toss, 0), (toss + 0.32, 185), (catches, 0)]), spin = Track([(toss, 0), (catches, 3)])
+        let heap = Track([(digs + 0.14, 0), (pulls - 0.05, 1), (3.1, 1), (3.6, 0)])
+        s.props = { t, pose, reach in
+            var all: [Prop] = [Prop(kind: .mound, at: CGPoint(x: 8, y: floor + 1), size: 1.15 * heap.value(at: t), isBehind: true)]
+            for i in 0..<8 {
+                all += burst(.dirt, 3, at: digs + 0.09 + 0.09 * Double(i), from: CGPoint(x: 158, y: floor - 6), now: t, speed: 240, up: 0.95, lasts: 0.6, spread: 0.22, side: -1.05, isBehind: i % 4 != 0, salt: 20 + i)
+            }
+            if t > pulls - 0.06 {
+                let mouth = pose.onHead(CGPoint(x: 151, y: 171), reach: reach)
+                all.append(Prop(
+                    kind: .medal, at: CGPoint(x: mouth.x, y: mouth.y - up.value(at: t)), size: 1.3 * ramp(t, pulls - 0.06, pulls + 0.05),
+                    turn: pose[.nod] * 0.6, width: cos(2 * .pi * spin.value(at: t))))
+            }
+            all += burst(.spark, 5, at: pulls + 0.02, from: CGPoint(x: 160, y: 180), now: t, speed: 190, lasts: 0.5, size: 0.8)
+            all += burst(.spark, 12, at: bites + 0.36, from: CGPoint(x: 151, y: 160), now: t, speed: 320, up: 0.9, fall: 520, lasts: 0.85, size: 1.05, spread: 1.2, isBehind: true, salt: 9)
+            return all
+        }
+        return s
+    }
+}
