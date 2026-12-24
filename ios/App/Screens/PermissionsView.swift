@@ -18,7 +18,7 @@ struct PermissionsView: View {
             AppButton("Set my alarms", fill: true, loading: saving) {
                 saving = true
                 Task {
-                    _ = await model.save(schedule)
+                    await model.setUp(schedule)
                     saving = false
                 }
             }

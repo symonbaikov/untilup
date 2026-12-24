@@ -61,6 +61,8 @@ final class CoreLoopTests: XCTestCase {
         XCTAssertFalse(start.isEnabled)
         app.buttons["Allow"].firstMatch.tap()  // the only one left: camera
         start.tap()
+        see("Your alarms are set")
+        app.buttons["Later"].tap()
         see("Up next")
         see("10 squats and 10 push-ups every 60 minutes")
     }
@@ -266,7 +268,7 @@ final class ScreenAuditTests: XCTestCase {
         }
     }
 
-    func testSetup() throws { try audit(["setup", "today", "iced"]) }
+    func testSetup() throws { try audit(["welcome", "practice", "setup", "today", "iced"]) }
     func testTodayWithoutBreaks() throws { try audit(["rest", "denied", "finished", "timeOff"]) }
     func testAlarm() throws { try audit(["ring", "noPass"]) }
     func testDuringTheSet() throws { try audit(["both", "early"]) }

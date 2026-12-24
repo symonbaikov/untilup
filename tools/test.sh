@@ -36,7 +36,7 @@ part sets 'iPhone 17' "${only[@]}" -only-testing:BreaksUITests/CatalogAuditTests
 part loop 'iPhone Air' "-only-testing:$loop" "${skip[@]}" -only-testing:BreaksUITests/WalkTests & pids+=($!)
 part screens 'iPhone 17e' -only-testing:BreaksUITests/ScreenAuditTests \
   -only-testing:BreaksUITests/LanguageTests -only-testing:BreaksUITests/BoarTests & pids+=($!)
-part edges 'iPhone 18 Pro' -only-testing:BreaksUITests/EdgeCaseTests & pids+=($!)
+part edges 'iPhone 18 Pro' -only-testing:BreaksUITests/EdgeCaseTests -only-testing:BreaksUITests/WelcomeTests & pids+=($!)
 part fixes 'iPhone 18 Pro Max' -only-testing:BreaksUITests/FixesTests -only-testing:BreaksUITests/AwardTests -only-testing:BreaksUITests/FreezeTests & pids+=($!)
 failed=$core_failed
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

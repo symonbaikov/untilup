@@ -50,13 +50,6 @@ extension GraphicsContext {
             c.fill(.bolt, with: .color(BoarColor.ember))
         case .dirt:
             c.fill(Path(roundedRect: CGRect(x: -5, y: -4, width: 10, height: 8), cornerRadius: 3), with: .color(BoarColor.hoof))
-        case .mound:
-            var hill = Path()
-            hill.move(to: CGPoint(x: -32, y: 0))
-            hill.addCurve(to: CGPoint(x: 0, y: -19), control1: CGPoint(x: -22, y: -2), control2: CGPoint(x: -14, y: -19))
-            hill.addCurve(to: CGPoint(x: 32, y: 0), control1: CGPoint(x: 14, y: -19), control2: CGPoint(x: 22, y: -2))
-            hill.closeSubpath()
-            c.fill(hill, with: .color(BoarColor.hoof))
         case .tuft:
             for (x, l, lean) in [(-5.0, 15.0, -22.0), (0, 21, 2), (5, 16, 24)] {
                 c.fill(.tongue(at: CGPoint(x: x, y: 1), length: l, width: 7, lean: lean, bend: 1), with: .color(BoarColor.grass))

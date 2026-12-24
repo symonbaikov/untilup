@@ -135,6 +135,7 @@ final class WalkTests: XCTestCase {
         XCTAssertFalse(app.buttons["Set my alarms"].isEnabled)
         app.buttons["Allow"].firstMatch.tap()
         app.buttons["Set my alarms"].tap()
+        app.buttons["Later"].tap()
         see("100 steps every 45 minutes")
     }
 

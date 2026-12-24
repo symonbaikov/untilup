@@ -45,7 +45,7 @@ struct StartView: View {
     }
 }
 
-/// An open break comes before everything else, then setup, then the tabs.
+/// An open break comes before everything else, then setup and an offer to try a break, then the tabs.
 struct RootView: View {
     @Bindable var model: AppModel
     @State private var tab = AppTab.today
@@ -66,7 +66,15 @@ struct RootView: View {
                 case .done: DoneView(model: model, record: current)
                 }
             } else if model.schedule == nil {
-                NavigationStack { ScheduleView(model: model) }
+                NavigationStack {
+                    #if DEBUG
+                    if Demo.skipsWelcome { ScheduleView(model: model) } else { WelcomeView(model: model) }
+                    #else
+                    WelcomeView(model: model)
+                    #endif
+                }
+            } else if model.offersPractice {
+                PracticeView(model: model)
             } else {
                 AppTabs(selection: $tab) { tab in
                     switch tab {

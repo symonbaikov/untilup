@@ -4,7 +4,7 @@ import Foundation
 /// A thing that plays along. In the units and the place of the boar's own drawing.
 public struct Prop: Equatable, Sendable {
     public enum Kind: Sendable {
-        case dust, spark, ember, wisp, flake, bolt, medal, kettlebell, dirt, mound, tuft, stone, post, bar, bubble, drop, shard
+        case dust, spark, ember, wisp, flake, bolt, medal, kettlebell, dirt, tuft, stone, post, bar, bubble, drop, shard
         /// `turn` is how cracked it is, from 0 to 1.
         case ice
     }

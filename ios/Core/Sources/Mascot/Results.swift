@@ -344,9 +344,9 @@ extension Story {
         s.move(.eyes, [(bites, 0), (bites + 0.08, -1), (3.6, -1), (3.74, 0)])
         s.move(.glow, [(bites + 0.3, 0), (bites + 0.45, 0.7), (3.8, 0)])
         let up = Track([(toss, 0), (toss + 0.32, 185), (catches, 0)]), spin = Track([(toss, 0), (catches, 3)])
-        let heap = Track([(digs + 0.14, 0), (pulls - 0.05, 1), (3.1, 1), (3.6, 0)])
         s.props = { t, pose, reach in
-            var all: [Prop] = [Prop(kind: .mound, at: CGPoint(x: 8, y: floor + 1), size: 1.15 * heap.value(at: t), isBehind: true)]
+            // No heap behind him: it looks like something else.
+            var all: [Prop] = []
             for i in 0..<8 {
                 all += burst(.dirt, 3, at: digs + 0.09 + 0.09 * Double(i), from: CGPoint(x: 158, y: floor - 6), now: t, speed: 240, up: 0.95, lasts: 0.6, spread: 0.22, side: -1.05, isBehind: i % 4 != 0, salt: 20 + i)
             }

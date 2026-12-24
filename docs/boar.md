@@ -15,6 +15,7 @@ He is glad about a break when it is done. Fifteen small stories of two to four s
 | a set on top of the schedule, not a walk | `lift` | a kettlebell falls down, he lifts it, trembling |
 | any other walk, in turn | `trot`, `chase`, `dash` | trots over a meadow and leaps a stone; the other two as below |
 | any other set, in turn | `dash`, `squat`, `pushup`, `chase` | runs in and skids; two squats and a leap; two push-ups and a hard third; hunts an ember of his own mane. Only the exercise that was done |
+| the very first screen | `dash` | he runs in and skids. Nothing is done yet: he only says hello |
 | Today, nothing left to do: day off, time off, all done | `sleep` | asleep on the card, a bubble at his nose |
 | Today, a freeze was used | `thaw` | bursts out of a block of ice and shakes himself |
 

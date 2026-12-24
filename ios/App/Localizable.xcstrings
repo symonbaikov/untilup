@@ -7991,6 +7991,64 @@
         }
       }
     },
+    "An alarm for your breaks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Alarm für deine Pausen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una alarma para tus pausas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une alarme pour vos pauses"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sveglia per le tue pause"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een alarm voor je pauzes"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarm na przerwy"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um alarme para as tuas pausas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будильник для перерывов"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будильник для перерв"
+          }
+        }
+      }
+    },
     "An alarm rings in %lld s if you do not start": {
       "localizations": {
         "de": {
@@ -11065,6 +11123,64 @@
         }
       }
     },
+    "Get started": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht’s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aan de slag"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaczynamy"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почати"
+          }
+        }
+      }
+    },
     "Got it": {
       "localizations": {
         "de": {
@@ -11587,6 +11703,122 @@
         }
       }
     },
+    "In a meeting? Say so, and it waits. Or let it read your calendar, in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Meeting? Sag es, und er wartet. Oder lass ihn in den Einstellungen deinen Kalender lesen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Estás en una reunión? Dilo y espera. O deja que lea tu calendario, en Ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En réunion ? Dites-le, et elle attend. Ou laissez-la lire votre calendrier, dans Réglages."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sei in riunione? Dillo, e aspetta. Oppure lasciale leggere il calendario, in Impostazioni."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In een vergadering? Zeg het, en het alarm wacht. Of laat het je agenda lezen, bij Instellingen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masz spotkanie? Powiedz o tym, a poczeka. Albo pozwól mu czytać kalendarz, w Ustawieniach."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em reunião? Diz-lhe, e ele espera. Ou deixa-o ler o teu calendário, em Definições."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы на встрече? Скажите об этом, и он подождёт. Или разрешите ему смотреть в календарь, в разделе «Настройки»."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ви на зустрічі? Скажіть про це, і він почекає. Або дозвольте йому дивитися в календар, у розділі «Параметри»."
+          }
+        }
+      }
+    },
+    "It rings when it is time to get up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er klingelt, wenn es Zeit ist aufzustehen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suena cuando toca levantarse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle sonne quand il est temps de se lever."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suona quando è ora di alzarsi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het gaat af als het tijd is om op te staan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzwoni, kiedy pora wstać."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca quando é hora de te levantares."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звонит, когда пора встать."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дзвонить, коли час встати."
+          }
+        }
+      }
+    },
     "It should be ringing now.": {
       "localizations": {
         "de": {
@@ -11989,6 +12221,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Минулий тиждень"
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Später"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más tarde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più tardi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Później"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais tarde"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позже"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пізніше"
           }
         }
       }
@@ -12863,6 +13153,64 @@
         }
       }
     },
+    "Move a little, and it is quiet: squats, push-ups or a short walk.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beweg dich ein wenig, und er ist still: Kniebeugen, Liegestütze oder ein kurzer Gang."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muévete un poco y se calla: sentadillas, flexiones o un paseo corto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bougez un peu, et elle se tait : squats, pompes ou une petite marche."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muoviti un po’, e tace: squat, piegamenti o una breve camminata."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beweeg even, en het is stil: squats, push-ups of een korte wandeling."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porusz się trochę, a ucichnie: przysiady, pompki albo krótki spacer."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mexe-te um pouco, e ele cala-se: agachamentos, flexões ou uma curta caminhada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немного подвигайтесь, и он замолчит: приседания, отжимания или короткая прогулка."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Трохи порухайтеся, і він замовкне: присідання, віджимання або коротка прогулянка."
+          }
+        }
+      }
+    },
     "Needed to ring on time, even in silent mode.": {
       "localizations": {
         "de": {
@@ -13149,6 +13497,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Далі: %@"
+          }
+        }
+      }
+    },
+    "No account. The camera only counts. Nothing is recorded, and nothing leaves this phone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Konto. Die Kamera zählt nur. Nichts wird aufgenommen, und nichts verlässt dieses iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cuenta. La cámara solo cuenta. No se graba nada y nada sale de este teléfono."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de compte. La caméra ne fait que compter. Rien n’est enregistré, et rien ne quitte ce téléphone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun account. La fotocamera conta e basta. Niente viene registrato, e niente lascia questo telefono."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen account. De camera telt alleen. Er wordt niets opgenomen en niets verlaat deze telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez konta. Kamera tylko liczy. Nic nie jest nagrywane i nic nie opuszcza tego telefonu."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem conta. A câmara só conta. Nada é gravado e nada sai deste telemóvel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без аккаунта. Камера только считает. Ничего не записывается и не покидает этот телефон."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без облікового запису. Камера лише рахує. Нічого не записується й не залишає цей телефон."
           }
         }
       }
@@ -18837,6 +19243,64 @@
         }
       }
     },
+    "Try a break": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause ausprobieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar una pausa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayer une pause"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova una pausa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probeer een pauze"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wypróbuj przerwę"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimentar uma pausa"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попробовать перерыв"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спробувати перерву"
+          }
+        }
+      }
+    },
     "Try again": {
       "localizations": {
         "de": {
@@ -19297,6 +19761,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прогулянку закінчено"
+          }
+        }
+      }
+    },
+    "Want to try a break now? Then you know what to do when it rings. If you stop halfway, nothing is lost.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magst du jetzt eine Pause ausprobieren? Dann weißt du, was zu tun ist, wenn es klingelt. Wenn du mittendrin aufhörst, geht nichts verloren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Quieres probar una pausa ahora? Así sabrás qué hacer cuando suene. Si paras a medias, no se pierde nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voulez-vous essayer une pause maintenant ? Vous saurez alors quoi faire quand ça sonne. Si vous arrêtez en route, rien n’est perdu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuoi provare una pausa adesso? Così saprai cosa fare quando suona. Se ti fermi a metà, non perdi nulla."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wil je nu een pauze proberen? Dan weet je wat je moet doen als het alarm gaat. Als je halverwege stopt, gaat er niets verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chcesz teraz wypróbować przerwę? Będziesz wiedzieć, co robić, gdy zadzwoni. Jeśli przerwiesz w połowie, nic nie przepadnie."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queres experimentar uma pausa agora? Assim sabes o que fazer quando tocar. Se parares a meio, nada se perde."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попробуете перерыв сейчас? Тогда вы будете знать, что делать, когда зазвонит. Если остановитесь на полпути, ничего не пропадёт."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спробуєте перерву зараз? Тоді ви знатимете, що робити, коли задзвонить. Якщо зупинитеся на півдорозі, нічого не пропаде."
           }
         }
       }
@@ -20197,6 +20719,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваш %@"
+          }
+        }
+      }
+    },
+    "Your alarms are set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Alarme sind gestellt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus alarmas están puestas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos alarmes sont réglées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue sveglie sono impostate"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je alarmen staan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarmy są ustawione"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os teus alarmes estão definidos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будильники поставлены"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будильники поставлено"
           }
         }
       }

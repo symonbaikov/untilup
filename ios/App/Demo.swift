@@ -10,6 +10,8 @@ import SwiftUI
 /// of the demo before it.
 @MainActor
 enum Demo: String {
+    /// The very first start. `setup` and the next two begin after the welcome.
+    case welcome
     case setup, setupDenied, permissions, today, noneLeft, rest, denied, lost, streak, history
     case ringing, ring, mission, both, passed, noPass, early, medal, resume
     // Things that go wrong, for the tests.
@@ -36,6 +38,8 @@ enum Demo: String {
     case restored
     /// 23 days in a row, and yesterday a freeze was used.
     case iced
+    /// The first setup is done: try a break?
+    case practice
     /// The only break of the day, on screen: with it the day is full. `-days 4`: and the tenth bolt comes.
     case bolt
 
@@ -51,11 +55,12 @@ enum Demo: String {
     static let scrollAnchor: UnitPoint = UserDefaults.standard.bool(forKey: "bottom") ? .bottom : .top
 
     static var cameraWasAsked = false
+    static let skipsWelcome = [.setup, .setupDenied, .permissions].contains(current)
 
     /// Refused in `setupDenied`, once asked.
     var camera: PermissionCard.Status {
         switch self {
-        case .setup, .permissions: Self.cameraWasAsked ? .granted : .needed
+        case .welcome, .setup, .permissions: Self.cameraWasAsked ? .granted : .needed
         case .setupDenied: Self.cameraWasAsked ? .denied : .needed
         default: .granted
         }
@@ -92,9 +97,9 @@ enum Demo: String {
 
     func prepare(_ store: BreakStore) throws -> any AlarmBackend {
         let alarms = PretendAlarms(
-            self == .denied ? .denied : [.setup, .setupDenied, .permissions, .restored].contains(self) ? .notDetermined : .authorized,
+            self == .denied ? .denied : [.welcome, .setup, .setupDenied, .permissions, .restored].contains(self) ? .notDetermined : .authorized,
             answer: self == .setupDenied ? .denied : .authorized)
-        guard ![.setup, .setupDenied, .permissions, .resume].contains(self) else { return alarms }
+        guard ![.welcome, .setup, .setupDenied, .permissions, .resume].contains(self) else { return alarms }
 
         let calendar = Calendar.current
         let today = (calendar.component(.weekday, from: .now) + 5) % 7
@@ -298,7 +303,7 @@ final class PretendBusyTimes: BusyTimes {
 /// Eight steps a second, so that a walk is over in 13 s.
 @MainActor
 final class PretendSteps: StepCounter {
-    private var asked = ![nil, .setup, .setupDenied, .permissions, .today].contains(Demo.current)
+    private var asked = ![nil, .welcome, .setup, .setupDenied, .permissions, .today].contains(Demo.current)
 
     var access: PermissionCard.Status {
         !asked ? .needed : [.setupDenied, .walkDenied].contains(Demo.current) ? .denied : .granted

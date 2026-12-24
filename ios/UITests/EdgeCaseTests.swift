@@ -36,6 +36,8 @@ final class EdgeCaseTests: XCTestCase {
         app.resetAuthorizationStatus(for: .camera)
         app.launchArguments = []
         app.launch()
+        see("An alarm for your breaks")
+        app.buttons["Get started"].tap()
         see("When do you work?")
         app.buttons["Continue"].tap()
         see("Two permissions")

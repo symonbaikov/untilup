@@ -20,7 +20,8 @@ final class CatalogAuditTests: XCTestCase {
 
 extension XCUIApplication {
     @MainActor func audit(_ name: String) throws {
-        let titles = ["When do you work?", "Two permissions", "Back to your meeting", "Set finished", "Time off", "Walk finished", "Take a walk"]
+        let titles = ["When do you work?", "Two permissions", "Back to your meeting", "Set finished", "Time off", "Walk finished", "Take a walk",
+            "An alarm for your breaks", "Your alarms are set"]
         try performAccessibilityAudit { issue in
             // Inactive controls are exempt from contrast rules.
             if issue.auditType == .contrast, issue.element?.isEnabled == false { return true }

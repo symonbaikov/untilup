@@ -53,6 +53,8 @@ final class AppModel {
     private(set) var missingAlarms = 0
     private(set) var proof = AlarmProof()
     var error: String?
+    /// Right after the first setup. Any break ends the offer.
+    private(set) var offersPractice = false
 
     /// The switch, and whether the phone lets us read the calendar.
     private(set) var waitsForEvents = false
@@ -78,10 +80,14 @@ final class AppModel {
             if [.mission, .bolt, .both, .medal, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
             if demo == .early { Task { await beginEarly() } }
             if demo == .passed { useMeetingPass() }
+            offersPractice = demo == .practice
             return
         }
         #endif
         guard let url = AppFiles.database else { throw NoContainer() }
+        #if DEBUG
+        try Carry.run(url)
+        #endif
         store = try BreakStore(path: url.path)
         if let restore = try store.lastRestore() { EventLog.add("put back from a backup, last at \(restore)") }
         service = AlarmService(store: store, backend: SystemAlarms())
@@ -182,6 +188,22 @@ final class AppModel {
             return true
         }
     }
+
+    /// The first schedule. With its alarms set, a break can be tried.
+    func setUp(_ schedule: Schedule) async {
+        // Before the schedule is there, so that Today does not flash by.
+        offersPractice = true
+        let isSaved = await save(schedule)
+        offersPractice = isSaved && error == nil && alarmAccess == .granted
+    }
+
+    /// The next break or an extra one, begun early. Leaving it costs nothing.
+    func practise() async {
+        await beginEarly()
+        offersPractice = false
+    }
+
+    func leavePractice() { offersPractice = false }
 
     /// Time off: nothing rings, and the days do not count for the streak or the week.
     func setTimeOff(_ off: Bool) async -> Bool {
@@ -422,6 +444,7 @@ final class AppModel {
             if let open = try store.openBreak() {
                 if open.id != current?.id { step = .alarm }
                 current = open
+                offersPractice = false
                 passesLeft = try store.passesLeft(for: open.id)
             } else {
                 if step != .done { current = nil }

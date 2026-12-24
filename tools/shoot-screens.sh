@@ -31,6 +31,9 @@ shoot() { # device appearance text-size tag
   xcrun simctl ui "$d" content_size "$size"
   # The first start after booting is too slow for a picture.
   xcrun simctl launch --terminate-running-process "$d" $id -demo setup >/dev/null; sleep 5
+  shot welcome 5 welcome
+  shot welcome-end 5 welcome -bottom YES
+  shot practice 2 practice
   shot schedule 2 setup
   shot schedule-end 2 setup -bottom YES
   shot permissions 4 permissions
