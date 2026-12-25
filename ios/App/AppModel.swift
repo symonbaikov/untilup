@@ -1,7 +1,8 @@
 import Core
-import Mascot
 import Foundation
+import Mascot
 import Storage
+import WidgetKit
 
 /// What the screens show. Intents run in the app's process and share this instance.
 @MainActor @Observable
@@ -473,6 +474,25 @@ final class AppModel {
                 totals = try store.totals()
             }
         } catch { show(error) }
+        tellWidget()
+    }
+
+    /// What the widget was told last.
+    @ObservationIgnored private var glance: Glance?
+
+    /// Nothing about the widget may stand in the way of a break, so a failure is only noted.
+    private func tellWidget() {
+        // Each rep puts the end of the break off a little. The widget need not know every time.
+        if step == .mission, current != nil, let open = glance?.open, open.timeIntervalSinceNow > 120 { return }
+        guard let file = AppFiles.glance else { return }
+        do {
+            var new = try store.glance()
+            new?.rings = alarmAccess == .granted && missingAlarms == 0
+            guard new != glance else { return }
+            if let new { try JSONEncoder().encode(new).write(to: file, options: .atomic) }
+            glance = new
+            WidgetCenter.shared.reloadTimelines(ofKind: "NextBreak")
+        } catch { EventLog.add("the widget was not told: \(error)") }
     }
 
     private func register(_ grace: GraceChange) {

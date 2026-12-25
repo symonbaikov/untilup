@@ -5,7 +5,7 @@ import XCTest
 final class CatalogAuditTests: XCTestCase {
     func testPages0To3() throws { try audit(0...3) }
     // 7 is Apple's own alert, whose text the audit also reports.
-    func testPages4To11() throws { try audit([4, 5, 6, 8, 9, 10, 11]) }
+    func testPages4To12() throws { try audit([4, 5, 6, 8, 9, 10, 11, 12]) }
 
     private func audit(_ pages: some Sequence<Int>) throws {
         continueAfterFailure = true
@@ -25,6 +25,10 @@ extension XCUIApplication {
         try performAccessibilityAudit { issue in
             // Inactive controls are exempt from contrast rules.
             if issue.auditType == .contrast, issue.element?.isEnabled == false { return true }
+            // A widget cannot grow with the text: its words get smaller instead, on a picture (screenshots, 2026-12-25).
+            if name == "page 12", [.dynamicType, .textClipped].contains(issue.auditType) { return true }
+            // The count on its dark pill is reported now and then. It has 11 to 1 there, and 5.7 to 1 where a picture is white (measured, 2026-12-25).
+            if name == "page 12", issue.auditType == .contrast, issue.element?.label == "3 of 8" { return true }
             // Titles that wrap are reported although they show in full at the largest size
             // (screenshots, 2026-12-23). Their line height is tighter than the font's own.
             // "Time off" does not wrap and shows in full too.
@@ -38,6 +42,8 @@ extension XCUIApplication {
             if issue.auditType == .contrast, issue.element == nil, bar.exists { return true }
             // The same at the top, where a scrolled page fades out under the clock (62 points on these phones).
             if issue.auditType == .contrast, let text = issue.element, text.elementType == .staticText, text.frame.minY < 62 { return true }
+            // Cut by the lower edge of the screen: what is measured then is half a line.
+            if issue.auditType == .contrast, let text = issue.element, text.elementType == .staticText, text.frame.maxY > self.frame.maxY { return true }
             // A square of the calendar and the ring do not grow without end. The whole day is spoken, and
             // written in full below the calendar and next to the ring. Of the days without breaks a few
             // are also reported for contrast, always others: muted text on the surface has 6.4 to 1.

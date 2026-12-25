@@ -29,10 +29,14 @@ targets:
       - path: Trial
         optional: true
         buildPhase: resources
+      # Only for the catalog of the debug build.
+      - AlarmUI/GlanceView.swift
+      - AlarmUI/GlanceArt.swift
+      - AlarmUI/Art.xcassets
     settings:
       configs:
         Release:
-          EXCLUDED_SOURCE_FILE_NAMES: "$(SRCROOT)/Trial/*"
+          EXCLUDED_SOURCE_FILE_NAMES: "$(SRCROOT)/Trial/* GlanceView.swift GlanceArt.swift Art.xcassets"
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID)
         TARGETED_DEVICE_FAMILY: "1"
@@ -77,7 +81,13 @@ targets:
   AlarmUI:
     type: app-extension
     platform: iOS
-    sources: [AlarmUI, Shared]
+    sources:
+      - AlarmUI
+      - Shared
+      - App/Fonts
+      # The look of the app.
+      - App/Design/Theme.swift
+      - App/Design/Tokens.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID).alarmui
@@ -88,8 +98,18 @@ targets:
         CFBundleDisplayName: Untilup
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts: [Manrope.ttf]
+        AppGroup: $(APP_GROUP)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Generated/AlarmUI.entitlements
+      properties:
+        com.apple.security.application-groups: [$(APP_GROUP)]
+    dependencies:
+      # Not Storage: the widget never opens the history.
+      - package: Core
+        product: Core
   BreaksUITests:
     type: bundle.ui-testing
     platform: iOS

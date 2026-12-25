@@ -11,8 +11,10 @@ Untilup keeps what it knows on your phone. It has no server, no account, no anal
 
 Also kept: when each break was due and how it ended, your medals and your settings.
 
-**Where it is.** In one file in the app's own storage. The backup of your iPhone, in iCloud or on a computer, includes it when backups are on. That is
-between you and Apple; we cannot see it.
+**Where it is.** In one file in the app's own storage. A second small one holds the breaks of the coming week, today's count and your day streak for the
+widget. The backup of your iPhone, in iCloud or on a computer, includes both when backups are on. That is between you and Apple; we cannot see it.
+
+**The widget**, if you add it, shows your next break, today's count, your day streak and, in the large size, the reps of the last seven days on the Home Screen or the Lock Screen, where others may see them.
 
 **How to delete it.** Delete the app. That deletes the history, too, except in backups you have made.
 

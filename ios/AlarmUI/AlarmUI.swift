@@ -4,7 +4,10 @@ import WidgetKit
 
 @main
 struct AlarmUIBundle: WidgetBundle {
-    var body: some Widget { BreakAlarmActivity() }
+    var body: some Widget {
+        NextBreakWidget()
+        BreakAlarmActivity()
+    }
 }
 
 /// The ringing alert itself is drawn by the system. This covers the other states.

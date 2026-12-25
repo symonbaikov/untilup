@@ -335,6 +335,57 @@ public final class BreakStore: Sendable {
         }
     }
 
+    /// For the widget: today, and a week without the app. nil without a schedule.
+    /// Whether the alarms are set, only the caller knows.
+    public func glance(now: Date = .now, calendar: Calendar = .current) throws -> Glance? {
+        try db.read { db in
+            guard let schedule = try Self.schedule(db) else { return nil }
+            let number = try Self.dayNumber(calendar.localDate(now), db)
+            let tallies = try Self.tallies(now: now, calendar: calendar, db)
+            let today = tallies[number] ?? DayTally(slots: 0, completed: 0, busySkips: 0)
+            let midnight = calendar.startOfDay(for: now)
+            let starts = (0...8).compactMap { calendar.date(byAdding: .day, value: $0, to: midnight) }
+            let days = try starts.dropLast().enumerated().map { ahead, day in
+                let breaks = try Self.upcoming(schedule, on: day, after: now, calendar: calendar, db)
+                return Glance.Day(
+                    start: day, breaks: breaks, slots: ahead == 0 ? today.slots : breaks.count,
+                    completed: ahead == 0 ? today.completed : 0)
+            }
+            var glance = Glance(days: days, ends: starts.last!, zone: calendar.timeZone.identifier)
+            glance.isOff = !schedule.enabled
+            glance.isDone = today.counts
+            glance.quiet = try Self.activeHold(schedule, now: now, calendar: calendar, db)?.until
+            glance.open = try Int64.fetchOne(
+                db, sql: "SELECT coalesce(grace_until, scheduled_at) FROM breaks WHERE status IN ('ringing', 'mission') ORDER BY scheduled_at DESC LIMIT 1")
+                .map { Date(ms: $0).addingTimeInterval(Grace.missedAfter) }
+            glance.streak = try Self.streak(tallies, today: number, db).current
+            // A day with breaks can end it when it is over, unless it counts. Days without any cannot.
+            let risky = days.dropFirst(today.counts || today.slots == 0 ? 1 : 0).first { $0.slots > 0 }
+            glance.streakHolds = risky.flatMap { day in starts.first { $0 > day.start } } ?? glance.ends
+            glance.hidesBoar = try Bool.fetchOne(db, sql: "SELECT hides_boar FROM schedule") ?? false
+            if try Bool.fetchOne(db, sql: "SELECT hides_streaks FROM schedule") == true { glance.streak = nil }
+            glance.work = try Self.work(schedule, today: midnight, calendar: calendar, db)
+            return glance
+        }
+    }
+
+    /// The same numbers as on the first screen, and those of the six days before.
+    private static func work(_ schedule: Schedule, today: Date, calendar: Calendar, _ db: Database) throws -> Glance.Work {
+        let days = (-6...0).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }.map(calendar.localDate)
+        let rows = try Row.fetchAll(
+            db, sql: """
+                SELECT local_date, coalesce(sum(squats_done), 0) AS squats,
+                  coalesce(sum(pushups_done), 0) AS pushups, coalesce(sum(steps_done), 0) AS steps
+                FROM breaks WHERE status = 'completed' AND local_date >= ? GROUP BY local_date
+                """, arguments: [days[0]])
+        let done = Dictionary(rows.map { ($0["local_date"] as String, (squats: $0["squats"] as Int, pushups: $0["pushups"] as Int, steps: $0["steps"] as Int)) }) { a, _ in a }
+        let reps = days.map { done[$0].map { $0.squats + $0.pushups } ?? 0 }
+        let inSteps = reps.allSatisfy { $0 == 0 } && (schedule.moves == [.walk] || done.values.contains { $0.steps > 0 })
+        var work = Glance.Work(past: (inSteps ? days.map { done[$0]?.steps ?? 0 } : reps).dropLast(), inSteps: inSteps)
+        if let today = done[days.last!] { (work.squats, work.pushups, work.steps) = today }
+        return work
+    }
+
     public func totals(now: Date = .now, calendar: Calendar = .current) throws -> Totals {
         try db.read { db in
             var totals = Totals()

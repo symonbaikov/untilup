@@ -16,14 +16,35 @@ He is glad about a break when it is done. A hundred small stories of two to four
 | anything else | one of the others | never the same again before all that fit were seen, see below |
 | the very first screen | `dash` | he runs in and skids. Nothing is done yet: he only says hello |
 | Today, nothing left to do: day off, time off, all done | `sleep` | asleep on the card, a bubble at his nose |
+| the widgets on the Home Screen | sixteen pictures | see [below](#in-the-widgets) |
 | Today, a freeze was used | `thaw` | bursts out of a block of ice and shakes himself |
 
 - The result and the button are there at once. Nobody waits or taps for him.
 - He is never sad, angry or disappointed, and never appears because somebody did not move. No notification comes from him.
-- Never on the alarm, during a set, or after a break that was passed. One boar on a screen.
+- Never on the alarm, during a set, or after a break that was passed. One boar on a screen. In the widgets he is gone while a break rings.
 - With streaks hidden: no `snow`, `rocket` and `bolt`, and `rekindle` only with its medal. His mane is higher with each day in a row, by a third at most.
 - With Reduce Motion he stands still. VoiceOver reads the title, not him.
 - Settings, "Show the boar", brings a plain check back.
+
+## In the widgets
+
+Whole pictures, painted by a program on the Mac: `tools/widget-art/draw.sh` writes them to `ios/AlarmUI/Art.xcassets`, `draw.sh sheet <folder>` shows all of
+them on one page. Each comes square and wide; the large widget goes on below the wide one in a colour of its own. `GlanceArt.swift` chooses:
+
+| when | picture |
+| --- | --- |
+| waiting, 5 to 11 | `peek`, `sail`, `meadow` in turn, another one with every break and every day |
+| waiting, 11 to 17 | `surf`, `pushup`, `meadow`, `dive`, `lift`, `sail`, `sled` |
+| waiting, 17 to 21 | `swing`, `camp` |
+| waiting, at night | `moon`, `camp` |
+| 5 minutes before a break | `ready`: only his eyes over the edge |
+| it rings | `ring`: a clock, and nobody else |
+| the day counts and is over | `party` |
+| the day is over | `sleep` |
+| a meeting, a day off, time off | `beach` |
+| he is hidden, or there is nothing to wait for | the empty `peek`, `sail`, `swing` or `moon` |
+
+No words and no digits in them, no clothes on him, and a dark sky at the top left for the white text. On a tinted or clear Home Screen the system greys them.
 
 ## After an ordinary break
 

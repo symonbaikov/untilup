@@ -264,14 +264,21 @@ extension BreakStore {
 
     /// When something rings today from now on.
     static func upcoming(_ schedule: Schedule, now: Date, calendar: Calendar, _ db: Database) throws -> [Date] {
+        try upcoming(schedule, on: now, after: now, calendar: calendar, db)
+    }
+
+    /// The same for any day.
+    static func upcoming(
+        _ schedule: Schedule, on day: Date, after now: Date, calendar: Calendar, _ db: Database
+    ) throws -> [Date] {
         guard schedule.enabled else { return [] }
         let held = try heldTimes(after: now.ms, db), start = try startsAt(db)
-        let slots = try schedule.slots(on: now, calendar: calendar).filter {
+        let slots = try schedule.slots(on: day, calendar: calendar).filter {
             try $0 > now && $0.ms >= start && !held.contains($0) && !exists($0, db)
         }
         let dues = try Int64.fetchAll(
             db, sql: "SELECT scheduled_at FROM breaks WHERE status = 'scheduled' AND scheduled_at > ? AND local_date = ?",
-            arguments: [now.ms, calendar.localDate(now)]).map(Date.init(ms:))
+            arguments: [now.ms, calendar.localDate(day)]).map(Date.init(ms:))
         return (slots + dues).sorted()
     }
 

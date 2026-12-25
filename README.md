@@ -37,6 +37,7 @@ This is the code the app is built from. That a copy from a store was built from 
 - Rings with the system's own alarm, also in silent mode and with the app closed. It can have a sound of its own: pigs that oink in time with a beat.
 - Waits while you are in a meeting, by hand or by your calendar.
 - Counts days in a row, with freezes for a day that went wrong. Streaks can be hidden.
+- Widgets for the Home Screen and the Lock Screen: when the next break rings, how far you are today, and the large one with the reps of the week. The picture changes with every break.
 - Medals, a calendar, and a look back at the year.
 - A small fire boar who is glad about your breaks. He can be switched off.
 - Ten languages: English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese, Dutch, Polish.
@@ -67,7 +68,7 @@ cd ios/Core && swift test    # the rules alone, without a simulator
 | --- | --- |
 | `ios/App` | screens, camera, alarms, steps, calendar |
 | `ios/Core` | counting, streaks, medals and storage, without any screen |
-| `ios/AlarmUI`, `ios/Intents`, `ios/Shared` | the alarm on the lock screen and its buttons |
+| `ios/AlarmUI`, `ios/Intents`, `ios/Shared` | the widgets, the alarm on the lock screen and its buttons |
 | `ios/UITests` | the app, tapped through |
 | `tools` | tests, screenshots, colours, icon |
 

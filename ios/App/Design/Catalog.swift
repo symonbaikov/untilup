@@ -19,7 +19,7 @@ struct CatalogPage: View {
     static let titles = [
         "Buttons and countdown", "Stats and medals", "Schedule", "Permissions and messages",
         "Mission", "Camera guidance", "Alarm actions", "Stop dialog", "Tabs", "Looking back",
-        "Streak freeze", "Boar",
+        "Streak freeze", "Boar", "Widget",
     ]
 
     let index: Int
@@ -47,6 +47,30 @@ struct CatalogPage: View {
             .screenStyle()
         }
     }
+
+    private static let looks: [Glance.Look] = {
+        let next = Date.now.addingTimeInterval(1500), end = Date.now.addingTimeInterval(1200), tomorrow = Date.now.addingTimeInterval(70000)
+        let all: [Glance.What] = [
+            .next(next), .now, .quiet(until: end), .over(counts: true, next: tomorrow), .over(counts: false, next: tomorrow),
+            .dayOff(next: tomorrow), .timeOff, .silent, .unknown,
+        ]
+        var looks = all.map {
+            var look = Glance.Look(date: .now, what: $0)
+            if $0 != .silent, $0 != .unknown, $0 != .timeOff, $0 != .dayOff(next: tomorrow) { (look.completed, look.slots) = (3, 8) }
+            if $0 != .silent, $0 != .unknown { look.streak = 12 }
+            (look.work.squats, look.work.pushups, look.week) = (1028, 118, [980, 1204, 640, 0, 72, 1310, 1146])
+            return look
+        }
+        // Large text and numbers, other light, and nobody in the picture.
+        var soon = looks[0], night = looks[0], alone = looks[0]
+        soon.isSoon = true
+        night.part = .night
+        (night.work, night.week) = (.init(past: [], inSteps: true), [3204, 0, 512, 0, 0, 0, 0])
+        alone.hidesBoar = true
+        (alone.work.squats, alone.work.pushups) = (10, 10)
+        looks += [soon, night, alone]
+        return looks
+    }()
 
     private func heading(_ text: String) -> some View { Text(verbatim: text).type(.titleSm) }
 
@@ -220,6 +244,20 @@ struct CatalogPage: View {
                 Boar().frame(width: Size.medalRow, height: Size.medalRow)
             }
             CountdownCard(content: .restDay) {}.boar(.sleep, mane: 1)
+        case 12:
+            heading("Widget")
+            ForEach(Self.looks.indices, id: \.self) { i in
+                let look = Self.looks[i], ground = GlanceArt(look).ground, corners = RoundedRectangle(cornerRadius: Radius.lg)
+                HStack(alignment: .top, spacing: Space.sm) {
+                    GlanceView(look: look, place: .square).frame(width: 158, height: 158).background(ground).clipShape(corners)
+                    VStack(alignment: .leading, spacing: Space.sm) {
+                        GlanceView(look: look, place: .lockScreen).frame(width: 160, height: 72)
+                        GlanceView(look: look, place: .line)
+                    }
+                }
+                GlanceView(look: look, place: .wide).frame(height: 158).background(ground).clipShape(corners)
+                GlanceView(look: look, place: .tall).frame(height: 354).background(ground).clipShape(corners)
+            }
         default:
             heading("Stop dialog")
             AppButton("Stop and skip", kind: .text) { asking = true }

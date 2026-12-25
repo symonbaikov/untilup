@@ -45,20 +45,20 @@ def check(name, catalog, keys):
     return len(strings)
 
 
-def compiled(target):
+def compiled(target, debug_only=DEBUG_ONLY):
     keys = set()
     for f in (BUILD / (target + ".build") / "Objects-normal/arm64").glob("*.stringsdata"):
         data = json.loads(f.read_text())
         source = Path(data.get("source") or "")
         # A build folder keeps what belonged to files that are gone.
-        if source.name not in DEBUG_ONLY and source.is_file():
+        if source.name not in debug_only and source.is_file():
             keys |= {e["key"] for e in data.get("tables", {}).get("Localizable", [])}
     if not keys:
         problems.append("%s: no strings found, build it first" % target)
     return keys
 
 
-count = check("app", ios / "App/Localizable.xcstrings", compiled("Breaks"))
+count = check("app", ios / "App/Localizable.xcstrings", compiled("Breaks", DEBUG_ONLY | {"GlanceView.swift"}))
 count += check("widget", ios / "AlarmUI/Localizable.xcstrings", compiled("AlarmUI"))
 usage = set(re.findall(r"^ +(NS\w+UsageDescription):", (ios / "project.yml").read_text(), re.M))
 count += check("permissions", ios / "App/InfoPlist.xcstrings", usage)

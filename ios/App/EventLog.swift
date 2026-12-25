@@ -27,10 +27,3 @@ enum EventLog {
         }
     }
 }
-
-enum AppFiles {
-    static let container: URL? = (Bundle.main.object(forInfoDictionaryKey: "AppGroup") as? String)
-        .flatMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }
-    static let log = container?.appending(path: "log.txt")
-    static let database = container?.appending(path: "breaks.sqlite")
-}

@@ -227,6 +227,10 @@ extension StorageTests {
         print("medals after three years: \(each)")
         #expect(each < .milliseconds(600))  // a debug build on a Mac
         #expect(try store.totals(now: at(0), calendar: calendar).awards.count > 40)
+        // For the widget, with each look at the app.
+        let widget = try clock.measure { for _ in 0..<5 { _ = try store.glance(now: at(0), calendar: calendar) } } / 5
+        print("widget after three years: \(widget)")
+        #expect(widget < .milliseconds(200))
     }
 
     private static func hold(_ start: Date, _ db: Database) throws {
