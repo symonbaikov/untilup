@@ -117,9 +117,11 @@ import Testing
         }
         let before = try db.read { try Row.fetchOne($0, sql: "SELECT * FROM schedule") }
         try Migrations.migrator.migrate(db)
-        #expect(try db.read { try Row.fetchOne($0, sql: "SELECT * FROM schedule") } == before)
+        #expect(try db.read { try Row.fetchOne($0, sql: "SELECT * FROM schedule") }.map { Array($0.databaseValues.prefix(16)) }
+            == before.map { Array($0.databaseValues) })
         let old = try #require(try db.read { try BreakStore.schedule($0) })
         #expect(old.slotMinutes == [960, 980, 1000])
+        #expect(old.plans == [BreakPlan(squats: 10, pushups: 10)])
         try db.write { try $0.execute(sql: "UPDATE schedule SET end_minute = 961") }
         #expect(throws: DatabaseError.self) { try db.write { try $0.execute(sql: "UPDATE schedule SET end_minute = 960") } }
     }
@@ -515,7 +517,7 @@ import Testing
         #expect(try store.record(id) == nil)
         _ = try store.saveReps(begin(evening + 300), .squats, done: 10, now: at(evening + 340), calendar: calendar)
         let day = try store.summary(now: at(evening + 400), calendar: calendar)
-        #expect(day == DaySummary(slots: 4, completed: 0, squats: 10))
+        #expect(day == DaySummary(slots: 4, completed: 0, squats: 10, next: BreakPlan(squats: 10)))
         #expect(try store.totals(now: at(evening + 400), calendar: calendar).reps == 10)
     }
 

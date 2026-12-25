@@ -24,6 +24,10 @@ enum Demo: String {
     case walkStill, walkDenied, walkAway
     /// As the last one, and the phone does not say how many steps there were.
     case walkUnknown
+    /// Squats, push-ups and a walk take turns. Which is next depends on the time of day.
+    case turns
+    /// Five squats instead of ten.
+    case five
     /// The calendar has a meeting right now.
     case meeting
     /// The same in the middle of an ordinary work day, for pictures. Between 3 in the morning and 6 in the evening.
@@ -69,6 +73,12 @@ enum Demo: String {
     }
 
     private var walks: Bool { [.walkRing, .walk, .walked, .walkStill, .walkDenied, .walkAway, .walkUnknown].contains(self) }
+
+    /// A break is on, or its alarm rings.
+    private var rings: Bool {
+        [.ringing, .ring, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .abandoned,
+         .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .walkUnknown].contains(self)
+    }
 
     /// How long ago the alarm was answered.
     private var answered: Double {
@@ -126,7 +136,8 @@ enum Demo: String {
         let schedule = self == .bolt ? Schedule(workDays: .everyDay, startMinute: max(20, minute), endMinute: max(21, minute + 1), interval: 20) : Schedule(
             workDays: self == .rest ? WorkDays(mask: 127 & ~(1 << today))! : .everyDay,
             startMinute: 20, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1439, interval: 20,
-            mission: [.both, .pushupsFirst].contains(self) ? .both : walks ? .walk : .squats)
+            mission: [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
+            squatReps: self == .five ? 5 : 10, pushupReps: self == .turns ? 5 : 10)
 
         switch self {
         case .streak: try fill(days: 3, breaks: 1, schedule, store, calendar)
@@ -172,7 +183,7 @@ enum Demo: String {
             alarms.ids = []
         }
 
-        if [.ringing, .ring, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .abandoned, .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .walkUnknown].contains(self) {
+        if rings {
             let contact = Date.now.addingTimeInterval(-answered)
             let c = calendar.dateComponents([.hour, .minute], from: contact)
             let now = c.hour! * 60 + c.minute!
@@ -503,9 +514,13 @@ struct DebugSection: View {
     private func ring(after seconds: Double, heldFor minutes: Int? = nil) {
         let c = Calendar.current.dateComponents([.hour, .minute], from: .now.addingTimeInterval(seconds))
         let minute = c.hour! * 60 + c.minute!
-        let soon = Schedule(
-            workDays: .everyDay, startMinute: minute, endMinute: min(1440, minute + 1 + (minutes ?? 0)),  // nothing rings after work
-            interval: 20, mission: model.schedule?.mission ?? .squats)
+        let end = min(1440, minute + 1 + (minutes ?? 0))  // nothing rings after work
+        var soon = model.schedule ?? Schedule(workDays: .everyDay, startMinute: minute, endMinute: end, interval: 20)
+        soon.workDays = .everyDay
+        soon.startMinute = minute
+        soon.endMinute = end
+        soon.interval = 20
+        soon.enabled = true
         Task {
             _ = await model.save(soon, startToday: true)
             if let minutes { await model.hold(minutes: minutes) }

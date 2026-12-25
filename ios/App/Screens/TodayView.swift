@@ -26,7 +26,9 @@ struct TodayView: View {
                         } else {
                             let isWorkDay = !schedule.slots(on: time.date, calendar: calendar).isEmpty
                             let content = content(isWorkDay: isWorkDay, now: time.date)
-                            CountdownCard(content: content, extra: walks ? "Take an extra walk" : "Do an extra set", onStart: start)
+                            CountdownCard(
+                                content: content, next: schedule.mission == .turns ? model.today.next?.reps : nil,
+                                extra: model.today.next?.isWalk == true ? "Take an extra walk" : "Do an extra set", onStart: start)
                                 // One boar is enough: he may be coming out of the ice above.
                                 .boar(content.isQuiet && !model.hidesBoar && model.freeze == nil ? .sleep : nil, mane: model.mane)
                         }
@@ -50,7 +52,8 @@ struct TodayView: View {
                     }
                     if walks {
                         StatTile(value: "\(model.today.steps)", label: "Steps")
-                    } else if hasBreaks || model.today.reps > 0 {
+                    }
+                    if schedule.moves != [.walk], hasBreaks || model.today.reps > 0 {
                         StatTile(value: "\(model.today.reps)", label: "Reps")
                     }
                     if !model.hidesStreaks {
@@ -58,14 +61,14 @@ struct TodayView: View {
                     }
                 }
                 if schedule.enabled {
-                    Text("\(schedule.mission.reps) every \(schedule.interval) minutes")
+                    Text("\(schedule.reps) every \(schedule.interval) minutes")
                         .type(.bodySm).foregroundStyle(AppColor.textMuted)
                 }
             }
         }
     }
 
-    private var walks: Bool { model.schedule?.mission == .walk }
+    private var walks: Bool { model.schedule?.moves.contains(.walk) == true }
 
     /// Without alarms nothing could call the user back to the set.
     private var start: (() -> Void)? {

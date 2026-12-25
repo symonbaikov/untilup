@@ -152,13 +152,10 @@ final class AppModel {
         refresh()
     }
 
-    /// The way of counting this exercise needs. Asked now, not when an alarm rings.
-    func askToCount(_ mission: Mission) async {
-        if mission == .walk {
-            if stepAccess == .needed { await askForSteps() }
-        } else if cameraAccess == .needed {
-            await askForCamera()
-        }
+    /// The ways of counting these need. Asked now, not when an alarm rings.
+    func askToCount(_ moves: Set<Move>) async {
+        if moves.contains(.walk), stepAccess == .needed { await askForSteps() }
+        if moves != [.walk], cameraAccess == .needed { await askForCamera() }
     }
 
     func askForSteps() async {

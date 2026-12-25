@@ -2,9 +2,44 @@ import Foundation
 import Testing
 @testable import Core
 
-@Test func everyMissionAsksForRepsOrSteps() {
-    for mission in Mission.allCases {
-        #expect((mission.squatsTarget + mission.pushupsTarget > 0) != (mission.stepsTarget > 0))
+@Suite struct BreakPlanTests {
+    func schedule(_ mission: Mission, turns: Set<Move> = Set(Move.allCases)) -> Schedule {
+        Schedule(
+            workDays: .everyDay, startMinute: 540, endMinute: 1020, interval: 30, mission: mission, squatReps: 20,
+            pushupReps: 5, turns: turns)
+    }
+
+    @Test func everyMissionAsksForRepsOrSteps() {
+        for mission in Mission.allCases {
+            let plans = schedule(mission).plans
+            #expect(plans.count == (mission == .turns ? 3 : 1))
+            for plan in plans { #expect((plan.squats + plan.pushups > 0) != (plan.steps > 0)) }
+        }
+        #expect(schedule(.squats).plans == [BreakPlan(squats: 20)])
+        #expect(schedule(.pushups).plans == [BreakPlan(pushups: 5)])
+        #expect(schedule(.both).plans == [BreakPlan(squats: 20, pushups: 5)])
+        #expect(schedule(.walk).plans == [.walk])
+        #expect(schedule(.turns, turns: [.walk, .squats]).plans == [BreakPlan(squats: 20), .walk])
+    }
+
+    @Test func theOneNotHadForLongestComesNext() {
+        let s = schedule(.turns)
+        func next(_ last: [Move: Double]) -> BreakPlan {
+            s.nextPlan { last[$0].map(Date.init(timeIntervalSince1970:)) }
+        }
+        #expect(next([:]) == BreakPlan(squats: 20))
+        #expect(next([.squats: 1]) == BreakPlan(pushups: 5))
+        #expect(next([.squats: 1, .pushups: 2]) == .walk)
+        #expect(next([.squats: 1, .pushups: 2, .walk: 3]) == BreakPlan(squats: 20))
+        #expect(next([.squats: 4, .pushups: 5, .walk: 3]) == .walk)
+        // Without turns the past does not matter.
+        #expect(schedule(.walk).nextPlan { _ in .now } == .walk)
+    }
+
+    @Test func oneAloneCannotTakeTurns() {
+        #expect(!schedule(.turns, turns: [.walk]).hasEnoughMoves)
+        #expect(schedule(.turns, turns: [.walk, .pushups]).hasEnoughMoves)
+        #expect(schedule(.squats, turns: []).hasEnoughMoves)
     }
 }
 

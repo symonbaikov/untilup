@@ -27,7 +27,7 @@ part() { # name simulator filters...
 }
 loop=BreaksUITests/CoreLoopTests
 # The tests that wait for a whole set.
-slow=(testASetFromAlarmToToday testBothExercisesInOneBreak testPushupsCanComeFirst testABreakDoneEarlyCounts
+slow=(testASetFromAlarmToToday testBothExercisesInOneBreak testPushupsCanComeFirst testASetOfFive testABreakDoneEarlyCounts
   testAnExtraSetOnADayOff testAMedalIsShownWithTheBreakThatEarnedIt)
 only=(); skip=()
 for t in "${slow[@]}"; do only+=("-only-testing:$loop/$t"); skip+=("-skip-testing:$loop/$t"); done

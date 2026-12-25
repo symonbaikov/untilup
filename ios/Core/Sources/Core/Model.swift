@@ -1,27 +1,41 @@
+/// What the user chose for the breaks. Raw values are the ones stored in `schedule.mission`.
 public enum Mission: String, CaseIterable, Sendable {
     case squats, pushups, both, walk
+    /// Another one each time, of those in `Schedule.turns`.
+    case turns
 
-    public var squatsTarget: Int {
+    public func moves(turns: Set<Move>) -> Set<Move> {
         switch self {
-        case .squats, .both: 10
-        case .pushups, .walk: 0
+        case .squats: [.squats]
+        case .pushups: [.pushups]
+        case .both: [.squats, .pushups]
+        case .walk: [.walk]
+        case .turns: turns
         }
     }
+}
 
-    public var pushupsTarget: Int {
-        switch self {
-        case .pushups, .both: 10
-        case .squats, .walk: 0
-        }
-    }
+/// What a break can be made of. Raw values are the bits of `schedule.turns`.
+public enum Move: Int, CaseIterable, Sendable {
+    case squats = 1, pushups = 2, walk = 4
+}
 
+/// What one break asks for: reps or steps, never both.
+public struct BreakPlan: Hashable, Sendable {
     /// About a minute of walking.
-    public var stepsTarget: Int {
-        switch self {
-        case .walk: 100
-        case .squats, .pushups, .both: 0
-        }
+    public static let walk = BreakPlan(steps: 100)
+
+    public let squats: Int
+    public let pushups: Int
+    public let steps: Int
+
+    public init(squats: Int = 0, pushups: Int = 0, steps: Int = 0) {
+        self.squats = squats
+        self.pushups = pushups
+        self.steps = steps
     }
+
+    public var isWalk: Bool { steps > 0 }
 }
 
 /// Raw values are the ones stored in `breaks.status`.

@@ -7,14 +7,17 @@ struct PermissionsView: View {
     let schedule: Schedule
     @State private var saving = false
 
-    /// The one that counts may be refused, but it has to be answered now and not when an alarm rings.
+    private var moves: Set<Move> { schedule.moves }
+
+    /// Those that count may be refused, but they have to be answered now and not when an alarm rings.
     private var isReady: Bool {
-        model.alarmAccess == .granted && (schedule.mission == .walk ? model.stepAccess : model.cameraAccess) != .needed
+        model.alarmAccess == .granted && !(moves.contains(.walk) && model.stepAccess == .needed)
+            && !(moves != [.walk] && model.cameraAccess == .needed)
     }
 
     var body: some View {
-        Page(title: "Two permissions") {
-            PermissionCards(model: model, mission: schedule.mission)
+        Page(title: moves.contains(.walk) && moves != [.walk] ? "Three permissions" : "Two permissions") {
+            PermissionCards(model: model, moves: moves)
             AppButton("Set my alarms", fill: true, loading: saving) {
                 saving = true
                 Task {
@@ -30,7 +33,7 @@ struct PermissionsView: View {
 /// Also in Settings.
 struct PermissionCards: View {
     let model: AppModel
-    let mission: Mission
+    let moves: Set<Move>
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -41,9 +44,8 @@ struct PermissionCards: View {
                 : "Needed to ring on time, even in silent mode.",
             status: model.alarmAccess
         ) { openURL.ask(model.alarmAccess) { await model.askForAlarms() } }
-        if mission == .walk {
-            StepsCard(model: model)
-        } else {
+        if moves.contains(.walk) { StepsCard(model: model) }
+        if moves != [.walk] {
             PermissionCard(
                 icon: "camera", title: "Camera",
                 why: model.cameraAccess == .denied

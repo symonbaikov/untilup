@@ -5,7 +5,7 @@
 <h3 align="center">Rings until you move.</h3>
 
 An alarm for movement breaks, for iPhone. It rings while you sit at your desk, and comes back until you have done your set:
-ten squats, ten push-ups, both, or a hundred steps. The camera counts for you.
+squats, push-ups, both, or a hundred steps. You choose how many reps, and they can take turns. The camera counts for you.
 
 <p align="center">
   <img src="docs/pictures/today.png" width="19%" alt="Today: all breaks are over and the boar sleeps, the day streak is 15">

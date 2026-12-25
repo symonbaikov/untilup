@@ -9,6 +9,9 @@ struct ScheduleView: View {
     @State private var end: Int
     @State private var interval: Int
     @State private var mission: Mission
+    @State private var squatReps: Int
+    @State private var pushupReps: Int
+    @State private var turns: Set<Move>
     @State private var saving = false
     @State private var goesOn = false
     @State private var refused = false
@@ -23,6 +26,9 @@ struct ScheduleView: View {
         _end = State(initialValue: saved?.endMinute ?? 17 * 60)
         _interval = State(initialValue: saved?.interval ?? 45)
         _mission = State(initialValue: saved?.mission ?? .squats)
+        _squatReps = State(initialValue: saved?.squatReps ?? 10)
+        _pushupReps = State(initialValue: saved?.pushupReps ?? 10)
+        _turns = State(initialValue: saved?.turns ?? Set(Move.allCases))
     }
 
     private var isFirstRun: Bool { model.schedule == nil }
@@ -32,9 +38,13 @@ struct ScheduleView: View {
         guard let workDays = WorkDays(mask: days) else { return nil }
         let schedule = Schedule(
             workDays: workDays, startMinute: start, endMinute: end, interval: interval,
-            mission: mission, enabled: model.schedule?.enabled ?? true)
-        return schedule.hasBreaks ? schedule : nil
+            mission: mission, squatReps: squatReps, pushupReps: pushupReps, turns: turns,
+            enabled: model.schedule?.enabled ?? true)
+        return schedule.hasBreaks && schedule.hasEnoughMoves ? schedule : nil
     }
+
+    /// Also while another field is wrong.
+    private var moves: Set<Move> { mission.moves(turns: turns) }
 
     var body: some View {
         Page(title: isFirstRun ? "When do you work?" : "Schedule") {
@@ -59,13 +69,31 @@ struct ScheduleView: View {
                 ChoiceChips(label: "At each break", options: Mission.allCases, selection: $mission) {
                     String(localized: $0.name)
                 }
+                if mission == .turns {
+                    ToggleChips(label: "A different one each time", options: Move.allCases, selection: $turns) {
+                        String(localized: $0.name)
+                    }
+                    .padding(.top, Space.xs)
+                    if turns.count < 2 {
+                        Text("Pick at least two.").type(.bodySm).foregroundStyle(AppColor.danger)
+                    } else {
+                        Text("One of them at each break. They take turns.")
+                            .type(.bodySm).foregroundStyle(AppColor.textMuted)
+                    }
+                }
                 if mission == .walk {
                     Text("The phone counts your steps, so take it with you. No camera.")
                         .type(.bodySm).foregroundStyle(AppColor.textMuted)
                 }
             }
-            if let slots = draft?.slotMinutes, let first = slots.first {
-                Text("\(slots.count) breaks a day with \(mission.reps). The first is at \(first.clockTime).")
+            if moves.contains(.squats) {
+                section("Squats in one break") { repChips("Squats in one break", $squatReps) }
+            }
+            if moves.contains(.pushups) {
+                section("Push-ups in one break") { repChips("Push-ups in one break", $pushupReps) }
+            }
+            if let draft, let first = draft.slotMinutes.first {
+                Text("\(draft.slotMinutes.count) breaks a day with \(draft.reps). The first is at \(first.clockTime).")
                     .type(.bodySm).foregroundStyle(AppColor.textMuted)
             }
             if model.today.isFinished {
@@ -96,6 +124,10 @@ struct ScheduleView: View {
         }
     }
 
+    private func repChips(_ label: LocalizedStringKey, _ reps: Binding<Int>) -> some View {
+        ChoiceChips(label: label, options: Schedule.repChoices, selection: reps) { $0.formatted() }
+    }
+
     private func section(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(title).type(.titleSm).accessibilityAddTraits(.isHeader)
@@ -108,7 +140,7 @@ struct ScheduleView: View {
         saving = true
         Task {
             refused = !(await model.save(draft))
-            await model.askToCount(draft.mission)
+            await model.askToCount(draft.moves)
             saving = false
             if !refused, model.error == nil { dismiss() }
         }
@@ -122,18 +154,34 @@ extension Mission {
         case .pushups: "Push-ups"
         case .both: "Both"
         case .walk: "Walk"
+        case .turns: "A different one each time"
         }
     }
+}
 
-    /// What one break asks for, inside a sentence.
-    var reps: String {
+extension Move {
+    fileprivate var name: LocalizedStringResource {
         switch self {
-        case .squats: String(localized: "\(squatsTarget) squats")
-        case .pushups: String(localized: "\(pushupsTarget) push-ups")
-        case .both: String(localized: "\(squatsTarget) squats and \(pushupsTarget) push-ups")
-        case .walk: String(localized: "\(stepsTarget) steps")
+        case .squats: "Squats"
+        case .pushups: "Push-ups"
+        case .walk: "Walk"
         }
     }
+}
+
+extension BreakPlan {
+    /// What the break asks for, inside a sentence.
+    var reps: String {
+        if isWalk { return String(localized: "\(steps) steps") }
+        if pushups == 0 { return String(localized: "\(squats) squats") }
+        if squats == 0 { return String(localized: "\(pushups) push-ups") }
+        return String(localized: "\(squats) squats and \(pushups) push-ups")
+    }
+}
+
+extension Schedule {
+    /// What a break may ask for, inside a sentence: "10 squats or 100 steps".
+    var reps: String { plans.map(\.reps).formatted(.list(type: .or)) }
 }
 
 enum Weekday {

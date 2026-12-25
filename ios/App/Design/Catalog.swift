@@ -26,6 +26,7 @@ struct CatalogPage: View {
     @State private var days = 0b0011111
     @State private var interval = 45
     @State private var mission = Mission.squats
+    @State private var turns: Set<Move> = [.squats, .walk]
     @State private var start = 510
     @State private var end = 525
     @State private var asking = true
@@ -106,8 +107,10 @@ struct CatalogPage: View {
                 case .pushups: "Push-ups"
                 case .both: "Both"
                 case .walk: "Walk"
+                case .turns: "A different one each time"
                 }
             }
+            ToggleChips(label: "Turns", options: Move.allCases, selection: $turns) { "\($0)" }
             TimeField(label: "Starts", minute: $start)
             TimeField(
                 label: "Ends", minute: $end,

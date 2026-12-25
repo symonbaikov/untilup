@@ -16,6 +16,8 @@ struct CountdownCard: View {
     }
 
     let content: Content
+    /// What the next break asks for, when that is not always the same.
+    var next: String?
     /// Said on the button when no break is left.
     var extra: LocalizedStringKey = "Do an extra set"
     /// Takes the next break now, or an extra one when none is left today.
@@ -29,6 +31,7 @@ struct CountdownCard: View {
                 // As wide as the card lets it be: with hours, or in large text, it gets smaller and not longer.
                 Text(verbatim: time).type(.clock, control: true).monospacedDigit().lineLimit(1).minimumScaleFactor(0.3)
                     .frame(maxWidth: .infinity)
+                if let next { Text(verbatim: next).type(.titleSm) }
             case .due: Text("Break is due").type(.titleSm)
             case .noneLeft: Text("That's it for today").type(.titleSm)
             case .startsTomorrow:
@@ -80,16 +83,23 @@ struct StatTile: View {
     }
 }
 
-/// Side by side, or stacked when the text is larger than usual. Put `StatTile`s inside.
+/// Side by side, four of them two by two, or stacked when the text is larger than usual.
+/// Put `StatTile`s inside.
 struct StatStrip<Tiles: View>: View {
     @ViewBuilder let tiles: Tiles
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout =
-            typeSize > .large
-            ? AnyLayout(VStackLayout(spacing: Space.xs)) : AnyLayout(HStackLayout(spacing: Space.xs))
-        layout { tiles }.fixedSize(horizontal: false, vertical: true)
+        Group(subviews: tiles) { all in
+            // Four in a row are so narrow that "Breaks" and "0/16" would break in the middle.
+            let columns = typeSize > .large ? 1 : all.count == 4 ? 2 : max(all.count, 1)
+            VStack(spacing: Space.xs) {
+                ForEach(Array(stride(from: 0, to: all.count, by: columns)), id: \.self) { first in
+                    HStack(spacing: Space.xs) { all[first..<min(first + columns, all.count)] }
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 }
 

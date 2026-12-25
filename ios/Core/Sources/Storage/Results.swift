@@ -75,13 +75,15 @@ public struct DaySummary: Equatable, Sendable {
     public var startsTomorrow = false
     /// Every break of the day done or passed.
     public var isPerfect = false
+    /// What the next break asks for, also an extra one. nil without a schedule.
+    public var next: BreakPlan?
 
     public var reps: Int { squats + pushups }
 
     public init(
         slots: Int = 0, completed: Int = 0, squats: Int = 0, pushups: Int = 0, steps: Int = 0,
         streak: DayStreak = DayStreak(), upcoming: [Date] = [], hold: Hold? = nil, isFinished: Bool = false,
-        startsTomorrow: Bool = false, isPerfect: Bool = false
+        startsTomorrow: Bool = false, isPerfect: Bool = false, next: BreakPlan? = nil
     ) {
         self.slots = slots
         self.completed = completed
@@ -94,6 +96,7 @@ public struct DaySummary: Equatable, Sendable {
         self.isFinished = isFinished
         self.startsTomorrow = startsTomorrow
         self.isPerfect = isPerfect
+        self.next = next
     }
 }
 

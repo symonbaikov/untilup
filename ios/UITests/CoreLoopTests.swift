@@ -78,6 +78,67 @@ final class CoreLoopTests: XCTestCase {
         see("20, Reps today")
     }
 
+    /// What Today says comes next is what the break asks for, and it stays so when the break is given back.
+    func testBreaksThatTakeTurns() {
+        launch("turns")
+        // Before "or" some regions write a comma.
+        see("10 squats, 5 push-ups")
+        see("or 100 steps every 20 minutes")
+        let next = ["10 squats", "5 push-ups", "100 steps"].first { app.staticTexts[$0].exists }
+        guard let next else { return XCTFail("Today does not say what comes next") }
+        for _ in 0..<2 {
+            app.buttons["Begin early"].tap()
+            see(next + (next == "100 steps" ? " to walk" : " to do"))
+            app.buttons["Not now"].tap()
+            XCTAssert(app.staticTexts[next].waitForExistence(timeout: 5))
+        }
+    }
+
+    func testASetOfFive() {
+        launch("five")
+        see("5 squats to do")
+        app.buttons["Start the set"].tap()
+        see("2 of 5", within: 20)
+        see("Set finished", within: 30)
+        see("5 squats logged")
+    }
+
+    func testSetupWithTurnsAndOwnNumbers() {
+        launch("setup")
+        app.buttons["15"].tap()
+        see("with 15 squats")
+        app.buttons["A different one each time"].tap()
+        see("with 15 squats, 10 push-ups")
+        see("or 100 steps")
+        // The first is the choice above, the second what takes turns.
+        let pushups = app.buttons.matching(identifier: "Push-ups").element(boundBy: 1)
+        let walk = app.buttons.matching(identifier: "Walk").element(boundBy: 1)
+        pushups.tap()
+        see("with 15 squats or 100 steps")
+        XCTAssertFalse(text("Push-ups in one break").exists)
+        walk.tap()
+        see("Pick at least two.")
+        XCTAssertFalse(app.buttons["Continue"].isEnabled)
+        walk.tap()
+        app.buttons["Continue"].tap()
+        see("Three permissions")
+        let start = app.buttons["Set my alarms"]
+        for _ in 0..<3 {
+            XCTAssertFalse(start.isEnabled)
+            app.buttons["Allow"].firstMatch.tap()
+        }
+        start.tap()
+        see("Your alarms are set")
+        app.buttons["Later"].tap()
+        see("15 squats or 100 steps every 45 minutes")
+        app.tabBars.buttons["Settings"].tap()
+        see("15 squats or 100 steps")
+        app.buttons["Change schedule"].tap()
+        XCTAssert(app.buttons["15"].isSelected)
+        XCTAssert(app.buttons["A different one each time"].isSelected)
+        XCTAssertFalse(pushups.isSelected)
+    }
+
     /// Push-ups done while the camera waited for squats counted for nothing, and nothing said so.
     func testPushupsCanComeFirst() {
         launch("pushupsFirst")
@@ -287,7 +348,7 @@ final class ScreenAuditTests: XCTestCase {
         }
     }
 
-    func testSetup() throws { try audit(["welcome", "practice", "setup", "today", "iced"]) }
+    func testSetup() throws { try audit(["welcome", "practice", "setup", "today", "turns", "iced"]) }
     func testTodayWithoutBreaks() throws { try audit(["rest", "denied", "finished", "timeOff"]) }
     func testAlarm() throws { try audit(["ring", "noPass"]) }
     func testDuringTheSet() throws { try audit(["both", "early"]) }

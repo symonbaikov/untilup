@@ -120,7 +120,7 @@ import Testing
 
     @Test func theNextMonthWhenThisOneIsOutOfReach() {
         func next(_ history: History, given: Set<Award> = []) -> History.Goal? {
-            history.next(given: given, mission: .squats).first { if case .month = $0.award { true } else { false } }
+            history.next(given: given, moves: [.squats]).first { if case .month = $0.award { true } else { false } }
         }
         let december = Award.month(Month(year: 2026, number: 12)), january = Award.month(Month(year: 2027, number: 1))
         #expect(next(self.december(3, today: first + 7)) == .init(december, done: 3, total: 12))
@@ -146,17 +146,17 @@ import Testing
     @Test func onlyTheNextOfEachKind() {
         let history = self.history([4, 4, 4])  // 12 breaks, 120 squats
         let given: Set<Award> = [.breaks(1), .breaks(10), .reps(100)]
-        let goals = history.next(given: given, mission: .squats)
+        let goals = history.next(given: given, moves: [.squats])
         #expect(goals.map(\.award) == [
             .breaks(25), .reps(500), .climb(.eiffelTower), .ahead, .fourWeeks, .month(Month(year: 2026, number: 12)),
         ])
         #expect(goals[0] == .init(.breaks(25), done: 12, total: 25) && goals[0].left == 13)
         // Who walks is asked for steps and not for reps.
         let walker = History(breaks: [done(first, squats: 0, steps: 100)], days: [:], workDays: workDays, today: first)
-        #expect(walker.next(given: [.breaks(1)], mission: .walk).map(\.award).prefix(2) == [.breaks(10), .walk(.tenKilometres)])
-        #expect(!walker.next(given: [], mission: .walk).contains { $0.award == .reps(100) || $0.award == .climb(.eiffelTower) })
+        #expect(walker.next(given: [.breaks(1)], moves: [.walk]).map(\.award).prefix(2) == [.breaks(10), .walk(.tenKilometres)])
+        #expect(!walker.next(given: [], moves: [.walk]).contains { $0.award == .reps(100) || $0.award == .climb(.eiffelTower) })
         // The last one of a kind leaves nothing.
         let all = Set(Award.breakSteps.map { Award.breaks($0) })
-        #expect(!history.next(given: all, mission: .squats).contains { if case .breaks = $0.award { true } else { false } })
+        #expect(!history.next(given: all, moves: [.squats]).contains { if case .breaks = $0.award { true } else { false } })
     }
 }

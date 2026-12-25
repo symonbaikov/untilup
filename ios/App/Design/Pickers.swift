@@ -41,7 +41,27 @@ struct DayToggles: View {
     }
 }
 
-/// Single select: interval and mission.
+/// Multi select, in the order of the options.
+struct ToggleChips<Value: Hashable>: View {
+    let label: LocalizedStringKey
+    let options: [Value]
+    @Binding var selection: Set<Value>
+    let title: (Value) -> String
+
+    var body: some View {
+        FlowLayout {
+            ForEach(options, id: \.self) { option in
+                Chip(title: title(option), selected: selection.contains(option)) {
+                    selection.formSymmetricDifference([option])
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(label))
+    }
+}
+
+/// Single select: interval, mission and reps.
 struct ChoiceChips<Value: Hashable>: View {
     let label: LocalizedStringKey
     let options: [Value]

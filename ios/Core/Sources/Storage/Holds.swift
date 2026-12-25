@@ -49,7 +49,7 @@ extension BreakStore {
                     // was missed before it: a new row says that all before it is recorded.
                     try Self.fillPassedSlots(before: now, now: now, calendar: calendar, db)
                     due = try Self.addBreak(
-                        now, source: "slot", status: .scheduled, mission: schedule.mission, now: now,
+                        now, source: "slot", status: .scheduled, schedule: schedule, now: now,
                         calendar: calendar, db)
                 }
             }
@@ -62,6 +62,7 @@ extension BreakStore {
                 arguments: ["now": now.ms, "covers": due == nil ? now.ms : now.ms + Int64(Self.rest * 1000) - 1])
             var grace: GraceChange?
             if let due {
+                try Self.settlePlan(of: due, db)
                 try db.execute(
                     sql: "UPDATE breaks SET scheduled_at = ?, status = 'ringing' WHERE id = ?",
                     arguments: [now.ms, due.uuidString])
@@ -229,16 +230,15 @@ extension BreakStore {
         for row in try Row.fetchAll(
             db, sql: "SELECT * FROM breaks WHERE status = 'scheduled' AND scheduled_at > ?", arguments: [now.ms])
         {
-            let fits = row["squats_target"] == schedule.mission.squatsTarget
-                && row["pushups_target"] == schedule.mission.pushupsTarget
-                && row["steps_target"] == schedule.mission.stepsTarget
-            if fits, wanted.contains(Date(ms: row["scheduled_at"])) { continue }
+            // Any of those that take turns: which one is settled when it comes.
+            let plan = BreakPlan(squats: row["squats_target"], pushups: row["pushups_target"], steps: row["steps_target"])
+            if schedule.plans.contains(plan), wanted.contains(Date(ms: row["scheduled_at"])) { continue }
             // Its alarm goes with it; the next repair tells the system.
             try db.execute(sql: "DELETE FROM breaks WHERE id = ?", arguments: [row["id"] as String])
         }
         for due in wanted where try !exists(due, db) {
             _ = try addBreak(
-                due, source: "slot", status: .scheduled, mission: schedule.mission, now: now, calendar: calendar, db)
+                due, source: "slot", status: .scheduled, schedule: schedule, now: now, calendar: calendar, db)
         }
     }
 

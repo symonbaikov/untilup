@@ -146,7 +146,7 @@ private struct TodayCard: View {
         return tally.left.map { Text("\($0) more and the day counts") } ?? Text("Today")
     }
 
-    private var onlyWalks: Bool { model.schedule?.mission == .walk && model.today.reps == 0 }
+    private var onlyWalks: Bool { model.schedule?.moves == [.walk] && model.today.reps == 0 }
 }
 
 /// Last week in short. Dark in both schemes, so that it stands out.

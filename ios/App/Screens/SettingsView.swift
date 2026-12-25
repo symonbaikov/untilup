@@ -15,7 +15,7 @@ struct SettingsView: View {
                         Text(verbatim: schedule.dayNames)
                         Text("\(schedule.startMinute.clockTime) to \(schedule.endMinute.clockTime), every \(schedule.interval) min")
                             .foregroundStyle(AppColor.textMuted)
-                        Text(verbatim: schedule.mission.reps).foregroundStyle(AppColor.textMuted)
+                        Text(verbatim: schedule.reps).foregroundStyle(AppColor.textMuted)
                         NavigationLink("Change schedule") { ScheduleView(model: model) }
                             .buttonStyle(AppButtonStyle(kind: .secondary))
                     }
@@ -49,7 +49,7 @@ struct SettingsView: View {
                     .panel()
                     AlarmProofPanel(proof: model.proof, onTest: test)
                     Text("Permissions").type(.titleSm).accessibilityAddTraits(.isHeader)
-                    PermissionCards(model: model, mission: schedule.mission)
+                    PermissionCards(model: model, moves: schedule.moves)
                 }
                 aboutPanel
                 #if DEBUG

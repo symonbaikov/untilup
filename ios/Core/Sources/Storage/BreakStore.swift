@@ -6,7 +6,7 @@ public enum Migrations {
     public static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         // Never edited once they are on a phone. Later changes get their own.
-        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] {
+        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10"] {
             migrator.registerMigration(version) { db in
                 let url = Bundle.module.url(forResource: "schema-\(version)", withExtension: "sql")!
                 try db.execute(sql: String(contentsOf: url, encoding: .utf8))
@@ -65,17 +65,19 @@ public final class BreakStore: Sendable {
             try db.execute(
                 sql: """
                     INSERT INTO schedule (id, work_days, start_minute, end_minute, interval_min,
-                      mission, enabled, created_at, updated_at, starts_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                      mission, squat_reps, pushup_reps, turns, enabled, created_at, updated_at, starts_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT (singleton) DO UPDATE SET work_days = excluded.work_days,
                       start_minute = excluded.start_minute, end_minute = excluded.end_minute,
                       interval_min = excluded.interval_min, mission = excluded.mission,
+                      squat_reps = excluded.squat_reps, pushup_reps = excluded.pushup_reps, turns = excluded.turns,
                       enabled = excluded.enabled, updated_at = excluded.updated_at,
                       starts_at = excluded.starts_at
                     """,
                 arguments: [
                     UUID().uuidString, schedule.workDays.mask, schedule.startMinute, schedule.endMinute,
-                    schedule.interval, schedule.mission.rawValue, schedule.enabled, now.ms, now.ms,
+                    schedule.interval, schedule.mission.rawValue, schedule.squatReps, schedule.pushupReps,
+                    schedule.turns.reduce(0) { $0 | $1.rawValue }, schedule.enabled, now.ms, now.ms,
                     finished ? tomorrow?.ms : nil,
                 ])
             return try Self.matchSlots(to: schedule, system: system, now: now, calendar: calendar, db)
@@ -327,7 +329,7 @@ public final class BreakStore: Sendable {
                 upcoming: try schedule.map { try Self.upcoming($0, now: now, calendar: calendar, db) } ?? [],
                 hold: try schedule.flatMap { try Self.activeHold($0, now: now, calendar: calendar, db) },
                 isFinished: try Self.isFinished(today, now: now, calendar: calendar, db), startsTomorrow: waits,
-                isPerfect: today.isPerfect)
+                isPerfect: today.isPerfect, next: try schedule.map { try Self.nextPlan($0, db) })
         }
     }
 
@@ -354,7 +356,7 @@ public final class BreakStore: Sendable {
             totals.week = Week(
                 today: history.today, workDays: schedule.workDays, days: history.days, frozen: Set(streak.frozen))
             totals.awards = try Self.given(history, db)
-            totals.goals = history.next(given: Set(totals.awards.map(\.award)), mission: schedule.mission)
+            totals.goals = history.next(given: Set(totals.awards.map(\.award)), moves: schedule.moves)
             totals.journal = try Self.journal(history, db)
             return totals
         }
@@ -423,12 +425,13 @@ public final class BreakStore: Sendable {
             if let next, let id = try String.fetchOne(
                 db, sql: "SELECT id FROM breaks WHERE scheduled_at = ?", arguments: [next.ms]).flatMap(UUID.init)
             {
+                try Self.settlePlan(of: id, db)
                 try db.execute(sql: "UPDATE breaks SET status = 'ringing' WHERE id = ?", arguments: [id.uuidString])
                 return (id, try Self.setGrace(of: id, now: now, db))
             }
             let id = try Self.addBreak(
                 next ?? now, source: next == nil ? "manual" : "slot", status: .ringing,
-                mission: schedule.mission, now: now, calendar: calendar, db)
+                schedule: schedule, now: now, calendar: calendar, db)
             return (id, try Self.setGrace(of: id, now: now, db))
         }
     }
@@ -487,7 +490,7 @@ public final class BreakStore: Sendable {
                 {
                     breakID = UUID(uuidString: row["id"])!
                     switch BreakStatus(rawValue: row["status"])! {
-                    case .scheduled: break
+                    case .scheduled: try Self.settlePlan(of: breakID, db)
                     case .ringing, .mission: return .alreadyHandled(breakID: breakID)
                     // Recorded as missed while it was in fact still ringing. Not when a later
                     // one was answered: two can ring at once, and the older one is over.
@@ -503,14 +506,13 @@ public final class BreakStore: Sendable {
                     }
                 } else {
                     // The schedule starts tomorrow, and this one rang all the same.
-                    guard try due.ms >= Self.startsAt(db) else { return .ignored }
+                    guard try due.ms >= Self.startsAt(db), let schedule = try Self.schedule(db) else { return .ignored }
                     // Held, and it rang all the same.
                     guard try !Self.heldTimes(after: due.ms, db).contains(due) else { return .ignored }
                     try Self.fillPassedSlots(before: due, now: now, calendar: calendar, db)
                     breakID = try Self.addBreak(
                         due, source: "slot", status: .scheduled,
-                        mission: Self.schedule(db)?.mission ?? .squats,
-                        now: now, calendar: calendar, db)
+                        schedule: schedule, now: now, calendar: calendar, db)
                 }
                 stale = try Self.closeOpenBreaks(as: .missed, except: breakID, now: now, db)
             }
@@ -726,10 +728,10 @@ public final class BreakStore: Sendable {
                 UPDATE breaks SET status = 'missed', ended_at = ?1, updated_at = ?1
                 WHERE status = 'scheduled' AND scheduled_at < ?2
                 """, arguments: [now.ms, limit.ms])
+        guard let schedule = try schedule(db) else { return }
         for slot in try passedSlots(before: limit, calendar: calendar, db) {
             _ = try addBreak(
-                slot, source: "slot", status: .missed, mission: schedule(db)?.mission ?? .squats, now: now,
-                calendar: calendar, db)
+                slot, source: "slot", status: .missed, schedule: schedule, now: now, calendar: calendar, db)
         }
     }
 
@@ -905,11 +907,36 @@ public final class BreakStore: Sendable {
             }
     }
 
+    /// What the next break asks for. Breaks still to come have not had their turn.
+    static func nextPlan(_ schedule: Schedule, _ db: Database) throws -> BreakPlan {
+        try schedule.nextPlan { move in
+            let only = switch move {
+            case .squats: "squats_target > 0 AND pushups_target = 0"
+            case .pushups: "pushups_target > 0 AND squats_target = 0"
+            case .walk: "steps_target > 0"
+            }
+            return try Int64.fetchOne(
+                db, sql: """
+                    SELECT scheduled_at FROM breaks WHERE status <> 'scheduled' AND \(only)
+                    ORDER BY scheduled_at DESC LIMIT 1
+                    """).map(Date.init(ms:))
+        }
+    }
+
+    /// A break held by a meeting was planned before others that came first. Whose turn it is shows now.
+    static func settlePlan(of id: UUID, _ db: Database) throws {
+        guard let schedule = try schedule(db), schedule.mission == .turns else { return }
+        let plan = try nextPlan(schedule, db)
+        try db.execute(
+            sql: "UPDATE breaks SET squats_target = ?, pushups_target = ?, steps_target = ? WHERE id = ? AND status = 'scheduled'",
+            arguments: [plan.squats, plan.pushups, plan.steps, id.uuidString])
+    }
+
     static func addBreak(
-        _ due: Date, source: String, status: BreakStatus, mission: Mission, now: Date,
+        _ due: Date, source: String, status: BreakStatus, schedule: Schedule, now: Date,
         calendar: Calendar, _ db: Database
     ) throws -> UUID {
-        let id = UUID()
+        let id = UUID(), plan = try nextPlan(schedule, db)
         try db.execute(
             sql: """
                 INSERT INTO breaks
@@ -919,7 +946,7 @@ public final class BreakStore: Sendable {
                 """,
             arguments: [
                 id.uuidString, source, due.ms, calendar.localDate(due), calendar.timeZone.identifier,
-                status.rawValue, mission.squatsTarget, mission.pushupsTarget, mission.stepsTarget,
+                status.rawValue, plan.squats, plan.pushups, plan.steps,
                 status.isOver ? now.ms : nil, now.ms, now.ms,
             ])
         return id
@@ -1007,7 +1034,9 @@ public final class BreakStore: Sendable {
             Schedule(
                 workDays: WorkDays(mask: row["work_days"])!, startMinute: row["start_minute"],
                 endMinute: row["end_minute"], interval: row["interval_min"],
-                mission: Mission(rawValue: row["mission"])!, enabled: row["enabled"])
+                mission: Mission(rawValue: row["mission"])!, squatReps: row["squat_reps"],
+                pushupReps: row["pushup_reps"],
+                turns: Set(Move.allCases.filter { (row["turns"] as Int) & $0.rawValue != 0 }), enabled: row["enabled"])
         }
     }
 

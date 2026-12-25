@@ -11,7 +11,7 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | grace window | 90 s without progress: starts when the alert is stopped or the mission opens, restarts on every counted rep |
 | empty day | a work day with zero slots is treated as a non-work day |
 | day counts | on a work day: at least one completed, and either (completed + busy_skip) / slots >= 50% or every slot after the day's last restart completed or busy_skip |
-| restart | the hours, days or interval changed, or time off ended, with breaks still left that day. Another exercise or a repair is none |
+| restart | the hours, days or interval changed, or time off ended, with breaks still left that day. Another exercise, another number of reps or a repair is none |
 | another phone, from a backup | the history is as it was, no alarm is set and alarms may have to be allowed again: Today says so until they are. Breaks since the backup are neither done nor missed: those days end no streak, use no freeze and are empty in the calendar. The day of the backup can still count, by all its breaks, and the day of the restore by those that were left |
 | what is a restored file | the number the file system gave `breaks.sqlite` is kept in it (`file_home`). A copy has another one. Not a marker outside the backup: Apple calls that flag guidance only. Whoever moves the file one day has to rename it, not copy it. A backup from before schema v8 has no number: its days are missed as before |
 | finished day | it counts and no slot is left. A changed schedule then starts the next day: today gets no new slots and no new alarms |
@@ -25,8 +25,10 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | rep streak | reps from completed breaks since the last `skipped` or `missed` break; best = highest ever |
 | lifetime reps | sum over completed breaks |
 | counted by hand | offered when the camera fails, or runs 20 s without a rep. Finishes the break, so it counts for the day and its streak, and shows in today's reps. Left out of the rep streak, lifetime reps and rep medals, but does not end a rep streak. The two week medals are about breaks, so it counts for them. Nothing limits it: who stands still for 20 s can tap the alarm away |
-| both exercises | in any order, also back and forth. Standing, the hips are far below the shoulders, in the push-up position about level: that tells which one it is. Reps beyond the ten do not count and do not put off the alarm |
-| walk | the fourth choice for a break: 100 steps, counted by the phone, no camera. A break is a walk or a set, never both |
+| both exercises | in any order, also back and forth. Standing, the hips are far below the shoulders, in the push-up position about level: that tells which one it is. Reps beyond the chosen number do not count and do not put off the alarm |
+| reps in a break | 5, 10, 15 or 20, chosen for squats and push-ups apart; ten at the start. A break under way keeps the number it began with |
+| a different one each time | squats, push-ups and a walk take turns, at least two of them. Next is the one not had for the longest time, whatever became of it: done, skipped or missed. A break left before its time gives its turn back. A held break gets its turn when it comes. No chance is involved, so Today can say what is next |
+| walk | another choice for a break: 100 steps, counted by the phone, no camera. A break is a walk or a set, never both |
 | where steps count from | the first answer to the alarm (or "Start walking" when begun early), so who stops the alarm can walk off at once. Up to the moment the break is lost: 90 s without a new step plus 5 min. Later steps do not bring a lost break back |
 | steps | are no reps. A walk counts for the day, the day streak and the week medals; it neither adds to nor ends the rep streak, and gives nothing towards lifetime reps and rep medals. Capped at the target, shown on their own |
 | "I have walked" | offered a minute after the start, when no new step was counted for 20 s. Finishes the break like counting by hand. No steps are made up: the day keeps what the phone counted. Nothing limits it |
