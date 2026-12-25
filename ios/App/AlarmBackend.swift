@@ -23,13 +23,15 @@ protocol AlarmBackend {
     var authorization: AlarmManager.AuthorizationState { get }
     func authorize() async throws -> AlarmManager.AuthorizationState
     func alarms() throws -> [(id: UUID, isRinging: Bool)]
-    func schedule(_ id: UUID, at schedule: Alarm.Schedule, _ ring: Ring) async throws
+    func schedule(_ id: UUID, at schedule: Alarm.Schedule, _ ring: Ring, _ sound: AlarmSound) async throws
     /// Silences it if it rings, and forgets it.
     func cancel(_ id: UUID)
     /// Silences it. A weekly alarm stays for next time.
     func stop(_ id: UUID)
     /// The language of the alarms that are set. They keep the words they were set with.
     var language: String? { get nonmutating set }
+    /// The name of the sound they were set with. nil: the system's.
+    var sound: String? { get nonmutating set }
 }
 
 extension AlarmBackend {
@@ -45,6 +47,11 @@ struct SystemAlarms: AlarmBackend {
     var language: String? {
         get { UserDefaults.standard.string(forKey: "alarmLanguage") }
         nonmutating set { UserDefaults.standard.set(newValue, forKey: "alarmLanguage") }
+    }
+
+    var sound: String? {
+        get { UserDefaults.standard.string(forKey: "alarmSound") }
+        nonmutating set { UserDefaults.standard.set(newValue, forKey: "alarmSound") }
     }
 
     var authorization: AlarmManager.AuthorizationState { manager.authorizationState }
@@ -66,7 +73,7 @@ struct SystemAlarms: AlarmBackend {
         do { try manager.stop(id: id) } catch { EventLog.add("stop failed: \(error)") }
     }
 
-    func schedule(_ id: UUID, at schedule: Alarm.Schedule, _ ring: Ring) async throws {
+    func schedule(_ id: UUID, at schedule: Alarm.Schedule, _ ring: Ring, _ sound: AlarmSound) async throws {
         let title = ring.title
         let open = AlarmButton(text: "Open", textColor: AlarmColor.onTint, systemImageName: "figure.walk")
         let alert: AlarmPresentation.Alert
@@ -87,6 +94,7 @@ struct SystemAlarms: AlarmBackend {
                     metadata: BreakAlarmMetadata(isRepeatRing: ring == .again),
                     tintColor: AlarmColor.tint),
                 stopIntent: StopAlarmIntent(alarmID: id),
-                secondaryIntent: OpenMissionIntent(alarmID: id)))
+                secondaryIntent: OpenMissionIntent(alarmID: id),
+                sound: sound.alert))
     }
 }

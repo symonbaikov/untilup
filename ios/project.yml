@@ -21,8 +21,18 @@ targets:
   Breaks:
     type: application
     platform: iOS
-    sources: [App, Intents, Shared]
+    sources:
+      - App
+      - Intents
+      - Shared
+      # Alarm sounds that are still tried out, where there are any. Not in the repository, and never in a release.
+      - path: Trial
+        optional: true
+        buildPhase: resources
     settings:
+      configs:
+        Release:
+          EXCLUDED_SOURCE_FILE_NAMES: "$(SRCROOT)/Trial/*"
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID)
         TARGETED_DEVICE_FAMILY: "1"

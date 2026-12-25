@@ -15,14 +15,7 @@ struct AlarmProofPanel: View {
                 "Last one you answered",
                 proof.lastAnswer.map { proof.lastWasTest ? Text("\(Self.time($0)), a test") : Self.time($0) }
                     ?? Text("None yet"))
-            TimelineView(.periodic(from: .now, by: 1)) { now in
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    if let test = proof.test { status(test, now: now.date) }
-                    if let onTest, (proof.test ?? .distantPast) < now.date {
-                        AppButton("Ring in one minute", kind: .secondary, action: onTest)
-                    }
-                }
-            }
+            TestAlarm(test: proof.test, onTest: onTest)
         }
         .panel()
     }
@@ -39,12 +32,31 @@ struct AlarmProofPanel: View {
         Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
     }
 
+}
+
+/// The button for a real alarm, and what became of the last one.
+struct TestAlarm: View {
+    let test: Date?
+    /// nil while alarms are not allowed.
+    var onTest: (() -> Void)?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { now in
+            VStack(alignment: .leading, spacing: Space.sm) {
+                if let test { status(test, now: now.date) }
+                if let onTest, (test ?? .distantPast) < now.date {
+                    AppButton("Ring in one minute", kind: .secondary, action: onTest)
+                }
+            }
+        }
+    }
+
     @ViewBuilder private func status(_ test: Date, now: Date) -> some View {
         let time = test.formatted(date: .omitted, time: .shortened)
         if test > now {
             Text("A test alarm rings at \(time). Lock the phone and wait. It asks for no exercise.").type(.bodySm)
         } else if now.timeIntervalSince(test) > 60 {
-            Text("Nobody answered the test alarm of \(time). If you heard nothing, check the permissions below.")
+            Text("Nobody answered the test alarm of \(time). If you heard nothing, check the permissions in Settings.")
                 .type(.bodySm)
         } else {
             Text("It should be ringing now.").type(.bodySm)

@@ -6743,6 +6743,64 @@
         }
       }
     },
+    "A real alarm with the sound you chose, as loud as your breaks ring.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein echter Alarm mit dem gewählten Ton, so laut, wie deine Pausen klingeln."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una alarma real con el sonido elegido, tan fuerte como suenan tus pausas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une vraie alarme avec le son choisi, aussi forte que celle de vos pauses."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vera sveglia con il suono scelto, forte come suonano le tue pause."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een echt alarm met het gekozen geluid, even hard als je pauzes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prawdziwy alarm z wybranym dźwiękiem, tak głośny jak przy przerwach."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um alarme a sério com o som escolhido, tão alto como tocam as tuas pausas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настоящий будильник с выбранным звуком, той же громкости, что и перерывы."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Справжній будильник з обраним звуком, такий самий гучний, як перерви."
+          }
+        }
+      }
+    },
     "A test alarm rings at %@. Lock the phone and wait. It asks for no exercise.": {
       "localizations": {
         "de": {
@@ -7523,6 +7581,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Без кроків будильник повернеться через %lld с"
+          }
+        }
+      }
+    },
+    "Alarm sound": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarmton"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido de la alarma"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son de l’alarme"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suono della sveglia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarmgeluid"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dźwięk alarmu"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Som do alarme"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук будильника"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук будильника"
           }
         }
       }
@@ -9615,6 +9731,64 @@
         }
       }
     },
+    "Change sound": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton ändern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar sonido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer le son"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia suono"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig geluid"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmień dźwięk"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudar som"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить звук"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінити звук"
+          }
+        }
+      }
+    },
     "Clean sweep": {
       "localizations": {
         "de": {
@@ -10717,6 +10891,64 @@
         }
       }
     },
+    "Every break rings with this sound, over and over until you answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Pause klingelt mit diesem Ton, immer wieder, bis du reagierst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pausa suena con este sonido, una y otra vez hasta que respondas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque pause sonne avec ce son, encore et encore jusqu’à ce que vous répondiez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni pausa suona così, ancora e ancora finché non rispondi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elke pauze gaat af met dit geluid, steeds opnieuw tot je reageert."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każda przerwa dzwoni tym dźwiękiem, w kółko, aż ktoś odbierze."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as pausas tocam com este som, vezes sem conta até responderes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этим звуком звонит каждый перерыв, снова и снова, пока вы не ответите."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цим звуком дзвонить кожна перерва, знову й знову, доки ви не відповісте."
+          }
+        }
+      }
+    },
     "Every break you do colours its day.": {
       "localizations": {
         "de": {
@@ -11467,6 +11699,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зрозуміло"
+          }
+        }
+      }
+    },
+    "Hear it as an alarm": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Alarm hören"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escúchalo como alarma"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’entendre comme alarme"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ascoltalo come sveglia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoor het als alarm"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usłysz go jako alarm"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvi-lo como alarme"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Услышать как будильник"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почути як будильник"
           }
         }
       }
@@ -12627,6 +12917,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нехай рахує камера"
+          }
+        }
+      }
+    },
+    "Listen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anhören"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuchar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écouter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ascolta"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luisteren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posłuchaj"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvir"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Послушать"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Послухати"
           }
         }
       }
@@ -14023,60 +14371,60 @@
         }
       }
     },
-    "Nobody answered the test alarm of %@. If you heard nothing, check the permissions below.": {
+    "Nobody answered the test alarm of %@. If you heard nothing, check the permissions in Settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Den Testalarm von %@ hat niemand beantwortet. Wenn du nichts gehört hast, prüfe unten die Berechtigungen."
+            "value": "Den Testalarm von %@ hat niemand beantwortet. Wenn du nichts gehört hast, prüfe die Berechtigungen in den Einstellungen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nadie atendió la alarma de prueba de las %@. Si no oíste nada, revisa los permisos de abajo."
+            "value": "Nadie atendió la alarma de prueba de las %@. Si no oíste nada, revisa los permisos en Ajustes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Personne n’a répondu à l’alarme de test de %@. Si vous n’avez rien entendu, vérifiez les autorisations ci-dessous."
+            "value": "Personne n’a répondu à l’alarme de test de %@. Si vous n’avez rien entendu, vérifiez les autorisations dans les réglages."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessuno ha risposto alla sveglia di prova delle %@. Se non hai sentito nulla, controlla i permessi qui sotto."
+            "value": "Nessuno ha risposto alla sveglia di prova delle %@. Se non hai sentito nulla, controlla i permessi nelle impostazioni."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niemand heeft het testalarm van %@ beantwoord. Als je niets hoorde, controleer dan hieronder de toestemmingen."
+            "value": "Niemand heeft het testalarm van %@ beantwoord. Als je niets hoorde, controleer dan de toestemmingen bij Instellingen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nikt nie odebrał alarmu próbnego z %@. Jeśli nic nie było słychać, sprawdź uprawnienia poniżej."
+            "value": "Nikt nie odebrał alarmu próbnego z %@. Jeśli nic nie było słychać, sprawdź uprawnienia w ustawieniach."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ninguém respondeu ao alarme de teste das %@. Se não ouviste nada, verifica as permissões abaixo."
+            "value": "Ninguém respondeu ao alarme de teste das %@. Se não ouviste nada, verifica as permissões nas definições."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "На проверочный будильник в %@ никто не ответил. Если вы ничего не слышали, проверьте разрешения ниже."
+            "value": "На проверочный будильник в %@ никто не ответил. Если вы ничего не слышали, проверьте разрешения в настройках."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "На перевірочний будильник о %@ ніхто не відповів. Якщо ви нічого не чули, перевірте дозволи нижче."
+            "value": "На перевірочний будильник о %@ ніхто не відповів. Якщо ви нічого не чули, перевірте дозволи в налаштуваннях."
           }
         }
       }
@@ -14719,6 +15067,64 @@
         }
       }
     },
+    "Oink house": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grunz-House"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oink house"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groin-groin house"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oink house"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knor-house"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrum house"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oinc house"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хрю-хаус"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хрю-хаус"
+          }
+        }
+      }
+    },
     "One of them at each break. They take turns.": {
       "localizations": {
         "de": {
@@ -15179,6 +15585,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Виберіть хоча б два."
+          }
+        }
+      }
+    },
+    "Pigs oink in time with the beat.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schweine grunzen im Takt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los cerdos gruñen al ritmo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des cochons grognent en rythme."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I maiali grugniscono a tempo."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varkens knorren op de maat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Świnki chrumkają w rytm."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porcos a grunhir ao ritmo da batida."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свинки хрюкают в такт."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свинки хрюкають у такт."
           }
         }
       }
@@ -17851,6 +18315,64 @@
         }
       }
     },
+    "System sound": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systemton"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido del sistema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son du système"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suono di sistema"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systeemgeluid"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dźwięk systemowy"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Som do sistema"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Системный звук"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Системний звук"
+          }
+        }
+      }
+    },
     "Take a walk": {
       "localizations": {
         "de": {
@@ -18485,6 +19007,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "На сьогодні все"
+          }
+        }
+      }
+    },
+    "The alarm of your iPhone. The app cannot play it here, but you can let it ring below.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Alarm deines iPhones. Die App kann ihn hier nicht abspielen, aber unten kannst du ihn klingeln lassen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La alarma de tu iPhone. La app no puede reproducirla aquí, pero puedes hacerla sonar abajo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’alarme de votre iPhone. L’app ne peut pas la jouer ici, mais vous pouvez la faire sonner ci-dessous."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sveglia del tuo iPhone. L’app non può riprodurla qui, ma puoi farla suonare qui sotto."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het alarm van je iPhone. De app kan het hier niet afspelen, maar hieronder kun je het laten afgaan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarm twojego iPhone’a. Aplikacja nie może go tu odtworzyć, ale poniżej możesz go uruchomić."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O alarme do teu iPhone. A app não consegue reproduzi-lo aqui, mas podes fazê-lo tocar abaixo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будильник вашего iPhone. Здесь приложение не может его проиграть, но ниже можно дать ему прозвонить."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будильник вашого iPhone. Тут застосунок не може його програти, але нижче можна дати йому продзвонити."
           }
         }
       }

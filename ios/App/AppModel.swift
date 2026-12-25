@@ -61,6 +61,7 @@ final class AppModel {
     private(set) var calendarAccess = PermissionCard.Status.needed
     private(set) var hidesStreaks = false
     private(set) var hidesBoar = false
+    private(set) var alarmSound = AlarmSound.system
     /// What the boar does about the break on screen.
     private(set) var story = Story.dash
 
@@ -121,7 +122,7 @@ final class AppModel {
             try store.giveAwards()
             try syncCalendar()
             refresh()
-            if try await service.repair(translating: true) > 0 { alarmsRestored = true }
+            if try await service.repair(renewing: true) > 0 { alarmsRestored = true }
         }
         refresh()
         // Only now: the breaks nobody answered are recorded.
@@ -229,6 +230,18 @@ final class AppModel {
 
     func setHidesBoar(_ hides: Bool) {
         do { try store.setHidesBoar(hides) } catch { show(error) }
+        refresh()
+    }
+
+    /// The alarms that are set keep their sound, so all of them are set again.
+    func setAlarmSound(_ sound: AlarmSound) async {
+        guard sound != alarmSound else { return }
+        alarmSound = sound
+        do {
+            if try await service.change(to: sound) > 0 { alarmsRestored = true }
+        } catch {
+            self.error = String(localized: "The alarms could not be set. Try again.")
+        }
         refresh()
     }
 
@@ -443,6 +456,7 @@ final class AppModel {
             waitsForEvents = try store.waitsForEvents()
             hidesStreaks = try store.hidesStreaks()
             hidesBoar = try store.hidesBoar()
+            alarmSound = try service.sound
             calendarAccess = calendar.access
             cameraAccess = CameraAccess.status
             stepAccess = steps.access

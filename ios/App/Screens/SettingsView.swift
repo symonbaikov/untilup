@@ -20,6 +20,15 @@ struct SettingsView: View {
                             .buttonStyle(AppButtonStyle(kind: .secondary))
                     }
                     .panel()
+                    if AlarmSound.canBeChosen {
+                        VStack(alignment: .leading, spacing: Space.sm) {
+                            Text("Alarm sound").type(.titleSm).accessibilityAddTraits(.isHeader)
+                            model.alarmSound.title.foregroundStyle(AppColor.textMuted)
+                            NavigationLink("Change sound") { SoundView(model: model) }
+                                .buttonStyle(AppButtonStyle(kind: .secondary))
+                        }
+                        .panel()
+                    }
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Toggle(isOn: timeOff) { Text("Time off").type(.bodyStrong) }
                             .tint(AppColor.success)

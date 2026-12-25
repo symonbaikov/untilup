@@ -36,15 +36,15 @@ final class AlarmService {
             if state == .notDetermined { state = try await backend.authorize() }
             guard state == .authorized else { throw Denied() }
         }
-        _ = try await match(translating: true) { try self.store.save(schedule, system: $0, startToday: startToday) }
+        _ = try await match(renewing: true) { try self.store.save(schedule, system: $0, startToday: startToday) }
     }
 
     /// Sets alarms the system has lost, and drops ones we do not know. Returns how many
-    /// were lost. `translating`: when the app is open. Behind a locked screen there may not be
-    /// the time to set all of them again.
-    func repair(translating: Bool = false) async throws -> Int {
+    /// were lost. `renewing`: also those with other words or another sound than now. Only when the
+    /// app is open: behind a locked screen there may not be the time to set all of them again.
+    func repair(renewing: Bool = false) async throws -> Int {
         guard backend.authorization == .authorized else { return 0 }
-        return try await match(translating: translating) { try self.store.repair(system: $0) }
+        return try await match(renewing: renewing) { try self.store.repair(system: $0) }
     }
 
     /// After a break was taken early, held, given back or done late, or its time has passed.
@@ -57,32 +57,35 @@ final class AlarmService {
     /// One at a time: alarms still being set would look lost to a second pass, which would
     /// set them twice. Returns how many the system had lost.
     private func match(
-        translating: Bool, _ compare: @escaping @MainActor (Set<UUID>) throws -> SlotChanges
+        renewing: Bool, _ compare: @escaping @MainActor (Set<UUID>) throws -> SlotChanges
     ) async throws -> Int {
         let before = lastMatch
         let task = Task {
             _ = await before?.result
             var system = Set(try backend.alarms().map(\.id))
-            // Another language: all of them are set again, as if the system had none. Not
-            // under a ringing one, that would silence it.
-            let spoken = type(of: backend).spoken
-            let translates = try translating && backend.language != spoken && !isRinging
+            // Another language or sound: all of them are set again, as if the system had none.
+            // Not under a ringing one, that would silence it.
+            let spoken = type(of: backend).spoken, sound = try sound
+            let renews = try renewing && (backend.language != spoken || backend.sound != sound.name) && !isRinging
             var lost: Int?
-            if translates {
+            if renews {
                 lost = try store.slotAlarmIDs().subtracting(system).count
                 system.subtract(try store.registeredAlarmIDs())
-                EventLog.add("alarms are set again in \(spoken ?? "?")")
+                EventLog.add("alarms are set again in \(spoken ?? "?"), sound \(sound.name ?? "system")")
             }
             let changes = try compare(system)
-            try await apply(changes)
-            if translates { backend.language = spoken }
+            try await apply(changes, sound)
+            if renews {
+                backend.language = spoken
+                backend.sound = sound.name
+            }
             return lost ?? changes.lost
         }
         lastMatch = task
         return try await task.value
     }
 
-    private func apply(_ changes: SlotChanges) async throws {
+    private func apply(_ changes: SlotChanges, _ sound: AlarmSound) async throws {
         if changes.add.isEmpty, changes.cancel.isEmpty, changes.due.isEmpty { return }
         changes.cancel.forEach(backend.cancel)
         for (i, slot) in changes.add.enumerated() {
@@ -92,7 +95,7 @@ final class AlarmService {
                     at: .relative(.init(
                         time: .init(hour: slot.minute / 60, minute: slot.minute % 60),
                         repeats: .weekly(slot.workDays.weekdays))),
-                    .slot)
+                    .slot, sound)
             } catch {
                 EventLog.add("slot alarm \(slot.minute) failed: \(error)")
                 try store.removeRegistrations(changes.add[i...].map(\.id) + changes.due.map(\.id))
@@ -100,7 +103,7 @@ final class AlarmService {
             }
         }
         for (i, due) in changes.due.enumerated() {
-            do { try await backend.schedule(due.id, at: .fixed(due.at), due.isMoved ? .slot : .due) } catch {
+            do { try await backend.schedule(due.id, at: .fixed(due.at), due.isMoved ? .slot : .due, sound) } catch {
                 EventLog.add("due alarm failed: \(error)")
                 try store.removeRegistrations(changes.due[i...].map(\.id))
                 throw error
@@ -133,7 +136,7 @@ final class AlarmService {
         let system = Set((try? backend.alarms().map(\.id)) ?? [])
         let slots = (try? store.slotAlarmIDs()) ?? []
         let moved = (try? store.movedAlarmIDs()) ?? []
-        return "Alarms set: \(system.intersection(slots).count) for breaks, \(system.subtracting(slots).subtracting(moved).count) other, \(system.intersection(moved).count) moved, language \(backend.language ?? "unknown")"
+        return "Alarms set: \(system.intersection(slots).count) for breaks, \(system.subtracting(slots).subtracting(moved).count) other, \(system.intersection(moved).count) moved, language \(backend.language ?? "unknown"), sound \(backend.sound ?? "system")"
     }
     #endif
 
@@ -152,15 +155,30 @@ final class AlarmService {
 
     func cancel(_ ids: [UUID]) { ids.forEach(backend.cancel) }
 
+    /// The one every alarm is set with from now on.
+    var sound: AlarmSound {
+        get throws { .chosen(try store.alarmSound()) }
+    }
+
+    /// Returns how many alarms the system had lost. A test that is on its way begins its minute anew.
+    func change(to sound: AlarmSound) async throws -> Int {
+        try store.setAlarmSound(sound.name)
+        let lost = try await repair(renewing: true)
+        if let at = try proof().test, at > .now { try await test() }
+        return lost
+    }
+
     /// "Ring in one minute".
     func test() async throws {
         let test = try store.startTest()
         cancel(test.stale)
-        do { try await backend.schedule(test.id, at: .fixed(test.at), .test) } catch {
+        do { try await backend.schedule(test.id, at: .fixed(test.at), .test, sound) } catch {
             EventLog.add("test alarm failed: \(error)")
             try store.removeRegistrations([test.id])
             throw error
         }
+        // Another one may have taken its place while the system was busy.
+        if try !store.registeredAlarmIDs().contains(test.id) { backend.cancel(test.id) }
         EventLog.add("test alarm at \(test.at.formatted(date: .omitted, time: .standard))")
     }
 
@@ -172,7 +190,7 @@ final class AlarmService {
     func register(_ grace: GraceChange) async throws {
         cancel(grace.stale)
         do {
-            try await backend.schedule(grace.id, at: .fixed(grace.at), .again)
+            try await backend.schedule(grace.id, at: .fixed(grace.at), .again, sound)
         } catch {
             EventLog.add("grace alarm failed: \(error)")
             try store.removeRegistrations([grace.id])

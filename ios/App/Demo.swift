@@ -265,6 +265,15 @@ private final class PretendAlarms: AlarmBackend {
         get { foreign.isDisjoint(with: ids) ? Self.spoken : "another" }
         set {}
     }
+    /// What they were really set with, all of them.
+    private var sounds: [UUID: String] = [:]
+    var sound: String? {
+        get {
+            let used = Set(ids.map { sounds[$0] })
+            return used.count > 1 ? "mixed" : used.first ?? nil
+        }
+        set {}
+    }
     private(set) var authorization: AlarmManager.AuthorizationState
 
     private let answer: AlarmManager.AuthorizationState
@@ -283,7 +292,7 @@ private final class PretendAlarms: AlarmBackend {
 
     /// Takes a moment, like the real one. The first alarm that is set also brings news of a
     /// changed clock, so a second repair starts in the middle of the first.
-    func schedule(_ id: UUID, at schedule: Alarm.Schedule, _ ring: Ring) async throws {
+    func schedule(_ id: UUID, at schedule: Alarm.Schedule, _ ring: Ring, _ sound: AlarmSound) async throws {
         if Demo.current == .refused, Demo.tries < 5 {
             Demo.tries += 1
             if Demo.tries == 5 { throw CocoaError(.featureUnsupported) }
@@ -299,6 +308,7 @@ private final class PretendAlarms: AlarmBackend {
         }
         try await Task.sleep(for: .milliseconds(5))
         ids.insert(id)
+        sounds[id] = sound.name
     }
 
     func cancel(_ id: UUID) {

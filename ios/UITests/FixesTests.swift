@@ -160,4 +160,37 @@ final class FixesTests: XCTestCase {
         XCTAssertFalse(app.buttons["Ring in one minute"].exists)
         see("Alarms set: 71 for breaks, 1 other")
     }
+
+    // MARK: Sound
+
+    /// Alarms keep the sound they were set with: the chosen one has to reach all of them, also a test on its way.
+    func testAnotherSoundReachesEveryAlarm() {
+        launch("today")
+        app.tabBars.buttons["Settings"].tap()
+        see("0 moved, language en, sound system")
+        app.buttons["Ring in one minute"].tap()
+        see("A test alarm rings at")
+        app.buttons["Change sound"].tap()
+        let system = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'System sound'")).firstMatch
+        let oinks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Oink house'")).firstMatch
+        XCTAssert(system.waitForExistence(timeout: 5))
+        XCTAssert(system.isSelected)
+        oinks.tap()
+        XCTAssert(oinks.isSelected)
+        XCTAssertFalse(system.isSelected)
+
+        let listen = app.buttons.matching(NSPredicate(format: "label = 'Listen' AND value = 'Oink house'")).firstMatch
+        listen.tap()
+        XCTAssert(app.buttons["Stop"].waitForExistence(timeout: 5))
+        app.buttons["Stop"].tap()
+        XCTAssert(listen.waitForExistence(timeout: 5))
+
+        app.navigationBars.buttons.firstMatch.tap()
+        see("Alarms set: 71 for breaks, 1 other, 0 moved, language en, sound oink-house")
+        app.terminate()
+        launch("resume")
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssert(app.staticTexts["Oink house"].waitForExistence(timeout: 5))
+        see("71 for breaks, 0 other, 0 moved, language en, sound oink-house")
+    }
 }

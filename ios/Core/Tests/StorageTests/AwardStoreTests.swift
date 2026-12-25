@@ -189,6 +189,17 @@ extension StorageTests {
         #expect(try store.hidesBoar())
     }
 
+    @Test func theSoundIsRememberedWhenTheScheduleChanges() throws {
+        #expect(try store.alarmSound() == nil)
+        _ = try slotAlarm()
+        #expect(try store.alarmSound() == nil)
+        try store.setAlarmSound("oink-house")
+        _ = try slotAlarm()
+        #expect(try store.alarmSound() == "oink-house")
+        try store.setAlarmSound(nil)
+        #expect(try store.alarmSound() == nil)
+    }
+
     /// Three years of nine breaks a work day, with meetings. Read again with each break and each screen.
     @Test func threeYearsOfBreaksStaysFast() throws {
         _ = try slotAlarm()

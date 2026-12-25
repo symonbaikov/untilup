@@ -34,7 +34,7 @@ This is the code the app is built from. That a copy from a store was built from 
 
 ## What it does
 
-- Rings with the system's own alarm, also in silent mode and with the app closed.
+- Rings with the system's own alarm, also in silent mode and with the app closed. It can have a sound of its own: pigs that oink in time with a beat.
 - Waits while you are in a meeting, by hand or by your calendar.
 - Counts days in a row, with freezes for a day that went wrong. Streaks can be hidden.
 - Medals, a calendar, and a look back at the year.
@@ -78,7 +78,7 @@ Copyright © 2026 Symon Baikov.
 The code is free software under the [GNU General Public License, version 3 only](LICENSE): you may use, read, change and share it, and whoever shares
 a changed version has to share its code under the same licence. It comes without any warranty.
 
-**The name Untilup, the bolt icon and the drawing of the boar are not part of that.** See [ARTWORK.md](ARTWORK.md).
+**The name Untilup, the bolt icon, the drawing of the boar and the sound of the pigs are not part of that.** See [ARTWORK.md](ARTWORK.md).
 
 Others' work in the app: [GRDB](https://github.com/groue/GRDB.swift) by Gwendal Roué (MIT) and the font
 [Manrope](https://fonts.google.com/specimen/Manrope) ([Open Font License](licenses/Manrope-OFL.txt)).

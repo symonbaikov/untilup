@@ -398,6 +398,9 @@ final class ScreenAuditTests: XCTestCase {
         app.launch()
         app.tabBars.buttons["Settings"].tap()
         try app.audit("settings")
+        app.buttons["Change sound"].tap()
+        XCTAssert(app.staticTexts["Hear it as an alarm"].waitForExistence(timeout: 5))
+        try app.audit("sound")
         app.launchArguments = ["-demo", "mission"]
         app.launch()
         XCTAssert(app.staticTexts["Set finished"].waitForExistence(timeout: 45))

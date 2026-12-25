@@ -6,7 +6,7 @@ public enum Migrations {
     public static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         // Never edited once they are on a phone. Later changes get their own.
-        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12"] {
+        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13"] {
             migrator.registerMigration(version) { db in
                 let url = Bundle.module.url(forResource: "schema-\(version)", withExtension: "sql")!
                 try db.execute(sql: String(contentsOf: url, encoding: .utf8))
@@ -390,6 +390,15 @@ public final class BreakStore: Sendable {
 
     public func setHidesBoar(_ hides: Bool) throws {
         try db.write { try $0.execute(sql: "UPDATE schedule SET hides_boar = ?", arguments: [hides]) }
+    }
+
+    /// The name of the sound the user chose. nil: the system's own.
+    public func alarmSound() throws -> String? {
+        try db.read { try String.fetchOne($0, sql: "SELECT alarm_sound FROM schedule") }
+    }
+
+    public func setAlarmSound(_ name: String?) throws {
+        try db.write { try $0.execute(sql: "UPDATE schedule SET alarm_sound = ?", arguments: [name]) }
     }
 
     /// What the boar has shown after breaks, by name, and when last.
