@@ -47,7 +47,7 @@ final class AlarmService {
         return try await match(translating: translating) { try self.store.repair(system: $0) }
     }
 
-    /// After a break was taken early, held, given back, or its time has passed.
+    /// After a break was taken early, held, given back or done late, or its time has passed.
     func moveAlarms() async throws {
         guard try store.needsRepair() else { return }
         let lost = try await repair()
@@ -100,12 +100,12 @@ final class AlarmService {
             }
         }
         for (i, due) in changes.due.enumerated() {
-            do { try await backend.schedule(due.id, at: .fixed(due.at), .due) } catch {
+            do { try await backend.schedule(due.id, at: .fixed(due.at), due.isMoved ? .slot : .due) } catch {
                 EventLog.add("due alarm failed: \(error)")
                 try store.removeRegistrations(changes.due[i...].map(\.id))
                 throw error
             }
-            EventLog.add("a held break is due at \(due.at.formatted(date: .omitted, time: .shortened))")
+            EventLog.add("a break is due at \(due.at.formatted(date: .omitted, time: .shortened))")
         }
         EventLog.add("alarms matched: \(changes.add.count) added, \(changes.cancel.count) cancelled")
         if changes.add.count < 4 {
@@ -132,7 +132,8 @@ final class AlarmService {
     var debugCount: String {
         let system = Set((try? backend.alarms().map(\.id)) ?? [])
         let slots = (try? store.slotAlarmIDs()) ?? []
-        return "Alarms set: \(system.intersection(slots).count) for breaks, \(system.subtracting(slots).count) other, language \(backend.language ?? "unknown")"
+        let moved = (try? store.movedAlarmIDs()) ?? []
+        return "Alarms set: \(system.intersection(slots).count) for breaks, \(system.subtracting(slots).subtracting(moved).count) other, \(system.intersection(moved).count) moved, language \(backend.language ?? "unknown")"
     }
     #endif
 

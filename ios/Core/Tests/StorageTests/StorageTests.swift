@@ -46,7 +46,7 @@ import Testing
         let tables = try store.db.read {
             try String.fetchSet($0, sql: "SELECT name FROM sqlite_master WHERE type = 'table'")
         }
-        #expect(tables.isSuperset(of: ["schedule", "breaks", "medal_awards", "alarm_registrations", "day_restarts", "time_off", "holds", "last_answer", "file_home", "gaps", "stories"]))
+        #expect(tables.isSuperset(of: ["schedule", "breaks", "medal_awards", "alarm_registrations", "day_restarts", "time_off", "holds", "last_answer", "file_home", "gaps", "stories", "shifts"]))
     }
 
     @Test func foreignKeysAreOn() throws {
@@ -593,14 +593,19 @@ import Testing
     @Test(arguments: 1...40)
     func anyDayAddsUp(seed: UInt64) throws {
         var random = Noise(state: seed)
-        var system: [UUID: (minute: Int, days: Int)] = [:]
+        var system: [UUID: (minute: Int, days: Int)] = [:], once: [UUID: Date] = [:]
         var expected: Set<Date> = []
+        var moves = 0
         var deferred = 0
         var current = Schedule(workDays: .everyDay, startMinute: 560, endMinute: 720, interval: 20)
         let start = calendar.startOfDay(for: slot)
 
         func apply(_ change: SlotChanges) {
-            change.cancel.forEach { system[$0] = nil }
+            for id in change.cancel { system[id] = nil; once[id] = nil }
+            for alarm in change.due {
+                #expect(alarm.isMoved)
+                once[alarm.id] = alarm.at
+            }
             for alarm in change.add {
                 #expect(!system.values.contains { $0.minute == alarm.minute })
                 system[alarm.id] = (alarm.minute, alarm.workDays.mask)
@@ -610,26 +615,56 @@ import Testing
         /// A break taken early, then dropped by an edit, has no time to go back to.
         func forgotten(_ open: BreakRecord?, _ now: Date) throws -> Bool {
             guard let open, try store.record(open.id) == nil, !open.isExtra,
-                !current.enabled || !current.slots(on: now, calendar: calendar).contains(open.scheduledAt)
+                try value("SELECT count(*) FROM breaks WHERE scheduled_at = \(open.scheduledAt.ms)") == 0,
+                !current.enabled || !comes(open.scheduledAt, now)
             else { return false }
             expected.remove(open.scheduledAt)
             return true
         }
+        /// Is there a break at this time, by the schedule and the late ones of the day?
+        func comes(_ time: Date, _ now: Date) -> Bool {
+            let grid = current.slots(on: now, calendar: calendar)
+            guard let moved, time > moved.after else { return grid.contains(time) }
+            return moved.times.contains(time)
+        }
+        /// The set is done: what the rest of the day should look like. How many breaks the day loses.
+        func finish(_ open: BreakRecord, _ now: Date) throws -> Int {
+            let due = open.scheduledAt, end = calendar.startOfDay(for: now).addingTimeInterval(Double(current.endMinute) * 60)
+            guard current.enabled, !open.isExtra, now.timeIntervalSince(due) > 120 else { return 0 }
+            let taken = Set(try store.db.read {
+                try Int64.fetchAll($0, sql: "SELECT scheduled_at FROM breaks WHERE status <> 'scheduled'")
+            }.map(Date.init(ms:)))
+            let rest = expected.filter { $0 > due && $0 < end && !taken.contains($0) }.sorted()
+            let next = Date(timeIntervalSince1970: ((now.timeIntervalSince1970 + Double(current.interval) * 60) / 60).rounded(.up) * 60)
+            guard let first = rest.first, first < next, now.timeIntervalSince(first) < 300,
+                // A finished day that was edited: its breaks begin tomorrow.
+                try !store.summary(now: now, calendar: calendar).startsTomorrow
+            else { return 0 }
+            let times = stride(from: next, to: end, by: Double(current.interval) * 60).filter { !taken.contains($0) }
+            expected.subtract(rest)
+            expected.formUnion(times)
+            moved = (due, Set(times))
+            moves += 1
+            return rest.count - times.count
+        }
+        var moved: (after: Date, times: Set<Date>)?
         func total(_ now: Date) throws -> Int { try store.summary(now: now, calendar: calendar).slots }
 
         apply(try store.save(current, system: [], now: start, calendar: calendar))
         for day in 0..<3 {
             let midnight = start.addingTimeInterval(Double(day) * 86400)
+            moved = nil
             if current.enabled { expected.formUnion(current.slots(on: midnight, calendar: calendar)) }
             for minute in 1..<1440 {
                 let now = midnight.addingTimeInterval(Double(minute) * 60)
-                for (id, alarm) in system where alarm.minute == minute && alarm.days & (1 << ((day + 1) % 7)) != 0 {
+                let weekly = system.filter { $0.value.minute == minute && $0.value.days & (1 << ((day + 1) % 7)) != 0 }.map(\.key)
+                for id in weekly + once.filter({ $0.value == now }).map(\.key) {
                     // Done early means it must not ring.
                     let taken = try store.db.read {
                         try String.fetchOne(
                             $0, sql: "SELECT status FROM breaks WHERE scheduled_at = ?", arguments: [now.ms])
                     }
-                    #expect(taken == nil, "rang for a break that is \(taken ?? "")")
+                    #expect(taken == nil || taken == "scheduled", "rang for a break that is \(taken ?? "")")
                     #expect(expected.contains(now), "rang for no break")
                     if Bool.random(using: &random) {
                         let open = try store.openBreak()
@@ -647,9 +682,11 @@ import Testing
                 case 3: _ = try store.skipOpenBreaks(now: later)
                 case 4:
                     if let open = try store.openBreak() {
+                        before -= try finish(open, later)
                         _ = try store.saveReps(open.id, .squats, done: 10, now: later, calendar: calendar)
                     }
                 default:
+                    let old = current
                     switch Int.random(in: 0..<4, using: &random) {
                     case 0: current.enabled.toggle()
                     case 1: current.endMinute = [600, 720, 750].randomElement(using: &random)!
@@ -658,18 +695,22 @@ import Testing
                     let finished = try store.summary(now: later, calendar: calendar)
                     let taken = Set(try store.db.read {
                         try Int64.fetchAll(
-                            $0, sql: "SELECT scheduled_at FROM breaks WHERE source = 'slot' AND scheduled_at > ?",
+                            $0, sql: "SELECT scheduled_at FROM breaks WHERE source = 'slot' AND status <> 'scheduled' AND scheduled_at > ?",
                             arguments: [later.ms])
                     }.map(Date.init(ms:)))
-                    apply(try store.save(current, system: Set(system.keys), now: later, calendar: calendar))
-                    expected = expected.filter { $0 <= later || taken.contains($0) }
+                    apply(try store.save(current, system: Set(system.keys).union(once.keys), now: later, calendar: calendar))
+                    let isSame = old == current && current.enabled && moved != nil
+                    if !isSame {
+                        expected = expected.filter { $0 <= later || taken.contains($0) }
+                        moved = nil
+                    }
                     let after = try store.summary(now: later, calendar: calendar)
                     if finished.isFinished {
                         #expect(after.slots == finished.slots)
                         #expect(after.streak == finished.streak)
                         deferred += after.startsTomorrow ? 1 : 0
                     }
-                    if current.enabled, !after.startsTomorrow {
+                    if current.enabled, !after.startsTomorrow, !isSame {
                         expected.formUnion(current.slots(on: later, calendar: calendar).filter { $0 > later })
                     }
                     before = try total(later)
@@ -677,7 +718,7 @@ import Testing
                 if try forgotten(open, later) { before -= 1 }
                 try store.recordMissedSlots(now: later, calendar: calendar)
                 apply(try store.repair(
-                    system: Set(system.keys).union(store.registeredAlarmIDs()), now: later, calendar: calendar))
+                    system: Set(system.keys).union(once.keys).union(store.registeredAlarmIDs().filter { id in try value("SELECT kind FROM alarm_registrations WHERE id = '\(id.uuidString)'") != "due" }), now: later, calendar: calendar))
                 #expect(try total(later) == before)
                 #expect(try !store.needsRepair(now: later, calendar: calendar))
             }
@@ -690,6 +731,7 @@ import Testing
             try Int64.fetchAll($0, sql: "SELECT scheduled_at FROM breaks WHERE source = 'slot'").map(Date.init(ms:))
         }
         #expect(Set(recorded) == expected)
+        if seed < 4 { print("MOVES \(moves) seed \(seed)") }
         if deferred > 0 { print("DEFERRED \(deferred) seed \(seed)") }
     }
 

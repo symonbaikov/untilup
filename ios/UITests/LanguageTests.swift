@@ -69,7 +69,7 @@ final class LanguageTests: XCTestCase {
         see("Als Nächstes")
         XCTAssertFalse(app.buttons["Verstanden"].exists)
         app.tabBars.buttons["Einstellungen"].tap()
-        see("Alarms set: 71 for breaks, 0 other, language de")
+        see("Alarms set: 71 for breaks, 0 other, 0 moved, language de")
     }
 
     private func check(_ words: Words) {

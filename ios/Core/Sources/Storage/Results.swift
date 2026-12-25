@@ -22,6 +22,8 @@ public struct GraceChange: Equatable, Sendable {
     public let id: UUID
     public let at: Date
     public let stale: [UUID]
+    /// An ordinary break at another time, not one that waited for a hold to end.
+    public var isMoved = false
 }
 
 public enum ContactResult: Equatable, Sendable {

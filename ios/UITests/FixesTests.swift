@@ -28,6 +28,9 @@ final class FixesTests: XCTestCase {
     // MARK: Hold
 
     func testAHoldAndItsEarlyEnd() throws {
+        // A break every 20 minutes: one that comes during the test is held, and due at once.
+        let left = 1200 - Date.now.timeIntervalSince1970.truncatingRemainder(dividingBy: 1200)
+        if left < 45 { Thread.sleep(forTimeInterval: left + 1) }
         launch("today")
         app.buttons["I'm in a meeting"].tap()
         see("Nothing rings until then")

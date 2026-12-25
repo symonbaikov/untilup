@@ -402,6 +402,11 @@ final class AppModel {
             if !hidesBoar { try? store.noteStory(story.rawValue) }
         }
         step = .done
+        // A late one moves the rest of the day.
+        Task {
+            await attempt { try await service.moveAlarms() }
+            refresh()
+        }
     }
 
     private func moment(_ record: BreakRecord, before: DayStreak, now: DaySummary, wasPerfect: Bool) -> Moment {

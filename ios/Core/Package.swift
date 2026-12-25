@@ -27,6 +27,7 @@ let package = Package(
                 .copy("Resources/schema-v7.sql"),
                 .copy("Resources/schema-v8.sql"), .copy("Resources/schema-v9.sql"),
                 .copy("Resources/schema-v10.sql"), .copy("Resources/schema-v11.sql"),
+                .copy("Resources/schema-v12.sql"),
             ]
         ),
         // The metal medals: drawings turned into a relief, and the room that lights them.

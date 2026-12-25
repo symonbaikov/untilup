@@ -6,7 +6,7 @@ public enum Migrations {
     public static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         // Never edited once they are on a phone. Later changes get their own.
-        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11"] {
+        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12"] {
             migrator.registerMigration(version) { db in
                 let url = Bundle.module.url(forResource: "schema-\(version)", withExtension: "sql")!
                 try db.execute(sql: String(contentsOf: url, encoding: .utf8))
@@ -54,6 +54,7 @@ public final class BreakStore: Sendable {
                 Self.today(now: now, calendar: calendar, db), now: now, calendar: calendar, db)
             let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
             try Self.noteTimeOff(from: old, to: schedule, now: now, calendar: calendar, db)
+            if !schedule.enabled || old?.enabled == false || old?.hasSameTimes(as: schedule) == false { try Self.dropShifts(now: now, db) }
             // Not for a repair or another exercise.
             if let old, !finished, schedule.enabled, !(old.enabled && old.hasSameTimes(as: schedule)),
                 schedule.slots(on: now, calendar: calendar).contains(where: { $0 > now })
@@ -195,6 +196,7 @@ public final class BreakStore: Sendable {
                     """,
                 arguments: [slot.id.uuidString, slot.minute, slot.workDays.mask, now.ms, now.ms])
         }
+        let ends = try Int64.fetchSet(db, sql: "SELECT ends_at FROM holds WHERE covers_until > ends_at")
         var due: [GraceChange] = []
         for row in try Row.fetchAll(
             db, sql: """
@@ -209,7 +211,7 @@ public final class BreakStore: Sendable {
                 try delete(old, db)
                 cancel.append(old)
             }
-            let alarm = GraceChange(id: UUID(), at: Date(ms: row["scheduled_at"]), stale: [])
+            let at: Int64 = row["scheduled_at"], alarm = GraceChange(id: UUID(), at: Date(ms: at), stale: [], isMoved: !ends.contains(at))
             try db.execute(
                 sql: """
                     INSERT INTO alarm_registrations (id, kind, break_id, fire_at, created_at, updated_at)
@@ -578,7 +580,7 @@ public final class BreakStore: Sendable {
                 sql: "UPDATE breaks SET \(column) = ?, by_hand = by_hand + ?, squats_by_hand = squats_by_hand + ?, updated_at = ? WHERE id = ?",
                 arguments: [count, new, exercise == .squats ? new : 0, now.ms, id.uuidString])
             if try Self.record(id, db)?.current == nil {
-                let cancel = try Self.close(id, as: .completed, now: now, db)
+                let cancel = try Self.finish(id, now: now, calendar: calendar, db)
                 try Self.giveAwards(for: id, now: now, calendar: calendar, db)
                 return .completed(cancel: cancel)
             }
@@ -605,7 +607,7 @@ public final class BreakStore: Sendable {
                 sql: "UPDATE breaks SET steps_done = ?, updated_at = ? WHERE id = ?",
                 arguments: [count, now.ms, id.uuidString])
             if count == old.stepsTarget {
-                let cancel = try Self.close(id, as: .completed, now: now, db)
+                let cancel = try Self.finish(id, now: now, calendar: calendar, db)
                 try Self.giveAwards(for: id, now: now, calendar: calendar, db)
                 return .completed(cancel: cancel)
             }
@@ -627,7 +629,7 @@ public final class BreakStore: Sendable {
         try db.write { db in
             guard try Self.isOpen(id, db), try Self.record(id, db)?.isWalk == true else { return nil }
             try db.execute(sql: "UPDATE breaks SET walk_by_hand = 1 WHERE id = ?", arguments: [id.uuidString])
-            let cancel = try Self.close(id, as: .completed, now: now, db)
+            let cancel = try Self.finish(id, now: now, calendar: calendar, db)
             try Self.giveAwards(for: id, now: now, calendar: calendar, db)
             return cancel
         }
@@ -985,6 +987,11 @@ public final class BreakStore: Sendable {
         return try open.compactMap(UUID.init).flatMap { try close($0, as: status, now: now, db) }
     }
 
+    /// Done. Late, and the rest of the day moves.
+    private static func finish(_ id: UUID, now: Date, calendar: Calendar, _ db: Database) throws -> [UUID] {
+        try close(id, as: .completed, now: now, db) + shiftRest(after: id, now: now, calendar: calendar, db)
+    }
+
     private static func close(
         _ id: UUID, as status: BreakStatus, now: Date, _ db: Database
     ) throws -> [UUID] {
@@ -1055,7 +1062,7 @@ public final class BreakStore: Sendable {
         }
     }
 
-    private static func record(_ id: UUID, _ db: Database) throws -> BreakRecord? {
+    static func record(_ id: UUID, _ db: Database) throws -> BreakRecord? {
         try Row.fetchOne(db, sql: "SELECT * FROM breaks WHERE id = ?", arguments: [id.uuidString])
             .map(record)
     }

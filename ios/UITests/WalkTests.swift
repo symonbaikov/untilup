@@ -55,6 +55,9 @@ final class WalkTests: XCTestCase {
         see("100 steps logged")
         app.buttons["Back to Today"].tap()
         noAlarmIsLeft()
+        // Ten minutes late: the rest of the day has moved, unless the day is about to end.
+        let now = Calendar.current.dateComponents([.hour, .minute], from: .now), minute = now.hour! * 60 + now.minute!
+        if (40..<1400).contains(minute) { XCTAssertFalse(text(", 0 moved").exists) }
     }
 
     /// No answer is not no steps: the break is not called missed.
@@ -87,7 +90,7 @@ final class WalkTests: XCTestCase {
         see("The phone counted 12 steps")
         see("12, Steps today")
         app.buttons["Back to Today"].tap()
-        see("1/71")
+        see("1/7")
         noAlarmIsLeft()
     }
 

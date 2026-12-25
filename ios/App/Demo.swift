@@ -133,9 +133,12 @@ enum Demo: String {
             try store.setFreezesShown(upTo: Date.now.dayNumber)
             return alarms
         }
+        // Due the minute it was answered. Else it would be a late one by chance, and move the rest of the day.
+        let answer = calendar.dateComponents([.hour, .minute], from: .now.addingTimeInterval(-answered))
+        let first = rings ? 20 + (answer.hour! * 60 + answer.minute!) % 20 : 20
         let schedule = self == .bolt ? Schedule(workDays: .everyDay, startMinute: max(20, minute), endMinute: max(21, minute + 1), interval: 20) : Schedule(
             workDays: self == .rest ? WorkDays(mask: 127 & ~(1 << today))! : .everyDay,
-            startMinute: 20, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1439, interval: 20,
+            startMinute: first, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1440, interval: 20,
             mission: [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
             squatReps: self == .five ? 5 : 10, pushupReps: self == .turns ? 5 : 10)
 
@@ -234,7 +237,7 @@ enum Demo: String {
         missing: Int? = nil
     ) throws {
         var short = schedule
-        short.endMinute = breaks * 20 + 1
+        short.endMinute = short.startMinute + (breaks - 1) * 20 + 1
         let start = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: .now))!
         let alarms = try store.save(short, system: [], now: start).add
         for day in 0..<days - until where day != missing.map({ days - $0 }) {

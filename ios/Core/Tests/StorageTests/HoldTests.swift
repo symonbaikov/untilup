@@ -210,7 +210,24 @@ extension StorageTests {
         let start = calendar.startOfDay(for: slot)
         var slots: [UUID: SlotAlarm] = [:], dues: [UUID: Date] = [:]
         var held: [ClosedRange<Date>] = [], running: ClosedRange<Date>?
-        var holds = 0, rang = 0
+        var holds = 0, rang = 0, moves = 0
+        // By the day: as the schedule says, until a late break moves the rest.
+        var plan = (0..<3).map { hours.slots(on: start.addingTimeInterval(Double($0) * 86400), calendar: calendar) }
+        func today(_ time: Date) -> Int { Int(time.timeIntervalSince(start) / 86400) }
+        func isJustAfter(_ time: Date) -> Bool {
+            held.contains { time > $0.upperBound && time < $0.upperBound.addingTimeInterval(BreakStore.rest) }
+        }
+        func finish(_ open: BreakRecord, _ now: Date) throws {
+            let due = open.scheduledAt, day = today(now)
+            guard !open.isExtra, now.timeIntervalSince(due) > 120 else { return }
+            let next = BreakStore.wholeMinute(now.addingTimeInterval(Double(hours.interval) * 60))
+            guard let first = try plan[day].first(where: { try $0 > due && !isJustAfter($0) && !done($0) }),
+                first < next, now.timeIntervalSince(first) < 300
+            else { return }
+            let end = start.addingTimeInterval(Double(day) * 86400 + Double(hours.endMinute) * 60)
+            plan[day] = plan[day].filter { $0 <= due } + stride(from: next, to: end, by: Double(hours.interval) * 60)
+            moves += 1
+        }
 
         func apply(_ change: SlotChanges) {
             for id in change.cancel { slots[id] = nil; dues[id] = nil }
@@ -226,7 +243,7 @@ extension StorageTests {
         }
         /// A break waits for a hold that held one nobody did early.
         func waits(_ hold: ClosedRange<Date>, until limit: Date) throws -> Bool {
-            try hours.slots(on: hold.lowerBound, calendar: calendar).contains {
+            try plan[today(hold.lowerBound)].contains {
                 try hold.contains($0) && $0 <= limit && !done($0)
             }
         }
@@ -255,7 +272,12 @@ extension StorageTests {
                     else { Issue.record("the due alarm asked for nothing"); return }
                 }
             } else {
-                #expect(!dues.values.contains(now))
+                for (id, _) in dues.filter({ $0.value == now }) {
+                    #expect(plan[today(now)].contains(now) && running == nil, "rang for no break")
+                    if Bool.random(using: &random) {
+                        _ = try store.recordContact(alarmID: id, now: now.addingTimeInterval(5), calendar: calendar)
+                    }
+                }
             }
             guard (520..<800).contains(minute % 1440), Int.random(in: 0..<5, using: &random) == 0 else { continue }
             let later = now.addingTimeInterval(20)
@@ -284,6 +306,7 @@ extension StorageTests {
             case 5: _ = try store.missAbandonedBreaks(now: later)
             default:
                 if let open = try store.openBreak() {
+                    try finish(open, later)
                     _ = try store.saveReps(open.id, .squats, done: 10, now: later, calendar: calendar)
                 }
             }
@@ -301,7 +324,7 @@ extension StorageTests {
         try store.recordMissedSlots(now: end, calendar: calendar)
         #expect(try value("SELECT count(*) FROM breaks WHERE status IN ('scheduled', 'ringing', 'mission')") == 0)
         for day in 0..<3 {
-            for slot in hours.slots(on: start.addingTimeInterval(Double(day) * 86400), calendar: calendar) {
+            for slot in plan[day] {
                 let inHold = held.contains { $0.contains(slot) }
                 let justAfter = held.contains {
                     slot > $0.upperBound && slot < $0.upperBound.addingTimeInterval(BreakStore.rest)
@@ -313,6 +336,6 @@ extension StorageTests {
             }
         }
         #expect(holds > 0)
-        if seed == 1 { print("HOLDS \(holds) rang \(rang)") }
+        if seed == 1 { print("HOLDS \(holds) rang \(rang) moves \(moves)") }
     }
 }

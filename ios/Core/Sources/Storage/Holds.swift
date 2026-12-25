@@ -138,7 +138,13 @@ extension BreakStore {
         func contains(_ slot: Date) -> Bool { times.contains { $0.contains(slot.ms) } }
     }
 
+    /// Held, or moved away by a late break.
     static func heldTimes(after date: Int64, _ db: Database) throws -> HeldTimes {
+        let moved = try Row.fetchAll(db, sql: "SELECT after_at + 1, ends_at FROM shifts WHERE ends_at >= ?", arguments: [date])
+        return HeldTimes(times: try holdTimes(after: date, db).times + moved.map { ($0[0] as Int64)...($0[1] as Int64) })
+    }
+
+    private static func holdTimes(after date: Int64, _ db: Database) throws -> HeldTimes {
         HeldTimes(times: try Row.fetchAll(
             db, sql: "SELECT starts_at, covers_until FROM holds WHERE covers_until >= ?", arguments: [date]
         ).map { ($0[0] as Int64)...($0[1] as Int64) })
@@ -179,7 +185,8 @@ extension BreakStore {
         var slots: [Date] = []
         var day = calendar.startOfDay(for: span.start)
         while day <= span.end {
-            slots += try schedule.slots(on: day, calendar: calendar).filter {
+            let grid = try schedule.slots(on: day, calendar: calendar).filter { try !isShifted($0, db) }
+            slots += try (grid + (day <= span.start ? shifted(schedule, on: span.start, db) : [])).filter {
                 try $0 >= span.start && $0 <= span.end && $0.ms >= first
                     && !Bool.fetchOne(
                         db, sql: """
@@ -189,7 +196,7 @@ extension BreakStore {
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
             day = calendar.startOfDay(for: next)
         }
-        return slots
+        return slots.sorted()
     }
 
     /// When the one break is due. nil when nothing is held, or the work day is over by then:
@@ -204,9 +211,11 @@ extension BreakStore {
         return span.end <= dayEnds ? span.end : nil
     }
 
-    /// Due breaks that should be there. One done early is not due again.
+    /// Due breaks that should be there, those after a late one too. One done early is not due again.
     static func dues(_ schedule: Schedule, now: Date, calendar: Calendar, _ db: Database) throws -> Set<Date> {
-        Set(try spans(now: now, db).compactMap { try due(of: $0, schedule, calendar, db) }.filter {
+        let held = try holdTimes(after: now.ms, db)
+        let moved = try shifted(schedule, on: now, db).filter { !held.contains($0) }
+        return Set(try (spans(now: now, db).compactMap { try due(of: $0, schedule, calendar, db) } + moved).filter {
             try $0 > now && !Bool.fetchOne(
                 db, sql: "SELECT EXISTS (SELECT 1 FROM breaks WHERE scheduled_at = ? AND status <> 'scheduled')",
                 arguments: [$0.ms])!

@@ -6,7 +6,8 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 
 | rule | definition |
 | --- | --- |
-| slots | fixed grid from work start, every interval, strictly before work end. First slot = start: it rings at the time that was set |
+| slots | a grid from work start, every interval, strictly before work end. A late break moves the rest of the day. First slot = start: it rings at the time that was set |
+| late break | done more than two minutes after its time: the next one comes a full interval after it was done, on a whole minute, and the rest of the day follows from there. Tomorrow is as the schedule says. What no longer fits before work ends is no slot and not missed. A skipped, passed or missed break, an extra one, or steps read when other breaks had passed move nothing: the app does not know of a break nobody answers. Other hours or time off begin the day anew |
 | "Start now" | takes the next slot of today early. With no slot left, creates a `manual` break (reps count, not part of the day's total). Leaving before the slot's time deletes the row and the slot rings as planned |
 | grace window | 90 s without progress: starts when the alert is stopped or the mission opens, restarts on every counted rep |
 | empty day | a work day with zero slots is treated as a non-work day |
