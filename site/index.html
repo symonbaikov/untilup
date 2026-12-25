@@ -3,96 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Untilup: the break alarm that waits for your meeting</title>
+<title>Untilup: an alarm for movement breaks that rings until you move</title>
 <meta name="description" content="An iPhone alarm for movement breaks. It holds the break until your meeting is over, then rings and comes back until you have moved.">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf8">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110">
+<meta name="theme-color" content="#083f8c">
 <meta property="og:type" content="website">
-<meta property="og:title" content="The break alarm that waits for your meeting">
-<meta property="og:description" content="Then it rings, and comes back until you have moved. For iPhone.">
+<meta property="og:title" content="Untilup. Rings until you move.">
+<meta property="og:description" content="An alarm for movement breaks, for iPhone. It waits for your meeting, then rings and comes back until you have moved.">
 <!-- Needs a full address. Change it when the site has its own domain. -->
-<meta property="og:image" content="https://symonbaikov.github.io/untilup/pictures/social.png">
+<meta property="og:image" content="https://symonbaikov.github.io/untilup/pictures/social.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<style>
-/* Colours are those of the app, tools/design/tokens.json. Nothing here comes from another server. */
-@font-face { font-family: Manrope; src: url(manrope.ttf) format("truetype"); font-weight: 200 800; font-display: swap; }
-:root {
-  color-scheme: light dark;
-  --bg: #fafaf8; --surface: #efefeb; --border: #dcdbd5; --text: #1a1a18; --muted: #57564f;
-  --accent: #ff6a1a; --on-accent: #1a1a18; --ink: #b03f00; --earned: #1a1a18; --on-earned: #ff8a4a;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #111110; --surface: #1e1e1c; --border: #363633; --text: #f5f4f0; --muted: #b9b8b0; --ink: #ff8a4a; --earned: #45230f; --on-earned: #ffa06e; }
-}
-* { box-sizing: border-box; margin: 0; }
-html { -webkit-text-size-adjust: 100%; }
-body { background: var(--bg); color: var(--text); font: 500 1.0625rem/1.6 Manrope, system-ui, sans-serif; }
-.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
-header.wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 1.5rem; padding-bottom: 1.5rem; }
-.brand { display: flex; align-items: center; gap: .75rem; font-weight: 800; font-size: 1.25rem; color: var(--text); text-decoration: none; }
-.brand img { width: 2.5rem; height: 2.5rem; }
-a { color: var(--ink); text-underline-offset: .2em; }
-a:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
-h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
-h1 { font-size: clamp(2.4rem, 6.5vw, 4.25rem); font-weight: 800; }
-h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 1.5rem; }
-h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: .5rem; }
-section { padding: 3.5rem 0; }
-.muted { color: var(--muted); }
-.button { display: inline-block; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; padding: 1rem 2rem; border-radius: 999px; }
-.button:focus-visible { border-radius: 999px; }
-.small { font-size: .9375rem; }
-.hero { display: grid; gap: 2.5rem; padding-top: 2rem; }
-.hero p { font-size: 1.1875rem; margin: 1.5rem 0 2rem; max-width: 34rem; }
-.hero .small { font-size: .9375rem; margin: 1rem 0 0; }
-/* The top of a real screen. The rest of it is empty. */
-.phone { border: 10px solid #1a1a18; border-bottom: 0; border-radius: 3rem 3rem 0 0; overflow: hidden; width: min(100%, 21rem); margin: 0 auto; outline: 1px solid var(--border); }
-.phone img { display: block; width: 100%; height: auto; aspect-ratio: 460 / 535; object-fit: cover; object-position: top; }
-.phone.tall { border-bottom: 10px solid #1a1a18; border-radius: 3rem; }
-.phone.tall img { aspect-ratio: auto; }
-.grid { display: grid; gap: 1rem; list-style: none; padding: 0; }
-.card { background: var(--surface); border-radius: 1.5rem; padding: 1.5rem; }
-.steps { counter-reset: step; }
-.steps li { counter-increment: step; }
-.steps li::before { content: counter(step); display: block; font-size: 1.75rem; font-weight: 800; color: var(--ink); line-height: 1.2; margin-bottom: .5rem; }
-.pair { display: grid; gap: 2rem; justify-items: center; margin-top: 3rem; }
-.lead { background: var(--earned); color: var(--on-earned); }
-.price { font-size: 3.5rem; font-weight: 800; line-height: 1; margin-bottom: 1rem; }
-details { border-top: 1px solid var(--border); padding: 1.1rem 0; }
-details:last-of-type { border-bottom: 1px solid var(--border); }
-summary { font-weight: 700; cursor: pointer; }
-details p { margin-top: .75rem; max-width: 46rem; }
-.end { text-align: center; padding-bottom: 5rem; }
-.end p { margin-bottom: 2rem; }
-footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; }
-footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
-@media (min-width: 48rem) {
-  .hero { grid-template-columns: 1.25fr 1fr; align-items: end; }
-  .hero > div:first-child { padding-bottom: 3rem; }
-  .three { grid-template-columns: repeat(3, 1fr); }
-  .two { grid-template-columns: repeat(2, 1fr); }
-  .pair { grid-template-columns: repeat(2, 1fr); }
-}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="sky">
 <header class="wrap">
   <a class="brand" href="./"><img src="icon.svg" alt=""> Untilup</a>
   <a href="https://github.com/symonbaikov/untilup">Source code</a>
 </header>
+<div class="wrap hero">
+  <div>
+    <h1>Rings until you&nbsp;move.</h1>
+    <p>An alarm for movement breaks, for people who sit at a desk and ignore gentle reminders. If you are in a meeting, it waits until that is over.</p>
+    <a class="button" href="https://github.com/symonbaikov/untilup">See it on GitHub</a>
+    <p class="small">For iPhone with iOS 26. Not in the App Store yet: today you build it yourself.</p>
+  </div>
+  <picture>
+    <source srcset="pictures/hero.avif" type="image/avif">
+    <img src="pictures/hero.png" width="660" height="1050" alt="A small fire boar looks over an iPhone. Its Home Screen has the large widget: the next break is at 11:20, 50 reps today, and the reps of the week as bars.">
+  </picture>
+</div>
+</div>
 
-<main class="wrap">
-  <section class="hero">
-    <div>
-      <h1>The break alarm that waits for your meeting</h1>
-      <p>For people who sit at a desk and ignore gentle reminders. Untilup holds your break until the meeting is over. Then it rings, and comes back until you have moved.</p>
-      <a class="button" href="https://github.com/symonbaikov/untilup">See it on GitHub</a>
-      <p class="small muted">For iPhone with iOS 26. Not in the App Store yet: today you build it yourself.</p>
-    </div>
-    <div class="phone"><img src="pictures/hold.png" width="660" height="1434" alt="Today in Untilup: Busy in your calendar. Quiet until the meeting ends. Then your break comes."></div>
-  </section>
-
+<main>
+  <div class="wrap">
   <section>
     <h2>Why breaks do not happen</h2>
     <ul class="grid two">
@@ -101,19 +45,39 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
     </ul>
   </section>
 
-  <section>
+  <section id="how">
     <h2>How it works</h2>
     <ol class="grid three steps">
       <li class="card"><h3>Say when you work</h3><p>Your days, your hours, and how often you want to get up.</p></li>
       <li class="card"><h3>It rings, or it waits</h3><p>The iPhone's own alarm rings, also in silent mode and with the app closed. If you are in a meeting, it waits for the end.</p></li>
-      <li class="card"><h3>You move, it stops</h3><p>Ten squats, ten push-ups, both, or a hundred steps. Walk away from it, and it comes back.</p></li>
+      <li class="card"><h3>You move, it stops</h3><p>Squats, push-ups, both, or a hundred steps. You choose how many reps. Walk away from it, and it comes back.</p></li>
     </ol>
-    <div class="pair">
-      <div class="phone tall"><img src="pictures/set.png" width="660" height="1434" loading="lazy" alt="A set: 3 of 10 squats counted, with a stick figure in place of a person"></div>
-      <div class="phone tall"><img src="pictures/bolt.png" width="660" height="1434" loading="lazy" alt="Set finished: 10 squats logged, and a small fire boar is glad about it"></div>
+    <ul class="phones" tabindex="0" aria-label="Screens of a break">
+      <li><div class="phone"><img src="pictures/meeting.png" width="660" height="1434" loading="lazy" alt="Today: busy in your calendar, quiet until 11:30, then your break comes"></div><p>It waits for the end of the meeting</p></li>
+      <li><div class="phone"><img src="pictures/set.png" width="660" height="1434" loading="lazy" alt="A set: 3 of 10 squats counted, with a stick figure in place of a person"></div><p>The camera counts. No picture is stored or sent</p></li>
+      <li><div class="phone"><img src="pictures/bolt.png" width="660" height="1434" loading="lazy" alt="Set finished: 10 squats logged, and a small fire boar is glad about it"></div><p>Then it is quiet</p></li>
+    </ul>
+  </section>
+  </div>
+
+  <section class="night" id="widgets">
+    <div class="wrap">
+      <h2>A new picture with every break</h2>
+      <p>Widgets in three sizes for the Home Screen, and three for the Lock Screen. They say when the next break is and how far you are today. The large one adds the reps of your week. In the morning the boar goes up in a balloon, at night he fishes for stars.</p>
+      <ul class="widgets">
+        <li><img src="pictures/widget-balloon.jpg" width="400" height="400" loading="lazy" alt="The boar in a balloon, next break at 9:15"></li>
+        <li><img src="pictures/widget-surf.jpg" width="400" height="400" loading="lazy" alt="The boar on a wave, next break at 11:30"></li>
+        <li><img src="pictures/widget-dive.jpg" width="400" height="400" loading="lazy" alt="The boar under water, next break at 13:45"></li>
+        <li><img src="pictures/widget-sled.jpg" width="400" height="400" loading="lazy" alt="The boar on a sled, next break at 16:00"></li>
+        <li><img src="pictures/widget-swing.jpg" width="400" height="400" loading="lazy" alt="The boar on a swing at sunset, next break at 17:30"></li>
+        <li><img src="pictures/widget-camp.jpg" width="400" height="400" loading="lazy" alt="The boar at a camp fire, next break at 18:15"></li>
+        <li><img src="pictures/widget-moon.jpg" width="400" height="400" loading="lazy" alt="The boar on the moon, fishing for stars, next break at 21:30"></li>
+        <li><img src="pictures/widget-sleep.jpg" width="400" height="400" loading="lazy" alt="The boar asleep on a cloud: that is it for today"></li>
+      </ul>
     </div>
   </section>
 
+  <div class="wrap">
   <section>
     <h2>What is different</h2>
     <ul class="grid two">
@@ -123,6 +87,14 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
       <li class="card"><h3>Nothing leaves your phone</h3><p>No account, no ads, no tracking. The app has no code that uses the network, and the code is open, so you can check.</p></li>
       <li class="card"><h3>You can test the alarm</h3><p>"Ring in one minute" in Settings shows that it really rings, before you rely on it.</p></li>
       <li class="card"><h3>One bad day does not end it</h3><p>Good days earn a freeze that saves your streak. If you do not like streaks, hide them.</p></li>
+    </ul>
+  </section>
+
+  <section id="keep">
+    <h2>What you keep</h2>
+    <ul class="phones two" tabindex="0" aria-label="Screens of your history">
+      <li><div class="phone"><img src="pictures/progress.png" width="660" height="1434" loading="lazy" alt="Progress: 5 of 8 breaks today, and a calendar of December with full days, days that count and a frozen one"></div><p>A calendar of your days, and a look at your week</p></li>
+      <li><div class="phone"><img src="pictures/awards.png" width="660" height="1434" loading="lazy" alt="Awards: 21 medals, for breaks, reps, months and heights"></div><p>Medals for what you did</p></li>
     </ul>
   </section>
 
@@ -149,13 +121,14 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
     <p>The code is open. Build it for your iPhone, or watch the project to hear when it is in the App Store.</p>
     <a class="button" href="https://github.com/symonbaikov/untilup">See it on GitHub</a>
   </section>
+  </div>
 </main>
 
 <footer>
   <div class="wrap small muted">
     <span>© 2026 Symon Baikov</span>
     <a href="https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md">Privacy</a>
-    <a href="https://github.com/symonbaikov/untilup/issues">Questions and mistakes</a>
+    <a href="support.html">Help and contact</a>
   </div>
 </footer>
 </body>

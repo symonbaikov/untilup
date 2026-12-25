@@ -36,7 +36,7 @@ struct Hog {
     /// In its own units: the skull is 114 wide, and its middle is 0, 0. `turn` -1 looks to the left, 1 to the right; `up` 1 looks up.
     func head(
         _ c: G, turn: Double = 0.5, up: Double = 0, eyes: Eyes = .open, gaze: (Double, Double) = (0, 0), mouth: Double = 0, high: Double = 1,
-        wind: Double = 0, ears: Double = 0
+        wind: Double = 0, ears: Double = 0, light air: Double = 0.7
     ) {
         let fx = 18 * turn, fy = -9 * up
         fire(
@@ -44,7 +44,7 @@ struct Hog {
             [
                 (-34 - 4 * turn, -20, 40, 33, -56 + wind, 14), (-19 - 3 * turn, -30, 54, 39, -38 + wind, 17), (0, -35, 62, 42, -16 + wind, 15),
                 (18, -32, 50, 36, 6 + wind, 10),
-            ], root: 18, high: high)
+            ], root: 18, high: high, light: air)
         for side in [-1.0, 1] {
             let x = side * 34 - 3 * turn, lean = side * (58 + ears) - 3
             c.solid(light) { l in l.fill(.tongue(x, -23, 60, 40, lean, 7 * side), with: .color(Hog.fur)) }

@@ -1,0 +1,75 @@
+/* Colours are those of the app, tools/design/tokens.json. Nothing here comes from another server. */
+@font-face { font-family: Manrope; src: url(manrope.ttf) format("truetype"); font-weight: 200 800; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --bg: #fafaf8; --surface: #efefeb; --border: #dcdbd5; --text: #1a1a18; --muted: #57564f;
+  --accent: #ff6a1a; --on-accent: #1a1a18; --ink: #b03f00; --earned: #1a1a18; --on-earned: #ff8a4a;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111110; --surface: #1e1e1c; --border: #363633; --text: #f5f4f0; --muted: #b9b8b0; --ink: #ff8a4a; --earned: #45230f; --on-earned: #ffa06e; }
+}
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--text); font: 500 1.0625rem/1.6 Manrope, system-ui, sans-serif; }
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+header.wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 1.5rem; padding-bottom: 1.5rem; }
+.brand { display: flex; align-items: center; gap: .75rem; font-weight: 800; font-size: 1.25rem; color: var(--text); text-decoration: none; }
+.brand img { width: 2.5rem; height: 2.5rem; }
+a { color: var(--ink); text-underline-offset: .2em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6.5vw, 4.25rem); font-weight: 800; }
+h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 1.5rem; }
+h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: .5rem; }
+section { padding: 3.5rem 0; }
+.muted { color: var(--muted); }
+.button { display: inline-block; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; padding: 1rem 2rem; border-radius: 999px; }
+.button:focus-visible { border-radius: 999px; }
+.small { font-size: .9375rem; }
+/* The sky of the first picture in the App Store. White words stand on its upper part only, where it is dark. */
+.sky { background: linear-gradient(#083f8c, #0b5aa6 45%, #0e6fbb 78%, #1b86cd); color: #fff; overflow: hidden; }
+.sky.low { background: #083f8c; }
+.sky a:not(.button) { color: #fff; }
+.sky a:focus-visible { outline-color: #fff; }
+.hero { display: grid; gap: 1rem; padding-top: 2rem; padding-bottom: 0; }
+.hero p { font-size: 1.1875rem; margin: 1.5rem 0 2rem; max-width: 34rem; }
+.hero .small { font-size: .9375rem; margin: 1rem 0 0; }
+.hero img { display: block; width: min(100%, 27.5rem); height: auto; margin: 0 auto; }
+.phone { border: 8px solid #1a1a18; border-radius: 2.75rem; overflow: hidden; width: min(100%, 19rem); margin: 0 auto; outline: 1px solid var(--border); }
+.phone img { display: block; width: 100%; height: auto; }
+/* Night, for the pictures of the widget. */
+.night { background: linear-gradient(#0b0f33, #1e1a5e 60%, #3a1f78); color: #fff; }
+.night p { max-width: 40rem; }
+.widgets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; list-style: none; padding: 0; margin-top: 2.5rem; }
+.widgets img { display: block; width: 100%; height: auto; border-radius: 18%; }
+.grid { display: grid; gap: 1rem; list-style: none; padding: 0; }
+.card { background: var(--surface); border-radius: 1.5rem; padding: 1.5rem; }
+.steps { counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step); display: block; font-size: 1.75rem; font-weight: 800; color: var(--ink); line-height: 1.2; margin-bottom: .5rem; }
+/* On a phone they go by sideways. */
+.phones { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; list-style: none; padding: 2px 1.5rem 1rem; margin: 3rem -1.5rem 0; }
+.phones li { flex: 0 0 min(72vw, 19rem); scroll-snap-align: center; }
+.phones p { max-width: 19rem; margin: 1rem auto 0; text-align: center; }
+.phones:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.contact { margin-top: 2rem; }
+.lead { background: var(--earned); color: var(--on-earned); }
+.price { font-size: 3.5rem; font-weight: 800; line-height: 1; margin-bottom: 1rem; }
+details { border-top: 1px solid var(--border); padding: 1.1rem 0; }
+details:last-of-type { border-bottom: 1px solid var(--border); }
+summary { font-weight: 700; cursor: pointer; }
+details p { margin-top: .75rem; max-width: 46rem; }
+.end { text-align: center; padding-bottom: 5rem; }
+.end p { margin-bottom: 2rem; }
+footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+@media (min-width: 48rem) {
+  .hero { grid-template-columns: 1.1fr 1fr; align-items: center; }
+  .hero > div:first-child { padding-bottom: 3rem; }
+  .widgets { grid-template-columns: repeat(4, 1fr); }
+  .three { grid-template-columns: repeat(3, 1fr); }
+  .two { grid-template-columns: repeat(2, 1fr); }
+  .sky:not(.low) { background: radial-gradient(circle at 74% 34%, rgb(255 233 176 / .28), transparent 30rem), linear-gradient(#083f8c, #0b5aa6 45%, #0e6fbb 78%, #1b86cd); }
+  .phones { display: grid; gap: 2rem; grid-template-columns: repeat(3, 1fr); overflow: visible; padding: 0; margin: 3rem 0 0; }
+  .phones.two { grid-template-columns: repeat(2, 1fr); }
+}
