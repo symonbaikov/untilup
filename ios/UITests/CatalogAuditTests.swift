@@ -5,7 +5,7 @@ import XCTest
 final class CatalogAuditTests: XCTestCase {
     func testPages0To3() throws { try audit(0...3) }
     // 7 is Apple's own alert, whose text the audit also reports.
-    func testPages4To12() throws { try audit([4, 5, 6, 8, 9, 10, 11, 12]) }
+    func testPages4To13() throws { try audit([4, 5, 6, 8, 9, 10, 11, 12, 13]) }
 
     private func audit(_ pages: some Sequence<Int>) throws {
         continueAfterFailure = true
@@ -26,7 +26,7 @@ extension XCUIApplication {
             // Inactive controls are exempt from contrast rules.
             if issue.auditType == .contrast, issue.element?.isEnabled == false { return true }
             // A widget cannot grow with the text: its words get smaller instead, on a picture (screenshots, 2026-12-25).
-            if name == "page 12", [.dynamicType, .textClipped].contains(issue.auditType) { return true }
+            if ["page 12", "page 13"].contains(name), [.dynamicType, .textClipped].contains(issue.auditType) { return true }
             // The count on its dark pill is reported now and then. It has 11 to 1 there, and 5.7 to 1 where a picture is white (measured, 2026-12-25).
             if name == "page 12", issue.auditType == .contrast, issue.element?.label == "3 of 8" { return true }
             // Titles that wrap are reported although they show in full at the largest size

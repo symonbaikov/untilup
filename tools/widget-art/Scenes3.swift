@@ -1,6 +1,51 @@
 // The pictures of the widget are not under the GPL: see ARTWORK.md.
 import SwiftUI
 
+extension G {
+    /// An alarm clock that rings, 116 wide, its middle at 0, 0.
+    func clock(_ warm: Light) {
+        let b = self
+        // Twice more, as a shiver.
+        for (a, o) in [(-9.0, 0.16), (9, 0.16)] { b.moved(0, 0, turn: a).oval(0, 0, 112, 112, rgb(0xFFF4C8, o)) }
+        for side in [-1.0, 1] {
+            b.solid(warm) { $0.fill(Path(roundedRect: CGRect(x: -6, y: 0, width: 12, height: 70), cornerRadius: 6).applying(CGAffineTransform(rotationAngle: side * -0.6)), with: .color(rgb(0x8A2A1A))) }
+            let bell = b.moved(side * 34, -52, turn: side * 33)
+            bell.solid(warm, 0.8) { l in
+                var p = Path()
+                p.move(to: at(-25, 8))
+                p.addCurve(to: at(25, 8), control1: at(-25, -28), control2: at(25, -28))
+                p.closeSubpath()
+                l.fill(p, with: .color(rgb(0xFFC53D)))
+                l.fill(Path(roundedRect: CGRect(x: -28, y: 5, width: 56, height: 7), cornerRadius: 3.5), with: .color(rgb(0xFFDE7A)))
+            }
+        }
+        b.solid(warm) { l in
+            l.fill(Path(roundedRect: CGRect(x: -4, y: -72, width: 8, height: 20), cornerRadius: 3), with: .color(rgb(0x8A2A1A)))
+            l.oval(0, -74, 20, 14, rgb(0xE8481B))
+        }
+        b.solid(warm) { $0.oval(0, 0, 116, 116, rgb(0xE8381B)) }
+        b.solid(Light(dx: 0.5, dy: 0.86, rim: .white, bright: 0.7, edge: 1.5, shade: rgb(0xC98A5A), dark: 0.5, depth: 8)) { $0.oval(0, 0, 88, 88, rgb(0xFFF6E4)) }
+        for i in 0..<12 {
+            let a = Double(i) * .pi / 6
+            b.oval(cos(a) * 36, sin(a) * 36, i % 3 == 0 ? 5 : 3, i % 3 == 0 ? 5 : 3, rgb(0x8A2A1A))
+        }
+        var bolt = Path()
+        bolt.addLines([at(6, -24), at(-15, 4), at(-2, 4), at(-7, 24), at(15, -5), at(2, -5)])
+        bolt.closeSubpath()
+        b.solid(warm, 0.5) { l in
+            l.fill(bolt, with: .color(rgb(0xFF6A1A)))
+            l.line(bolt, 5, rgb(0xFF6A1A))
+        }
+        for side in [-1.0, 1] {
+            for (r, wide) in [(84.0, 24.0), (98, 32)] {
+                var p = Path()
+                p.addArc(center: .zero, radius: r, startAngle: .degrees(side > 0 ? -wide : 180 - wide), endAngle: .degrees(side > 0 ? wide : 180 + wide), clockwise: false)
+                b.line(p, 5, rgb(0xFFF6D8, r > 90 ? 0.6 : 0.95))
+            }
+        }
+    }
+}
+
 @MainActor let night: [Scene] = [
     // A stick, a marshmallow, and patience.
     Scene(name: "camp", ground: 0x201F4C) { c0, s, boar in
@@ -127,44 +172,7 @@ import SwiftUI
         let warm = Light(dx: -0.5, dy: -0.86, rim: rgb(0xFFF8DC), bright: 1, edge: 3, shade: rgb(0x7A0F1E), dark: 0.6, depth: 14)
         c.soft(6) { $0.oval(x, 164, 120, 14, rgb(0x6A0F10, 0.6)) }
         let b = c.moved(x, y, turn: 9)
-        // Twice more, as a shiver.
-        for (a, o) in [(-9.0, 0.16), (9, 0.16)] { b.moved(0, 0, turn: a).oval(0, 0, 112, 112, rgb(0xFFF4C8, o)) }
-        for side in [-1.0, 1] {
-            b.solid(warm) { $0.fill(Path(roundedRect: CGRect(x: -6, y: 0, width: 12, height: 70), cornerRadius: 6).applying(CGAffineTransform(rotationAngle: side * -0.6)), with: .color(rgb(0x8A2A1A))) }
-            let bell = b.moved(side * 34, -52, turn: side * 33)
-            bell.solid(warm, 0.8) { l in
-                var p = Path()
-                p.move(to: at(-25, 8))
-                p.addCurve(to: at(25, 8), control1: at(-25, -28), control2: at(25, -28))
-                p.closeSubpath()
-                l.fill(p, with: .color(rgb(0xFFC53D)))
-                l.fill(Path(roundedRect: CGRect(x: -28, y: 5, width: 56, height: 7), cornerRadius: 3.5), with: .color(rgb(0xFFDE7A)))
-            }
-        }
-        b.solid(warm) { l in
-            l.fill(Path(roundedRect: CGRect(x: -4, y: -72, width: 8, height: 20), cornerRadius: 3), with: .color(rgb(0x8A2A1A)))
-            l.oval(0, -74, 20, 14, rgb(0xE8481B))
-        }
-        b.solid(warm) { $0.oval(0, 0, 116, 116, rgb(0xE8381B)) }
-        b.solid(Light(dx: 0.5, dy: 0.86, rim: .white, bright: 0.7, edge: 1.5, shade: rgb(0xC98A5A), dark: 0.5, depth: 8)) { $0.oval(0, 0, 88, 88, rgb(0xFFF6E4)) }
-        for i in 0..<12 {
-            let a = Double(i) * .pi / 6
-            b.oval(cos(a) * 36, sin(a) * 36, i % 3 == 0 ? 5 : 3, i % 3 == 0 ? 5 : 3, rgb(0x8A2A1A))
-        }
-        var bolt = Path()
-        bolt.addLines([at(6, -24), at(-15, 4), at(-2, 4), at(-7, 24), at(15, -5), at(2, -5)])
-        bolt.closeSubpath()
-        b.solid(warm, 0.5) { l in
-            l.fill(bolt, with: .color(rgb(0xFF6A1A)))
-            l.line(bolt, 5, rgb(0xFF6A1A))
-        }
-        for side in [-1.0, 1] {
-            for (r, wide) in [(84.0, 24.0), (98, 32)] {
-                var p = Path()
-                p.addArc(center: .zero, radius: r, startAngle: .degrees(side > 0 ? -wide : 180 - wide), endAngle: .degrees(side > 0 ? wide : 180 + wide), clockwise: false)
-                b.line(p, 5, rgb(0xFFF6D8, r > 90 ? 0.6 : 0.95))
-            }
-        }
+        b.clock(warm)
     },
     // The day counts.
     Scene(name: "party", ground: 0x8A1C78) { c0, s, boar in

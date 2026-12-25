@@ -32,6 +32,8 @@ enum Demo: String {
     case meeting
     /// The same in the middle of an ordinary work day, for pictures. Between 3 in the morning and 6 in the evening.
     case desk
+    /// A day like that with squats and push-ups, for pictures of the widget: `-done 4` of 8 breaks are over, the next one is within half an hour.
+    case office
     /// The only break of the day is done, or time off began today.
     case finished, timeOff
     /// The alarms were set while the phone spoke another language.
@@ -133,6 +135,15 @@ enum Demo: String {
             try store.setFreezesShown(upTo: Date.now.dayNumber)
             return alarms
         }
+        if self == .office {
+            let done = min(7, max(1, UserDefaults.standard.integer(forKey: "done"))), next = (minute + 24) / 10 * 10
+            let start = max(0, next - done * 45)
+            alarms.ids = try fillJournal(store, calendar, done: [6, 8, 7, 5, 8, 6, 8, 7, 8, 6, 5, 8, 7, 8, 6, 8, 4, 7, 8, 5, 8, 6, done], Schedule(
+                workDays: WorkDays(mask: 0b0011111 | 1 << today)!, startMinute: start, endMinute: min(1439, start + 7 * 45 + 1), interval: 45, mission: .both,
+                squatReps: 15, pushupReps: 10))
+            try store.setFreezesShown(upTo: Date.now.dayNumber)
+            return alarms
+        }
         // Due the minute it was answered. Else it would be a late one by chance, and move the rest of the day.
         let answer = calendar.dateComponents([.hour, .minute], from: .now.addingTimeInterval(-answered))
         let first = rings ? 20 + (answer.hour! * 60 + answer.minute!) % 20 : 20
@@ -222,8 +233,8 @@ enum Demo: String {
             for alarm in alarms.prefix(count) {
                 let time = date.addingTimeInterval(Double(alarm.minute * 60 + 5))
                 if case .ringing(let id, _) = try store.recordContact(alarmID: alarm.id, now: time) {
-                    _ = try store.saveReps(id, .squats, done: 10, now: time)
-                    if schedule.mission == .both { _ = try store.saveReps(id, .pushups, done: 10, now: time) }
+                    _ = try store.saveReps(id, .squats, done: schedule.squatReps, now: time)
+                    if schedule.mission == .both { _ = try store.saveReps(id, .pushups, done: schedule.pushupReps, now: time) }
                 }
             }
         }

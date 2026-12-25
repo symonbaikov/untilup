@@ -19,7 +19,7 @@ struct CatalogPage: View {
     static let titles = [
         "Buttons and countdown", "Stats and medals", "Schedule", "Permissions and messages",
         "Mission", "Camera guidance", "Alarm actions", "Stop dialog", "Tabs", "Looking back",
-        "Streak freeze", "Boar", "Widget",
+        "Streak freeze", "Boar", "Widget", "Widget through the day",
     ]
 
     let index: Int
@@ -69,6 +69,28 @@ struct CatalogPage: View {
         alone.hidesBoar = true
         (alone.work.squats, alone.work.pushups) = (10, 10)
         looks += [soon, night, alone]
+        return looks
+    }()
+
+    /// Every picture once, in the moment it belongs to.
+    private static let moments: [Glance.Look] = {
+        func at(_ hour: Int, _ minute: Int) -> Date { Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now }
+        func waiting(_ part: Glance.Part, _ times: [(Int, Int, turn: Int)], from done: Int) -> [Glance.Look] {
+            times.enumerated().map { i, time in
+                var look = Glance.Look(date: .now, what: .next(at(time.0, time.1)))
+                (look.part, look.turn, look.completed, look.slots, look.streak) = (part, time.turn, done + i, 12, 16)
+                return look
+            }
+        }
+        var looks = waiting(.morning, [(8, 30, 0), (9, 15, 1), (10, 0, 2)], from: 0) + waiting(.day, [(11, 30, 0), (12, 15, 1), (13, 45, 3), (14, 30, 4), (16, 0, 6)], from: 3)
+            + waiting(.evening, [(17, 30, 0), (18, 15, 1)], from: 8) + waiting(.night, [(21, 30, 0)], from: 10)
+        let tomorrow = at(8, 30).addingTimeInterval(86400)
+        looks += [Glance.What.next(at(15, 15)), .now, .over(counts: true, next: tomorrow), .over(counts: false, next: tomorrow), .dayOff(next: tomorrow)].map {
+            var look = Glance.Look(date: .now, what: $0)
+            look.streak = 16
+            return look
+        }
+        looks[11].isSoon = true
         return looks
     }()
 
@@ -257,6 +279,13 @@ struct CatalogPage: View {
                 }
                 GlanceView(look: look, place: .wide).frame(height: 158).background(ground).clipShape(corners)
                 GlanceView(look: look, place: .tall).frame(height: 354).background(ground).clipShape(corners)
+            }
+        case 13:
+            LazyVGrid(columns: [GridItem(.fixed(170)), GridItem(.fixed(170))], spacing: Space.sm) {
+                ForEach(Self.moments.indices, id: \.self) { i in
+                    GlanceView(look: Self.moments[i], place: .square).frame(width: 170, height: 170)
+                        .background(GlanceArt(Self.moments[i]).ground).clipShape(.rect(cornerRadius: Radius.lg))
+                }
             }
         default:
             heading("Stop dialog")

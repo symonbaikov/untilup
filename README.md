@@ -8,7 +8,7 @@ An alarm for movement breaks, for iPhone. It rings while you sit at your desk, a
 squats, push-ups, both, or a hundred steps. You choose how many reps, and they can take turns. The camera counts for you.
 
 <p align="center">
-  <img src="docs/pictures/today.png" width="19%" alt="Today: all breaks are over and the boar sleeps, the day streak is 15">
+  <img src="docs/pictures/home.png" width="19%" alt="The large widget on the Home Screen: the next break is at 11:20, 50 reps today, and the boar rides a wave">
   <img src="docs/pictures/set.png" width="19%" alt="A set: the camera counts squats, here with a stick figure">
   <img src="docs/pictures/done.png" width="19%" alt="The break is done, and a small boar is glad about it">
   <img src="docs/pictures/progress.png" width="19%" alt="Progress: a calendar of the month">
@@ -38,6 +38,9 @@ This is the code the app is built from. That a copy from a store was built from 
 - Waits while you are in a meeting, by hand or by your calendar.
 - Counts days in a row, with freezes for a day that went wrong. Streaks can be hidden.
 - Widgets for the Home Screen and the Lock Screen: when the next break rings, how far you are today, and the large one with the reps of the week. The picture changes with every break.
+
+  <img src="docs/pictures/widgets.png" width="100%" alt="The small widget at four times of a day: the boar on a wave, on a swing at sunset, at a camp fire, and fishing for stars from the moon">
+
 - Medals, a calendar, and a look back at the year.
 - A small fire boar who is glad about your breaks. He can be switched off.
 - Ten languages: English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese, Dutch, Polish.
