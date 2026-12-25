@@ -211,8 +211,8 @@ extension StorageTests {
         }
         let before = try shape()
         let new = try BreakStore(db)
-        // Later versions add two tables and lose nothing.
-        #expect(try shape() == (before + ["table file_home file_home", "table gaps gaps"]).sorted())
+        // Later versions add three tables and lose nothing.
+        #expect(try shape() == (before + ["table file_home file_home", "table gaps gaps", "table stories stories"]).sorted())
         #expect(try db.read { try String.fetchAll($0, sql: "PRAGMA foreign_key_check") }.isEmpty)
         #expect(try db.read { try String.fetchOne($0, sql: "SELECT break_id FROM medal_awards") } == done)
         #expect(try db.read { try String.fetchOne($0, sql: "SELECT break_id FROM alarm_registrations") } == open)

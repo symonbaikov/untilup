@@ -37,6 +37,23 @@ final class BoarTests: XCTestCase {
         seesStory("done-medal")
     }
 
+    /// The first walk brings a medal, the second one nothing but a story that goes with a walk.
+    func testAnOrdinaryWalkBringsAStoryForAWalk() {
+        launch("walk")
+        seesStory("done-medal")
+        app.buttons["Back to Today"].tap()
+        let more = app.buttons.matching(NSPredicate(format: "label IN {'Begin early', 'Take an extra walk'}")).firstMatch
+        XCTAssert(more.waitForExistence(timeout: 5))
+        more.tap()
+        let start = app.buttons["Start walking"]
+        if start.waitForExistence(timeout: 3) { start.tap() }
+        let title = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'done'")).firstMatch
+        XCTAssert(title.waitForExistence(timeout: 45), "no end")
+        let forSets = ["squat", "upright", "log", "planes", "pump", "pushup", "clap", "onefoot", "stack", "quake", "lift", "medal"]
+        XCTAssertFalse(forSets.map { "done-" + $0 }.contains(title.identifier), title.identifier)
+        XCTAssert(title.identifier.hasPrefix("done-"), "no boar")
+    }
+
     func testNoBoarAfterAMeetingPass() {
         launch("passed")
         seesStory("done")

@@ -4,7 +4,7 @@ The GNU General Public License for this code gives no right to these:
 
 - the name **Untilup**, for an app or anything like it
 - the icon, a black bolt on orange: `ios/App/Assets.xcassets/AppIcon.appiconset`, the pictures in `tools/icon` and the shape in `tools/icon/gen_icon.swift`
-- the drawing of the boar: `ios/App/Design/Boar.swift` and `ios/App/Design/BoarProps.swift`
+- the drawing of the boar: `ios/App/Design/Boar.swift`, and the things he plays with: `BoarProps.swift` and `BoarToys*.swift` beside it
 - the pictures in `docs/pictures`
 
 The drawings and pictures are copyright © 2026 Symon Baikov, all rights reserved. The bolt on the medals (`ios/Core/Sources/Medal`) is code like any other.

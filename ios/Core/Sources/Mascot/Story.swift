@@ -3,10 +3,22 @@ import Foundation
 
 /// What the boar does. Each is a small story of its own: docs/boar.md.
 public enum Story: String, CaseIterable, Sendable {
-    // Any set.
+    // Which goes with which exercise: Casting.swift.
     case dash, squat, pushup, chase
-    // A certain one.
+    // For something special, `trot` aside.
     case trot, lift, rekindle, bolt, perfect, snow, rocket, bar, medal
+    // The others.
+    case header, balloon, butterfly, apple, bush, puddle, glass, afar, roll, backrub
+    case tailchase, dance, skate, trampoline, circus, wake, papers, juggle, star, rope
+    case bubbles, cannon, ring, bowling, drums, gift, popcorn, toast, candles, fireworks, wheel, clock
+    case kite, seesaw, snowball, sled, rain, rainbow, cloud, dandelion, mushroom
+    case flower, bee, snail, frog, bird, dig, turnip, pinwheel, nut
+    case chair, laptop, finish, podium, cartwheel, headspin, moonwalk, curtain, tiptoe, hiccup, banana
+    case pogo, unicycle, hotair, windy, poof, peek, tiny, tower, feather, surf
+    // The exercise once more: squats, push-ups, a walk.
+    case upright, log, planes, pump
+    case clap, onefoot, stack, quake
+    case leaves, stones, hurdles, tightrope, hopscotch, stairs
     // On Today.
     case sleep, thaw
 
@@ -52,6 +64,91 @@ public enum Story: String, CaseIterable, Sendable {
         case .rocket: Self.rocket()
         case .bar: Self.bar()
         case .medal: Self.medal()
+        case .header: Self.header()
+        case .balloon: Self.balloon()
+        case .butterfly: Self.butterfly()
+        case .apple: Self.apple()
+        case .bush: Self.bush()
+        case .puddle: Self.puddle()
+        case .glass: Self.glass()
+        case .afar: Self.afar()
+        case .roll: Self.roll()
+        case .backrub: Self.backrub()
+        case .tailchase: Self.tailchase()
+        case .dance: Self.dance()
+        case .skate: Self.skate()
+        case .trampoline: Self.trampoline()
+        case .circus: Self.circus()
+        case .wake: Self.wake()
+        case .papers: Self.papers()
+        case .juggle: Self.juggle()
+        case .star: Self.star()
+        case .rope: Self.rope()
+        case .upright: Self.upright()
+        case .log: Self.log()
+        case .clap: Self.clap()
+        case .onefoot: Self.onefoot()
+        case .leaves: Self.leaves()
+        case .stones: Self.stones()
+        case .bubbles: Self.bubbles()
+        case .cannon: Self.cannon()
+        case .ring: Self.ring()
+        case .bowling: Self.bowling()
+        case .drums: Self.drums()
+        case .gift: Self.gift()
+        case .popcorn: Self.popcorn()
+        case .toast: Self.toast()
+        case .candles: Self.candles()
+        case .fireworks: Self.fireworks()
+        case .wheel: Self.wheel()
+        case .clock: Self.clock()
+        case .kite: Self.kite()
+        case .seesaw: Self.seesaw()
+        case .snowball: Self.snowball()
+        case .sled: Self.sled()
+        case .rain: Self.rain()
+        case .rainbow: Self.rainbow()
+        case .cloud: Self.cloud()
+        case .dandelion: Self.dandelion()
+        case .mushroom: Self.mushroom()
+        case .flower: Self.flower()
+        case .bee: Self.bee()
+        case .snail: Self.snail()
+        case .frog: Self.frog()
+        case .bird: Self.bird()
+        case .dig: Self.dig()
+        case .turnip: Self.turnip()
+        case .pinwheel: Self.pinwheel()
+        case .nut: Self.nut()
+        case .chair: Self.chair()
+        case .laptop: Self.laptop()
+        case .finish: Self.finish()
+        case .podium: Self.podium()
+        case .cartwheel: Self.cartwheel()
+        case .headspin: Self.headspin()
+        case .moonwalk: Self.moonwalk()
+        case .curtain: Self.curtain()
+        case .tiptoe: Self.tiptoe()
+        case .hiccup: Self.hiccup()
+        case .banana: Self.banana()
+        case .pogo: Self.pogo()
+        case .unicycle: Self.unicycle()
+        case .hotair: Self.hotair()
+        case .windy: Self.windy()
+        case .poof: Self.poof()
+        case .peek: Self.peek()
+        case .tiny: Self.tiny()
+        case .tower: Self.tower()
+        case .feather: Self.feather()
+        case .surf: Self.surf()
+        case .planes: Self.planes()
+        case .pump: Self.pump()
+        case .stack: Self.stack()
+        case .quake: Self.quake()
+        case .hurdles: Self.hurdles()
+        case .tightrope: Self.tightrope()
+        case .hopscotch: Self.hopscotch()
+        case .stairs: Self.stairs()
         case .sleep: Self.sleep()
         case .thaw: Self.thaw()
         }

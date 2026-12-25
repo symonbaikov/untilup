@@ -18,8 +18,8 @@ public struct Moment: Equatable, Sendable {
     public var newStreak: Int?
     /// It was the last break of a day with every one done or passed.
     public var isPerfect = false
-    /// Goes up by one with each break and each day, for the turns.
-    public var turn = 0
+    /// When each story was last seen. None twice before all the others had their turn.
+    public var lastSeen: [Story: Date] = [:]
 
     public init(kind: Kind) { self.kind = kind }
 }
@@ -27,12 +27,6 @@ public struct Moment: Equatable, Sendable {
 extension Story {
     /// The rarest first. When nothing came of the break, they take turns.
     public init(after moment: Moment) {
-        let everyday: [Story] = switch moment.kind {
-        case .squats: [.dash, .squat, .chase]
-        case .pushups: [.dash, .pushup, .chase]
-        case .both: [.dash, .squat, .chase, .pushup]
-        case .walk: [.trot, .chase, .dash]
-        }
         self = if moment.isRecord { .bar }
         else if moment.isBack { .rekindle }
         else if moment.hasMedal { .medal }
@@ -41,7 +35,53 @@ extension Story {
         else if moment.isPerfect { .perfect }
         else if moment.newStreak != nil { .bolt }
         else if moment.isExtra, moment.kind != .walk { .lift }
-        else { everyday[abs(moment.turn) % everyday.count] }
+        else { Self.next(of: Self.everyday(moment.kind), lastSeen: moment.lastSeen) }
+    }
+
+    /// What an ordinary break can bring: what goes with the exercise, and what goes with any.
+    static func everyday(_ kind: Moment.Kind) -> [Story] {
+        let own: [Story] = switch kind {
+        case .squats: legs
+        case .pushups: arms
+        case .both: legs + arms
+        case .walk: way
+        }
+        return own + any
+    }
+
+    /// Squats: down and up, jumps, and keeping his balance on two legs or on something that rolls.
+    static let legs: [Story] = [
+        .squat, .upright, .log, .planes, .pump,
+        .header, .trampoline, .circus, .rope, .puddle, .seesaw, .mushroom, .frog, .pogo, .unicycle, .surf, .dance, .cannon,
+    ]
+
+    /// Push-ups: strength, the front hooves, and close to the ground.
+    static let arms: [Story] = [
+        .pushup, .clap, .onefoot, .stack, .quake,
+        .drums, .juggle, .dig, .turnip, .nut, .tower, .headspin, .cartwheel, .bowling, .roll,
+    ]
+
+    /// A walk: he is on his way somewhere.
+    static let way: [Story] = [
+        .trot, .leaves, .stones, .hurdles, .tightrope, .hopscotch, .stairs,
+        .dash, .chase, .skate, .kite, .snowball, .sled, .snail, .moonwalk, .tiptoe, .banana, .windy, .tailchase, .wheel, .ring,
+        .hotair, .rainbow, .finish,
+    ]
+
+    /// Something nice happens to him, whatever was done.
+    static let any: [Story] = [
+        .balloon, .butterfly, .apple, .bush, .glass, .afar, .backrub, .wake, .papers, .star, .bubbles, .gift, .popcorn, .toast,
+        .candles, .fireworks, .clock, .rain, .cloud, .dandelion, .flower, .bee, .bird, .pinwheel, .laptop, .podium, .curtain,
+        .hiccup, .poof, .peek, .tiny, .feather, .chair,
+    ]
+
+    /// One that was never seen, or else the one seen longest ago. The new ones come in a mixed order, always the same.
+    static func next(of stories: [Story], lastSeen: [Story: Date]) -> Story {
+        let order = Dictionary(uniqueKeysWithValues: allCases.enumerated().map { ($1, chance($0, 7)) })
+        return stories.min { a, b in
+            let x = lastSeen[a] ?? .distantPast, y = lastSeen[b] ?? .distantPast
+            return x == y ? order[a]! < order[b]! : x < y
+        }!
     }
 
     /// Often at first, then every fifty days, and a year.

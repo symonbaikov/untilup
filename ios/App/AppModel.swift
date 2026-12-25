@@ -394,7 +394,13 @@ final class AppModel {
         newAwards = try store.awards(for: id)
         let wasPerfect = today.isPerfect, before = today.streak, summary = try store.summary(), now = summary.streak
         gain = now.freezes > before.freezes ? .freeze : now.worth > before.worth ? .bolts : nil
-        if let current { story = Story(after: moment(current, before: before, now: summary, wasPerfect: wasPerfect)) }
+        if let current, current.status == .completed {
+            var what = moment(current, before: before, now: summary, wasPerfect: wasPerfect)
+            // Nothing about him may keep the result from being shown.
+            for (name, date) in (try? store.stories()) ?? [:] { if let one = Story(rawValue: name) { what.lastSeen[one] = date } }
+            story = Story(after: what)
+            if !hidesBoar { try? store.noteStory(story.rawValue) }
+        }
         step = .done
     }
 
@@ -402,7 +408,6 @@ final class AppModel {
         var moment = Moment(kind: record.isWalk ? .walk : record.exercises.count > 1 ? .both : record.exercises == [.pushups] ? .pushups : .squats)
         moment.isExtra = record.isExtra
         moment.isPerfect = now.isPerfect && !wasPerfect
-        moment.turn = Date.now.dayNumber + now.completed
         for medal in newAwards.map(\.award) {
             switch medal {
             case .bestDay, .bestWeek: moment.isRecord = true

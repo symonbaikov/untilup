@@ -6,7 +6,7 @@ public enum Migrations {
     public static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         // Never edited once they are on a phone. Later changes get their own.
-        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10"] {
+        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11"] {
             migrator.registerMigration(version) { db in
                 let url = Bundle.module.url(forResource: "schema-\(version)", withExtension: "sql")!
                 try db.execute(sql: String(contentsOf: url, encoding: .utf8))
@@ -388,6 +388,21 @@ public final class BreakStore: Sendable {
 
     public func setHidesBoar(_ hides: Bool) throws {
         try db.write { try $0.execute(sql: "UPDATE schedule SET hides_boar = ?", arguments: [hides]) }
+    }
+
+    /// What the boar has shown after breaks, by name, and when last.
+    public func stories() throws -> [String: Date] {
+        try db.read { db in
+            try Row.fetchAll(db, sql: "SELECT name, shown_at FROM stories").reduce(into: [:]) { $0[$1["name"]] = Date(ms: $1["shown_at"]) }
+        }
+    }
+
+    public func noteStory(_ name: String, now: Date = .now) throws {
+        try db.write {
+            try $0.execute(
+                sql: "INSERT INTO stories (name, shown_at) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET shown_at = excluded.shown_at",
+                arguments: [name, now.ms])
+        }
     }
 
     /// Days that used a freeze and that the user has not been told of. Only of the streak that still goes on.

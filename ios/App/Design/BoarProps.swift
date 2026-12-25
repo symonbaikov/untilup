@@ -9,7 +9,7 @@ extension GraphicsContext {
         var c = self
         c.opacity *= prop.opacity
         c.translateBy(x: prop.at.x, y: prop.at.y)
-        if prop.kind != .ice { c.rotate(by: .degrees(prop.turn)) }
+        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
         c.scaleBy(x: prop.size * prop.width, y: prop.size)
         switch prop.kind {
         case .dust:
@@ -76,10 +76,12 @@ extension GraphicsContext {
             c.stroke(p, with: .color(BoarColor.frost), style: StrokeStyle(lineWidth: 1.6, lineJoin: .round))
         case .ice:
             ice(c, cracked: prop.turn)
+        default:
+            toy(c, prop.kind, size: prop.size, turn: prop.turn)
         }
     }
 
-    private func disc(_ x: Double, _ y: Double, _ r: Double, _ color: Color) {
+    func disc(_ x: Double, _ y: Double, _ r: Double, _ color: Color) {
         fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)), with: .color(color))
     }
 

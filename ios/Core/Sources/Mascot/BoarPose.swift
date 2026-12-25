@@ -25,6 +25,10 @@ public struct BoarPose: Equatable, Sendable {
         case glow
         /// Feet from where they stand: right and up. Far back, far front, near back, near front.
         case foot0X, foot1X, foot2X, foot3X, foot0Y, foot1Y, foot2Y, foot3Y
+        /// 0 looking to the right, 1 to the left. In between he is seen from the front, as thin as paper.
+        case turn
+        /// 0 where he always stands, 1 twice as large, -0.5 half: to the glass, or far away.
+        case near
     }
 
     public private(set) var values: [Double]
@@ -57,7 +61,15 @@ public struct BoarPose: Equatable, Sendable {
         let wide = 1 + self[.squash] * 0.75, tall = 1 - self[.squash]
         return CGAffineTransform(translationX: self[.x] + self[.edge] * reach, y: -self[.y])
             .turned(self[.spin], around: CGPoint(x: 112, y: 140))
+            .translatedBy(x: 112, y: 0).scaledBy(x: 1 - 2 * self[.turn], y: 1).translatedBy(x: -112, y: 0)
             .translatedBy(x: 104, y: Self.ground).scaledBy(x: wide, y: tall).translatedBy(x: -104, y: -Self.ground)
+            .concatenating(depth(reach: reach))
+    }
+
+    /// Where he stands, larger or smaller. Close by, his feet are below the picture; far away, the ground is higher.
+    public func depth(reach: Double) -> CGAffineTransform {
+        let size = 1 + self[.near], x = 112 + self[.x] + self[.edge] * reach
+        return CGAffineTransform(translationX: x, y: Self.ground + 46 * self[.near]).scaledBy(x: size, y: size).translatedBy(x: -x, y: -Self.ground)
     }
 
     /// On `root`.

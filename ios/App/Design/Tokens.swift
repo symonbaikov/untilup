@@ -63,6 +63,8 @@ enum BoarColor {
     static let iron = Color(light: 0x7F8187, dark: 0x7F8187)
     static let ironLight = Color(light: 0xAEB0B6, dark: 0xAEB0B6)
     static let grass = Color(light: 0x7FA650, dark: 0x7FA650)
+    static let leafDark = Color(light: 0x5F8339, dark: 0x5F8339)
+    static let water = Color(light: 0x4F9FD6, dark: 0x4F9FD6)
 }
 
 enum Space {

@@ -33,12 +33,20 @@ import Testing
         try store.db.read { try T.fetchOne($0, sql: sql) }
     }
 
+    @Test func theBoarRemembersWhatHeHasShown() throws {
+        #expect(try store.stories().isEmpty)
+        try store.noteStory("kite", now: at(0))
+        try store.noteStory("dash", now: at(10))
+        try store.noteStory("kite", now: at(20))
+        #expect(try store.stories() == ["kite": at(20), "dash": at(10)])
+    }
+
     @Test func migrationCreatesTheTablesAndRunsOnce() throws {
         try Migrations.migrator.migrate(store.db)
         let tables = try store.db.read {
             try String.fetchSet($0, sql: "SELECT name FROM sqlite_master WHERE type = 'table'")
         }
-        #expect(tables.isSuperset(of: ["schedule", "breaks", "medal_awards", "alarm_registrations", "day_restarts", "time_off", "holds", "last_answer", "file_home", "gaps"]))
+        #expect(tables.isSuperset(of: ["schedule", "breaks", "medal_awards", "alarm_registrations", "day_restarts", "time_off", "holds", "last_answer", "file_home", "gaps", "stories"]))
     }
 
     @Test func foreignKeysAreOn() throws {

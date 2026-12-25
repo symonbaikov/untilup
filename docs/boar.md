@@ -1,6 +1,6 @@
 # The boar
 
-He is glad about a break when it is done. Fifteen small stories of two to four seconds, and the best thing a break brought decides which one
+He is glad about a break when it is done. A hundred small stories of two to four seconds. The best thing a break brought decides which one
 (`ios/Core/Sources/Mascot/Casting.swift`), in this order:
 
 | when | story | what happens |
@@ -13,8 +13,7 @@ He is glad about a break when it is done. Fifteen small stories of two to four s
 | every break of the day done or passed | `perfect` | a lap with a burning trail, a somersault, sparks |
 | the day begins to count | `bolt` | snaps up a falling bolt, carries it proudly, throws it into his mane |
 | a set on top of the schedule, not a walk | `lift` | a kettlebell falls down, he lifts it, trembling |
-| any other walk, in turn | `trot`, `chase`, `dash` | trots over a meadow and leaps a stone; the other two as below |
-| any other set, in turn | `dash`, `squat`, `pushup`, `chase` | runs in and skids; two squats and a leap; two push-ups and a hard third; hunts an ember of his own mane. Only the exercise that was done |
+| anything else | one of the others | never the same again before all that fit were seen, see below |
 | the very first screen | `dash` | he runs in and skids. Nothing is done yet: he only says hello |
 | Today, nothing left to do: day off, time off, all done | `sleep` | asleep on the card, a bubble at his nose |
 | Today, a freeze was used | `thaw` | bursts out of a block of ice and shakes himself |
@@ -25,5 +24,127 @@ He is glad about a break when it is done. Fifteen small stories of two to four s
 - With streaks hidden: no `snow`, `rocket` and `bolt`, and `rekindle` only with its medal. His mane is higher with each day in a row, by a third at most.
 - With Reduce Motion he stands still. VoiceOver reads the title, not him.
 - Settings, "Show the boar", brings a plain check back.
+
+## After an ordinary break
+
+What goes with the exercise, or with any of them. Of those one that was never seen, or else the one seen longest ago; the table `stories` in the
+database keeps that. So there are 51 to go round with squats, 48 with push-ups, 66 with both in one break, 57 with a walk, and 90 when they take turns.
+
+### Squats: down and up, jumps, balance
+
+| story | what happens |
+| --- | --- |
+| `squat` | Two squats and a leap. |
+| `upright` | On two legs, as people do it. |
+| `log` | With a log on his back. |
+| `planes` | One for each paper plane. Down! |
+| `pump` | They fill a balloon. One too many. |
+| `header` | A ball comes down on his head: once, twice, higher, and there it stays. |
+| `trampoline` | Down on a trampoline, up, over, and up out of the picture. |
+| `circus` | As in the circus: in on a ball that is larger than he is brave. |
+| `rope` | With a rope: four times, and the last ones quicker. |
+| `puddle` | The larger the puddle, the better. |
+| `seesaw` | A board over a stone, him on one end. Something heavy falls on the other. |
+| `mushroom` | That one is soft. Once more. |
+| `frog` | First the frog over him, then he over the frog. |
+| `pogo` | Hop, hop, hop. |
+| `unicycle` | One wheel, four hooves. |
+| `surf` | The wave is right behind him. That is where it belongs. |
+| `dance` | He hears music. |
+| `cannon` | Out of a cannon, over himself, and on his feet. |
+
+### Push-ups: strength, front hooves, close to the ground
+
+| story | what happens |
+| --- | --- |
+| `pushup` | Two push-ups and a hard third. |
+| `clap` | And off the ground with all four. |
+| `onefoot` | With one hoof, because he can. Then the other. |
+| `stack` | A stone more each time. Then all of them off. |
+| `quake` | It is not him going up, it is the ground going down. |
+| `drums` | Two drums, and he knows only one piece. |
+| `juggle` | Three embers of his own, kept in the air with the front hooves. |
+| `dig` | Where is he? Under there. The hill comes nearer. |
+| `turnip` | It does not want to come out. It comes out. |
+| `nut` | Once. Twice. Then with a run-up. |
+| `tower` | A tower. He puts the last one on top, very, very carefully. |
+| `headspin` | On his head, and faster than anybody can look. |
+| `cartwheel` | Two wheels across the grass. |
+| `bowling` | He is the ball. All ten? All of them. |
+| `roll` | He comes in as a ball, and then the world goes on turning. |
+
+### A walk: on his way somewhere
+
+| story | what happens |
+| --- | --- |
+| `trot` | Over a meadow, and a leap over a stone. |
+| `leaves` | Straight through the leaves. |
+| `stones` | Over the water, from stone to stone. |
+| `hurdles` | And three hurdles on the way. |
+| `tightrope` | High up on a rope, and do not look down. |
+| `hopscotch` | One, two, one, two. Every child knows how. |
+| `stairs` | He takes the stairs. Of course he does. |
+| `dash` | He runs in and skids. |
+| `chase` | He hunts an ember of his own mane. |
+| `skate` | In on a board, a jump with it, and off. The board goes on alone. |
+| `kite` | The wind has his kite, and the kite has him. |
+| `snowball` | The ball of snow grows on the way, and will not wait for him. |
+| `sled` | Sitting on a sled, in a cloud of snow. |
+| `snail` | Somebody has the right of way. |
+| `moonwalk` | He walks forward and goes backward. How does he do it? |
+| `tiptoe` | On tiptoe. Did somebody hear that? No. Good. |
+| `banana` | Of all places, there. |
+| `windy` | Against the wind. And then it stops. |
+| `tailchase` | What is that behind him? After it, round and round. |
+| `wheel` | In a wheel, faster and faster. And then it does not stop when he does. |
+| `ring` | Through a ring of fire. For a fire boar that is not much. |
+| `hotair` | Hot air goes up, and he has plenty. |
+| `rainbow` | Where he runs, a rainbow stays. |
+| `finish` | The finish, and nobody was faster. |
+
+### Any exercise
+
+| story | what happens |
+| --- | --- |
+| `balloon` | A balloon takes him along. It bursts, and that was fun. |
+| `butterfly` | A butterfly takes a rest on his nose. He does not breathe. |
+| `apple` | An apple on the head. Well then: lunch. |
+| `bush` | Two ears in a bush. Left, right, nobody there: out! |
+| `glass` | Up to the glass he comes: is somebody there? |
+| `afar` | From far, far away. |
+| `backrub` | On his back, all four in the air: that is the best place to scratch. |
+| `wake` | Asleep. A yawn, a stretch at both ends, and the fire is up as well. |
+| `papers` | Under all that paper somebody is still alive. |
+| `star` | A star falls. He shuts his eyes and wishes. |
+| `bubbles` | Soap bubbles. He gets them all, and the last one gets him. |
+| `gift` | A present, and what is in it moves. |
+| `popcorn` | Corn falls into the fire on his head. What happens then is known. |
+| `toast` | A marshmallow over his own fire. Golden, please. |
+| `candles` | Three candles. He only has to walk past. |
+| `fireworks` | He lights the fuse, ducks, and looks up. |
+| `clock` | The alarm rings. He knows what to do with it. |
+| `rain` | Rain, but he has a leaf. A large one. |
+| `cloud` | A cloud brings him. When it has rained itself out, he is there. |
+| `dandelion` | A deep breath, and off they fly. |
+| `flower` | Something is growing there. He helps with a little warmth. |
+| `bee` | A bee is interested in him. Not for long, he hopes. |
+| `bird` | A bird sings on his head, so he keeps time. |
+| `pinwheel` | He blows, it turns. He blows harder. |
+| `laptop` | Enough of that. |
+| `podium` | Up on the first place. He looks around: who else? |
+| `curtain` | The curtain opens. A bow, and thank you. |
+| `hiccup` | Hiccups, each larger than the one before. He holds his breath. |
+| `poof` | Here! No, there! Behind you! |
+| `peek` | Round the corner of the picture. And round the other one. And from above? |
+| `tiny` | So small? He breathes in, three times. |
+| `feather` | The feather must not touch the ground. |
+| `chair` | A chair that turns, and nobody is looking. |
+
+### A new one
+
+- An idea of its own. The same movement with another thing in his mouth is not a new story.
+- Four seconds at most, and at the end he stands where he always stands. `StoryTests` finds a jerk, a hoof in the ground and a wrong end.
+- No clothes, no words, no second boar, no fire from his nose.
+- One moment of it must work as a still picture, for Reduce Motion.
 
 `-catalog 11` shows all of them in a debug build. The drawing itself is not under the GPL, see [ARTWORK.md](../ARTWORK.md).

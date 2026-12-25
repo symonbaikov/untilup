@@ -5,6 +5,16 @@ import Foundation
 public struct Prop: Equatable, Sendable {
     public enum Kind: Sendable {
         case dust, spark, ember, wisp, flake, bolt, medal, kettlebell, dirt, tuft, stone, post, bar, bubble, drop, shard
+        case ball, balloon, butterfly, apple, core, bush, puddle, fog, board, note, paper, heap, star, log, leaf, pile, pad, scrap, lock, water
+        case kite, plank, cannon, ringBack, ringFront, pin, drum, gift, giftOpen, snowball, sled, bigLeaf, rain, rainbow, cloud, dandelion, seed, mushroom, flower, bee
+        case snail, frog, bird, kernel, popcorn, marshmallow, candle, firework, mound, turnip, pinwheel, wheel, nut, nutHalf, clock
+        case chair, laptop, laptopShut, ribbon, podium, hurdle, curtain, light, banana, pogo, unicycle, canopy, block, feather, wave, plane, pump, hose, tile, step, wire
+        /// `turn` is how far it is pressed down, from -1 to 1.
+        case trampoline
+        /// `turn` is how much of it is there already.
+        case stalk
+        /// `turn` is where it is: 1 below his feet, -1 over his head.
+        case rope
         /// `turn` is how cracked it is, from 0 to 1.
         case ice
     }
@@ -165,9 +175,9 @@ struct Script: Sendable {
             return (x, y)
         }
         let a = place(time - step), b = place(time)
-        let dx = (b.0 - a.0) / step
+        let dx = (b.0 - a.0) / step, dy = (b.1 - a.1) / step
         // Out of sight he may change sides.
-        return CGVector(dx: abs(dx) > 4000 ? 0 : dx, dy: (b.1 - a.1) / step)
+        return CGVector(dx: abs(dx) > 4000 ? 0 : dx, dy: abs(dy) > 9000 ? 0 : dy)
     }
 
     /// `calm` from 1 to 0: how much still lives in him once the story is over.

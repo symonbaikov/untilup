@@ -33,7 +33,9 @@ struct Boar: View {
         .accessibilityHidden(true)
     }
 
-    private func draw(_ stage: GraphicsContext, reach: Double) {
+    private func draw(_ canvas: GraphicsContext, reach: Double) {
+        var stage = canvas
+        if pose[.near] != 0 { stage.concatenate(pose.depth(reach: reach)) }
         let height = max(0, pose[.y]), x = pose[.x] + pose[.edge] * reach
         let shadow = 108 * (1 - min(0.55, height / 260)) * (1 + pose[.squash] * 0.5)
         stage.fill(
@@ -41,7 +43,7 @@ struct Boar: View {
             with: .color(BoarColor.shadow.opacity(0.22 * (1 - min(0.8, height / 200)))))
 
         if pose[.glow] > 0.01 { glow(stage, at: CGPoint(x: 116 + x, y: 112 - pose[.y])) }
-        var c = stage
+        var c = canvas
         c.concatenate(pose.root(reach: reach))
         var trunk = c
         trunk.concatenate(pose.trunk)

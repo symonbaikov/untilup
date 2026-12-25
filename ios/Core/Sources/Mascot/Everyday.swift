@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// After any set, in turn.
+/// The first ones, for ordinary breaks and extra sets.
 extension Story {
     static let floor = BoarPose.ground
 

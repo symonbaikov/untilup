@@ -8,15 +8,18 @@ struct StoryTests {
     /// Half the width of a phone, in his units, and out of sight.
     static let reach = 460.0
 
-    @Test("there are fifteen of them")
-    func fifteen() { #expect(Story.allCases.count == 15) }
+    @Test("there are a hundred of them")
+    func hundred() { #expect(Story.allCases.count == 100) }
 
     @Test("nothing jumps from one picture to the next", arguments: Story.allCases)
     func smooth(story: Story) {
         // Far finer than any screen, so that quick is not taken for jerky.
         let step = 1.0 / 2000, end = (story.isLoop ? story.length * 2 : story.length + 3)
-        // He changes sides where nobody sees it.
-        func isAway(_ time: Double) -> Bool { abs(story.frame(at: time, reach: Self.reach).pose[.edge]) > 0.99 }
+        // He changes sides where nobody sees it, or is as small as a dot.
+        func isAway(_ time: Double) -> Bool {
+            let pose = story.frame(at: time, reach: Self.reach).pose
+            return abs(pose[.edge]) > 0.99 || pose[.near] < -0.95
+        }
         var before = points(story, 0), worst = (0.0, 0.0)
         for i in 1...Int(end / step) {
             let time = Double(i) * step, now = points(story, time)
@@ -73,6 +76,9 @@ struct StoryTests {
         let pose = story.picture().pose
         #expect(abs(pose[.edge]) < 0.01)
         #expect(pose[.y] < 130)
+        // Turning round he is as thin as paper.
+        #expect(abs(1 - 2 * pose[.turn]) > 0.9)
+        #expect(pose[.near] > -0.5)
     }
 
     /// Of the head, the trunk and the feet.
