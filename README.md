@@ -4,6 +4,8 @@
 
 <h3 align="center">Rings until you move.</h3>
 
+<p align="center"><a href="https://symonbaikov.github.io/untilup/">Website</a> · <a href="https://symonbaikov.github.io/untilup/support.html">Help</a></p>
+
 An alarm for movement breaks, for iPhone. It rings while you sit at your desk, and comes back until you have done your set:
 squats, push-ups, both, or a hundred steps. You choose how many reps, and they can take turns. The camera counts for you.
 
