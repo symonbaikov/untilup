@@ -59,6 +59,20 @@ details { border-top: 1px solid var(--border); padding: 1.1rem 0; }
 details:last-of-type { border-bottom: 1px solid var(--border); }
 summary { font-weight: 700; cursor: pointer; }
 details p { margin-top: .75rem; max-width: 46rem; }
+/* The pages with answers. */
+article { max-width: 44rem; padding: 3.5rem 0 1rem; }
+article h1 { font-size: clamp(2rem, 5vw, 3.25rem); margin-bottom: 1rem; }
+article h2 { font-size: clamp(1.4rem, 3vw, 1.75rem); margin: 2.75rem 0 .75rem; }
+article p, article ul, article ol { margin-bottom: 1rem; }
+article ul, article ol { padding-left: 1.35rem; }
+article li { margin-bottom: .5rem; }
+article .answer { font-size: 1.1875rem; margin-top: 1.5rem; }
+article .phone { margin: 1.5rem auto 2rem; width: min(100%, 15rem); }
+.table { margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .9375rem; line-height: 1.45; }
+.one { white-space: nowrap; }
+th, td { text-align: left; vertical-align: top; padding: .75rem .75rem .75rem 0; border-bottom: 1px solid var(--border); }
+nav { padding: 2.5rem 0 4rem; }
 .end { text-align: center; padding-bottom: 5rem; }
 .end p { margin-bottom: 2rem; }
 footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; }
@@ -73,3 +87,5 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
   .phones { display: grid; gap: 2rem; grid-template-columns: repeat(3, 1fr); overflow: visible; padding: 0; margin: 3rem 0 0; }
   .phones.two { grid-template-columns: repeat(2, 1fr); }
 }
+/* Room for a phone next to the words. */
+@media (min-width: 72rem) { article .phone { float: right; margin: 0 -19rem 1rem 0; } }

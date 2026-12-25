@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can an iPhone count squats and push-ups? | Untilup</title>
+<meta name="description" content="Yes. The iPhone finds the joints of your body in the picture, and an app counts how far they go down. Where to put the phone, and what it cannot see.">
+<meta name="theme-color" content="#083f8c">
+<!-- The full addresses change when the site has its own domain, here and in sitemap.xml. -->
+<link rel="canonical" href="https://symonbaikov.github.io/untilup/count-squats-with-iphone.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Can an iPhone count squats and push-ups with its camera?">
+<meta property="og:description" content="Yes. The iPhone finds the joints of your body in the picture, and an app counts how far they go down. Where to put the phone, and what it cannot see.">
+<meta property="og:url" content="https://symonbaikov.github.io/untilup/count-squats-with-iphone.html">
+<meta property="og:image" content="https://symonbaikov.github.io/untilup/pictures/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Article",
+ "headline": "Can an iPhone count squats and push-ups with its camera?",
+ "description": "Yes. The iPhone finds the joints of your body in the picture, and an app counts how far they go down. Where to put the phone, and what it cannot see.",
+ "image": "https://symonbaikov.github.io/untilup/pictures/social.jpg",
+ "datePublished": "2026-12-26",
+ "dateModified": "2026-12-26",
+ "inLanguage": "en",
+ "author": {
+  "@type": "Person",
+  "name": "Symon Baikov",
+  "url": "https://github.com/symonbaikov"
+ },
+ "mainEntityOfPage": "https://symonbaikov.github.io/untilup/count-squats-with-iphone.html",
+ "isPartOf": {
+  "@id": "https://symonbaikov.github.io/untilup/#site"
+ },
+ "about": {
+  "@id": "https://symonbaikov.github.io/untilup/#app"
+ },
+ "citation": [
+  "https://developer.apple.com/documentation/vision/detecting-human-body-poses-in-images",
+  "https://doi.org/10.2196/82412",
+  "https://github.com/symonbaikov/untilup/blob/main/ios/Core/Sources/Core/RepCounter.swift",
+  "https://github.com/symonbaikov/untilup/blob/main/ios/Core/Sources/Core/PushupCounter.swift",
+  "https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md"
+ ]
+}
+</script>
+</head>
+<body>
+<div class="sky low">
+<header class="wrap">
+  <a class="brand" href="./"><img src="icon.svg" alt=""> Untilup</a>
+  <a href="https://github.com/symonbaikov/untilup">Source code</a>
+</header>
+</div>
+
+<main class="wrap">
+<article>
+<h1>Can an iPhone count squats and <span class="one">push-ups</span> with its camera?</h1>
+<p class="small muted">By <a href="https://github.com/symonbaikov">Symon Baikov</a>, <time datetime="2026-12-26">26 December 2026</time></p>
+<p class="card answer">Yes. The iPhone can find your shoulders, hips and knees in the picture of its camera, and an app counts each time they go down and up again. It works without a watch and without the internet. What matters most is where the phone stands.</p>
+<h2>How does it work?</h2>
+<p>Apple's Vision, a part of iOS, finds <a href="https://developer.apple.com/documentation/vision/detecting-human-body-poses-in-images">up to 19 points of a body</a> in a picture. An app looks at how these points move.</p>
+<p>Untilup, the app I make, counts like this:</p>
+<ul>
+<li><strong>A squat</strong> is when your hips <a href="https://github.com/symonbaikov/untilup/blob/main/ios/Core/Sources/Core/RepCounter.swift">go down by about a third of the length of your legs</a> and come up again.</li>
+<li><strong>A push-up</strong> is when your shoulders <a href="https://github.com/symonbaikov/untilup/blob/main/ios/Core/Sources/Core/PushupCounter.swift">go down by about half their own width</a> and come up again.</li>
+</ul>
+<p>Because it measures in legs and shoulders, not in centimetres, it does not matter how tall you are.</p>
+<h2>Where do I put the phone?</h2>
+<p>A <a href="https://doi.org/10.2196/82412">study from 2026</a> tried it out. 44 students did squats or push-ups in front of a phone in twelve places.</p>
+<div class="table">
+<table>
+<thead><tr><th scope="col">Exercise</th><th scope="col">Best place, sets recognised</th><th scope="col">Worst place, sets recognised</th></tr></thead>
+<tbody>
+<tr><th scope="row">Squats</th><td>Diagonal, 2 m away: 95.5%</td><td>From the side, 90 cm: 0%</td></tr>
+<tr><th scope="row">Push-ups</th><td>Diagonal, 90 to 180 cm: up to 85.7%</td><td>From the front, 3.6 m: 20%</td></tr>
+</tbody>
+</table>
+</div>
+<p>For squats, the front worked well, too. The study used other software than Untilup and took place in a laboratory, so take the distances as a start and not as a promise.</p>
+<p>For Untilup: stand the phone in front of you, not to the side, so that all of you is in view. If something is wrong, it says so on the screen.</p>
+<figure class="phone"><img src="pictures/set.png" width="660" height="1434" loading="lazy" alt="Untilup during a set: 3 of 10 squats counted, with a stick figure in place of a person"></figure>
+<h2>Does it see whether I do them right?</h2>
+<p>Untilup does not. It counts that you went down and up, not whether your back was straight. For a break from the desk that is enough. It does not replace a trainer.</p>
+<h2>What happens to the picture?</h2>
+<p>That depends on the app, so read its privacy policy. In Untilup each picture is looked at once, on the phone, and then dropped. Only the number is kept. The code is open, so you can <a href="https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md">check that</a>.</p>
+<h2>And if it does not count?</h2>
+<p>Turn on a light and step back until all of you is in the picture. In Untilup you can also count yourself if it sees no rep for 20 seconds, or walk a hundred steps instead, without a camera.</p>
+<p>Untilup is free, and not in the App Store yet.</p>
+<h2>Sources</h2>
+<ul class="small">
+<li><a href="https://developer.apple.com/documentation/vision/detecting-human-body-poses-in-images">Apple: detecting human body poses in images</a></li>
+<li><a href="https://doi.org/10.2196/82412">Oliosi and others, 2026: smartphone camera positioning and pose estimation. 44 people</a></li>
+<li><a href="https://github.com/symonbaikov/untilup/blob/main/ios/Core/Sources/Core/RepCounter.swift">Untilup: the code that counts squats</a></li>
+<li><a href="https://github.com/symonbaikov/untilup/blob/main/ios/Core/Sources/Core/PushupCounter.swift">Untilup: the code that counts push-ups</a></li>
+<li><a href="https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md">Untilup: what is kept, line by line</a></li>
+</ul>
+</article>
+
+<nav aria-labelledby="more">
+<h2 id="more">More answers</h2>
+<ul class="grid three guides">
+<li class="card"><h3><a href="remember-to-get-up.html">How to remember to get up when you work from home</a></h3><p>Habits that need no app, the alarm your iPhone already has, and why reminders get swiped away.</p></li>
+<li class="card"><h3><a href="breaks-between-meetings.html">How to take breaks when your day is full of meetings</a></h3><p>End them early, let the break wait for the end, and know what your alarm does while you present.</p></li>
+<li class="card"><h3><a href="reminder-alarm-or-watch.html">Reminder, alarm or watch: what gets you up?</a></h3><p>Five ways to be told, side by side: which can be heard, which wait for meetings, which see that you moved.</p></li>
+</ul>
+</nav>
+</main>
+
+<footer>
+  <div class="wrap small muted">
+    <span>© 2026 Symon Baikov</span>
+    <a href="./">Untilup</a>
+    <a href="https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md">Privacy</a>
+    <a href="support.html">Help and contact</a>
+  </div>
+</footer>
+</body>
+</html>
