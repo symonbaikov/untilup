@@ -20,12 +20,14 @@ bash ../tools/check-privacy.sh || core_failed=1
 
 part() { # name simulator filters...
   local name="$1" sim="$2"; shift 2
-  xcodebuild test-without-building -project Breaks.xcodeproj -scheme Breaks \
+  # A report of its own: by default all five get the same name and overwrite each other.
+  rm -rf "$logs/$name.xcresult"
+  xcodebuild test-without-building -project Breaks.xcodeproj -scheme Breaks -resultBundlePath "$logs/$name.xcresult" \
     -destination "platform=iOS Simulator,name=$sim" -derivedDataPath DerivedData "$@" > "$logs/$name.log" 2>&1
 }
 loop=BreaksUITests/CoreLoopTests
 # The tests that wait for a whole set.
-slow=(testASetFromAlarmToToday testBothExercisesInOneBreak testABreakDoneEarlyCounts
+slow=(testASetFromAlarmToToday testBothExercisesInOneBreak testPushupsCanComeFirst testABreakDoneEarlyCounts
   testAnExtraSetOnADayOff testAMedalIsShownWithTheBreakThatEarnedIt)
 only=(); skip=()
 for t in "${slow[@]}"; do only+=("-only-testing:$loop/$t"); skip+=("-skip-testing:$loop/$t"); done

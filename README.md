@@ -2,6 +2,8 @@
 
 <h1 align="center">Untilup</h1>
 
+<h3 align="center">Rings until you move.</h3>
+
 An alarm for movement breaks, for iPhone. It rings while you sit at your desk, and comes back until you have done your set:
 ten squats, ten push-ups, both, or a hundred steps. The camera counts for you.
 
@@ -23,7 +25,7 @@ An app that watches you through the camera should be open about it. That is why 
   The picture is then dropped. See [`CameraPoseSource.swift`](ios/App/CameraPoseSource.swift).
 - **The camera runs during a set only,** and iOS shows its green dot while it does. (Debug builds have a test screen for it, too.)
 - **No microphone.** The app never asks for it.
-- **No network.** The app has no code that sends or fetches anything, no account, no analytics, no advertisements.
+- **No network.** The app has no code that sends or fetches anything, no account, no analytics, no advertisements. Two links in its settings open your browser.
 - [`tools/check-privacy.sh`](tools/check-privacy.sh) looks for all of this and runs with the tests.
 
 You can also do without the camera: count by hand, or walk. More in [PRIVACY.md](PRIVACY.md).

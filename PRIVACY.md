@@ -16,8 +16,11 @@ between you and Apple; we cannot see it.
 
 **How to delete it.** Delete the app. That deletes the history, too, except in backups you have made.
 
-**Without permissions.** Each of them can be refused, and all but the alarms can be done without: count by hand, or leave the calendar off.
+**Without permissions.** Each of them can be refused, or taken back later in the Settings of the iPhone, and all but the alarms can be done without: count by hand, or leave the calendar off.
 
-**For developers.** Debug builds also write a text file about alarms and steps on the phone. Builds for release do not.
+**Links.** "Privacy policy" and "Questions and mistakes" in the app's settings open GitHub in your browser, only when you tap them. The app passes nothing on.
+
+**For developers.** Debug builds also write a text file about alarms and steps on the phone, and can hand the history to a computer connected by cable
+(`tools/history.sh`). Builds for release can do neither.
 
 If this ever changes, for instance with a history kept in your iCloud, it will be written here first. Questions: open an issue.

@@ -7,9 +7,9 @@ struct MissionView: View {
     let record: BreakRecord
     @State private var source: (any PoseSource)?
     @State private var frame: PoseFrame?
-    @State private var counter: RepCounter?
+    @State private var counter: SetCounter?
     /// Reps this counter did not count: from before it started, or by hand.
-    @State private var earlier = 0
+    @State private var earlier: [Exercise: Int] = [:]
     @State private var failure: CameraProblem?
     /// Counts starts of the camera.
     @State private var attempt = 0
@@ -35,11 +35,17 @@ struct MissionView: View {
         return .pose(guidance)
     }
 
+    /// With reps to go. Of two, the user does first what they like.
+    private func left(_ record: BreakRecord) -> [Exercise] {
+        record.exercises.filter { record.done($0) < record.target($0) }
+    }
+
     /// Between two exercises the phone has to move: say where, instead of "I can't see you".
     private var movesTo: Exercise? {
         guard
-            let next = record.current, next != record.exercises.first, record.done(next) == 0,
-            [.pose(.showShoulders), .pose(.getDown)].contains(problem)
+            record.exercises.count > 1, left(record).count == 1, let next = left(record).first,
+            record.done(next) == 0 || (counter?.doing ?? next) != next,
+            [.pose(.showShoulders), .pose(.showLegs), .pose(.getDown)].contains(problem)
         else { return nil }
         return next
     }
@@ -75,22 +81,24 @@ struct MissionView: View {
         TimelineView(.periodic(from: .now, by: 1)) { time in
             MissionPanel(
                 rows: record.exercises.map {
-                    .init(exercise: $0, done: record.done($0), target: record.target($0))
+                    .init(
+                        exercise: $0, done: record.done($0), target: record.target($0),
+                        isCounting: record.exercises.count > 1 && !byHand && $0 == counter?.doing && left(record).contains($0))
                 },
                 graceSeconds: record.graceUntil.secondsLeft(at: time.date))
         }
     }
 
     @ViewBuilder private var advice: some View {
-        if byHand, let exercise = record.current {
-            HandCounter(exercise: exercise, hidesStreaks: model.hidesStreaks) {
-                model.count(exercise, done: record.done(exercise) + 1, byHand: true)
+        if byHand {
+            HandCounter(exercises: left(record), hidesStreaks: model.hidesStreaks) {
+                model.count($0, done: record.done($0) + 1, byHand: true)
             }
             if failure == nil, !stalled {
                 AppButton("Let the camera count", kind: .onCamera, fill: true) {
                     // From what is done by now. The counter went on watching, so nobody has
                     // to stand still again.
-                    earlier = record.done(exercise) - (counter?.reps ?? 0)
+                    for exercise in record.exercises { earlier[exercise] = record.done(exercise) - (counter?.reps(exercise) ?? 0) }
                     byHand = false
                     offersHand = false
                     waitingSince = .now
@@ -165,16 +173,18 @@ struct MissionView: View {
     }
 
     private func add(_ frame: PoseFrame) {
-        guard let exercise = model.current?.current else { return }
-        if counter?.exercise != exercise {
-            counter = RepCounter(exercise)
-            earlier = model.current?.done(exercise) ?? 0
+        guard let record = model.current, !left(record).isEmpty else { return }
+        var next = counter ?? SetCounter(record.exercises)
+        if counter == nil { for exercise in record.exercises { earlier[exercise] = record.done(exercise) } }
+        let before = next
+        next.add(frame, left: left(record))
+        counter = next
+        guard !byHand else { return }
+        // More of one that is done already are not needed, and do not put off the alarm.
+        for exercise in left(record) where next.reps(exercise) > before.reps(exercise) {
+            waitingSince = .now
+            offersHand = false
+            model.count(exercise, done: earlier[exercise, default: 0] + next.reps(exercise))
         }
-        let before = counter?.reps ?? 0
-        counter?.add(frame)
-        guard let reps = counter?.reps, reps > before, !byHand else { return }
-        waitingSince = .now
-        offersHand = false
-        model.count(exercise, done: earlier + reps)
     }
 }

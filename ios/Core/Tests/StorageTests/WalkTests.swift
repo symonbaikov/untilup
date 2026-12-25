@@ -126,7 +126,7 @@ extension StorageTests {
     }
 
     @Test func aDayOfWalksCountsAndGivesNoRepMedal() throws {
-        let day = Schedule(workDays: WorkDays(mask: tuesday)!, startMinute: 560, endMinute: 640, interval: 30, mission: .walk)
+        let day = Schedule(workDays: WorkDays(mask: tuesday)!, startMinute: 590, endMinute: 640, interval: 30, mission: .walk)
         for alarm in try store.save(day, system: [], now: at(-7200), calendar: calendar).add {
             let now = at(Double(alarm.minute - 600) * 60)
             guard case .ringing(let id, _) = try store.recordContact(alarmID: alarm.id, now: now, calendar: calendar)

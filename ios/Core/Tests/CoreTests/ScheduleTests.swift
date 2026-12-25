@@ -15,25 +15,27 @@ import Testing
         calendar.date(from: DateComponents(year: y, month: m, day: d, hour: hour))!
     }
 
-    @Test func gridStartsOneIntervalInAndStopsBeforeTheEnd() {
+    @Test func theFirstBreakIsAtTheStartAndNoneAtTheEnd() {
         let s = Schedule(workDays: .everyDay, startMinute: 540, endMinute: 660, interval: 30)
-        #expect(s.slotMinutes == [570, 600, 630])
+        #expect(s.slotMinutes == [540, 570, 600, 630])
     }
 
-    @Test func aDayNoLongerThanOneIntervalHasNoBreaks() {
+    @Test func aDayNoLongerThanOneIntervalHasOneBreak() {
         var s = Schedule(workDays: .everyDay, startMinute: 540, endMinute: 585, interval: 45)
-        #expect(!s.hasBreaks)
-        #expect(s.slotMinutes.isEmpty)
+        #expect(s.slotMinutes == [540])
         s.endMinute = 586
-        #expect(s.slotMinutes == [585])
-        s.endMinute = 100
-        #expect(s.slotMinutes.isEmpty)
+        #expect(s.slotMinutes == [540, 585])
+        for end in [540, 100] {
+            s.endMinute = end
+            #expect(!s.hasBreaks)
+            #expect(s.slotMinutes.isEmpty)
+        }
     }
 
     @Test func onlyWorkDaysHaveSlots() {
         let c = calendar()
         let s = Schedule(workDays: monday, startMinute: 540, endMinute: 660, interval: 60)
-        #expect(s.slots(on: date(2026, 12, 21, c), calendar: c) == [date(2026, 12, 21, c, hour: 10)])
+        #expect(s.slots(on: date(2026, 12, 21, c), calendar: c) == [date(2026, 12, 21, c, hour: 9), date(2026, 12, 21, c, hour: 10)])
         #expect(s.slots(on: date(2026, 12, 22, c), calendar: c).isEmpty)
     }
 

@@ -29,12 +29,12 @@ public struct Schedule: Equatable, Sendable {
             && interval == other.interval
     }
 
-    /// Longer than one interval, so every work day has a break. No overnight hours.
-    public var hasBreaks: Bool { endMinute - startMinute > interval }
+    /// No overnight hours.
+    public var hasBreaks: Bool { endMinute > startMinute }
 
-    /// A fixed grid from the start, strictly before the end.
+    /// A fixed grid, strictly before the end. It rings at the time that was set as the start, and not an interval later.
     public var slotMinutes: [Int] {
-        hasBreaks ? Array(stride(from: startMinute + interval, to: endMinute, by: interval)) : []
+        hasBreaks ? Array(stride(from: startMinute, to: endMinute, by: interval)) : []
     }
 
     public func isWorkDay(_ date: Date, calendar: Calendar) -> Bool {

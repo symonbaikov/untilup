@@ -6,7 +6,7 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 
 | rule | definition |
 | --- | --- |
-| slots | fixed grid from work start, every interval, strictly before work end. First slot = start + interval |
+| slots | fixed grid from work start, every interval, strictly before work end. First slot = start: it rings at the time that was set |
 | "Start now" | takes the next slot of today early. With no slot left, creates a `manual` break (reps count, not part of the day's total). Leaving before the slot's time deletes the row and the slot rings as planned |
 | grace window | 90 s without progress: starts when the alert is stopped or the mission opens, restarts on every counted rep |
 | empty day | a work day with zero slots is treated as a non-work day |
@@ -25,6 +25,7 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | rep streak | reps from completed breaks since the last `skipped` or `missed` break; best = highest ever |
 | lifetime reps | sum over completed breaks |
 | counted by hand | offered when the camera fails, or runs 20 s without a rep. Finishes the break, so it counts for the day and its streak, and shows in today's reps. Left out of the rep streak, lifetime reps and rep medals, but does not end a rep streak. The two week medals are about breaks, so it counts for them. Nothing limits it: who stands still for 20 s can tap the alarm away |
+| both exercises | in any order, also back and forth. Standing, the hips are far below the shoulders, in the push-up position about level: that tells which one it is. Reps beyond the ten do not count and do not put off the alarm |
 | walk | the fourth choice for a break: 100 steps, counted by the phone, no camera. A break is a walk or a set, never both |
 | where steps count from | the first answer to the alarm (or "Start walking" when begun early), so who stops the alarm can walk off at once. Up to the moment the break is lost: 90 s without a new step plus 5 min. Later steps do not bring a lost break back |
 | steps | are no reps. A walk counts for the day, the day streak and the week medals; it neither adds to nor ends the rep streak, and gives nothing towards lifetime reps and rep medals. Capped at the target, shown on their own |

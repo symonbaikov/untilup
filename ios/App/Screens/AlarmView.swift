@@ -23,6 +23,9 @@ struct AlarmView: View {
                         Text(exercise.placement).type(.body)
                     }
                 }
+                if record.exercises.count > 1, record.exercises.allSatisfy({ record.done($0) < record.target($0) }) {
+                    Text("In any order. The camera sees which one you are doing.").type(.body)
+                }
                 GraceText(until: record.graceUntil) {
                     record.isEarly(at: .now) ? "An alarm rings in \($0) s if you do not start" : "Alarm returns in \($0) s"
                 }

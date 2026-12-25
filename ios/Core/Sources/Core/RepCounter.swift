@@ -20,7 +20,7 @@ public struct RepCounter: Sendable {
     public init(_ exercise: Exercise) {
         self.exercise = exercise
         engine = exercise == .squats ? .squats(SquatCounter()) : .pushups(PushupCounter())
-        guidance = exercise == .squats ? .showLegs : .showShoulders
+        steady = SteadyGuidance(exercise == .squats ? .showLegs : .showShoulders)
     }
 
     public var reps: Int {
@@ -47,14 +47,12 @@ public struct RepCounter: Sendable {
 
     /// Steady enough to read and to speak: a problem has to last before it shows,
     /// so one bad frame or the bottom of a rep does not flash a message.
-    public private(set) var guidance: Guidance
-    private var pending: (guidance: Guidance, since: Double)?
-    private static let problemDelay = 0.8
-    private static let goodDelay = 0.3
+    public var guidance: Guidance { steady.guidance }
+    private var steady: SteadyGuidance
 
     private var engineGuidance: Guidance {
         switch engine {
-        case .squats(let c): !c.isTracking ? .showLegs : c.phase == .calibrating ? .standStill : .good
+        case .squats(let c): c.guidance
         case .pushups(let c): c.guidance
         }
     }
@@ -76,13 +74,27 @@ public struct RepCounter: Sendable {
         // From the side a leg is hidden too, and stepping back would not help.
         // Someone still getting into position is not told off for standing sideways.
         if next != .getDown, Placement.isFromTheSide(frame) { next = .faceCamera }
+        steady.add(next, at: frame.time)
+    }
+}
+
+/// A problem has to last before it shows.
+struct SteadyGuidance: Sendable {
+    private(set) var guidance: Guidance
+    private var pending: (guidance: Guidance, since: Double)?
+    private static let problemDelay = 0.8
+    private static let goodDelay = 0.3
+
+    init(_ first: Guidance) { guidance = first }
+
+    mutating func add(_ next: Guidance, at time: Double) {
         guard next != guidance else {
             pending = nil
             return
         }
-        if pending?.guidance != next { pending = (next, frame.time) }
+        if pending?.guidance != next { pending = (next, time) }
         let delay = next == .good ? Self.goodDelay : Self.problemDelay
-        if frame.time - pending!.since >= delay {
+        if time - pending!.since >= delay {
             guidance = next
             pending = nil
         }
@@ -114,6 +126,8 @@ struct SquatCounter: Sendable {
     private(set) var phase = Phase.calibrating
     private(set) var isTracking = false
     private(set) var depth = 0.0
+
+    var guidance: Guidance { !isTracking ? .showLegs : phase == .calibrating ? .standStill : .good }
 
     private var calibration: [Measure] = []
     private var baseline: Measure?
@@ -154,7 +168,8 @@ struct SquatCounter: Sendable {
         }
     }
 
-    private mutating func restart() {
+    /// Drops a half-finished rep, not the ones counted.
+    mutating func restart() {
         phase = .calibrating
         baseline = nil
         calibration = []

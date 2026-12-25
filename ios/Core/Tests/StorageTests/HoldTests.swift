@@ -50,6 +50,7 @@ extension StorageTests {
     @Test func aHoldWithoutABreakInItAsksForNothing() throws {
         _ = try slotAlarm()
         var hours = schedule
+        hours.startMinute = 620
         hours.interval = 60  // only 10:20
         _ = try store.save(hours, system: store.registeredAlarmIDs(), now: at(-3000), calendar: calendar)
         #expect(try hold(30, at: -2400) == Hold(until: at(-600), hasBreak: false, isFromCalendar: false))
@@ -204,7 +205,7 @@ extension StorageTests {
     /// Three days, minute by minute: holds, early starts, answers and changes of mind.
     @Test(arguments: 1...20) func holdsAddUp(seed: UInt64) throws {
         var random = Noise(state: seed &+ 1000)
-        var hours = Schedule(workDays: .everyDay, startMinute: 540, endMinute: 780, interval: 20)
+        var hours = Schedule(workDays: .everyDay, startMinute: 560, endMinute: 780, interval: 20)
         hours.interval = [20, 30, 45].randomElement(using: &random)!
         let start = calendar.startOfDay(for: slot)
         var slots: [UUID: SlotAlarm] = [:], dues: [UUID: Date] = [:]

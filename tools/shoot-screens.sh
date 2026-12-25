@@ -48,6 +48,7 @@ shoot() { # device appearance text-size tag
   shot today-finished 2 finished
   shot today-off 2 timeOff
   shot today-hold 3 meeting
+  shot today-desk 4 desk
   shot today-walk 2 walked
   shot alarm 2 ring
   shot alarm-early 2 early
@@ -83,6 +84,7 @@ shoot() { # device appearance text-size tag
   shot settings-off 2 timeOff -tab settings
   shot settings-walk 2 walked -tab settings -bottom YES
   shot settings-calendar 3 meeting -tab settings
+  shot settings-about 3 today -tab settings -bottom YES
   xcrun simctl ui "$d" content_size large
 }
 device() { xcrun simctl list devices available | grep -m1 " $1 (" | grep -oE '[0-9A-F-]{36}'; }

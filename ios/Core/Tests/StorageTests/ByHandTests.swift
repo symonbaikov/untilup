@@ -40,7 +40,7 @@ extension StorageTests {
 
     /// The weekly medals are about breaks, not reps, so counting by hand is enough for them.
     @Test func aWeekCountedByHandIsAWeek() throws {
-        let day = Schedule(workDays: WorkDays(mask: tuesday)!, startMinute: 560, endMinute: 640, interval: 30)
+        let day = Schedule(workDays: WorkDays(mask: tuesday)!, startMinute: 590, endMinute: 640, interval: 30)
         let alarms = try store.save(day, system: [], now: at(-7200), calendar: calendar).add
         for alarm in alarms {
             let now = at(Double(alarm.minute - 600) * 60)

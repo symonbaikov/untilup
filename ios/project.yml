@@ -9,7 +9,7 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.0.1"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
     # The compiler lists every string it meets; tools/strings.py compares them with the catalogs.
@@ -47,6 +47,8 @@ targets:
         NSMotionUsageDescription: Counts your steps when you walk in a break. They stay on this phone.
         NSCalendarsFullAccessUsageDescription: Lets breaks wait until a meeting in your calendar is over. Only the times are read, on this phone. Nothing is changed.
         NSSupportsLiveActivities: true
+        # It encrypts nothing and has no network. Saves the question at every upload.
+        ITSAppUsesNonExemptEncryption: false
         AppGroup: $(APP_GROUP)
     entitlements:
       path: Generated/App.entitlements

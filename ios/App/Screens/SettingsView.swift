@@ -1,7 +1,7 @@
 import Core
 import SwiftUI
 
-/// Settings: schedule, time off, permissions.
+/// Settings: schedule, time off, permissions, about.
 struct SettingsView: View {
     let model: AppModel
     @Environment(\.openURL) private var openURL
@@ -51,12 +51,31 @@ struct SettingsView: View {
                     Text("Permissions").type(.titleSm).accessibilityAddTraits(.isHeader)
                     PermissionCards(model: model, mission: schedule.mission)
                 }
+                aboutPanel
                 #if DEBUG
                 DebugSection(model: model)
                 #endif
             }
         }
     }
+
+    /// The App Store wants the policy and a way to reach us inside the app. The app itself loads neither: the browser does.
+    private var aboutPanel: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            Text("About this app").type(.titleSm).accessibilityAddTraits(.isHeader)
+            AppButton("Privacy policy", kind: .secondary, fill: true) { openURL(Self.policy) }
+                .accessibilityAddTraits(.isLink)
+            AppButton("Questions and mistakes", kind: .secondary, fill: true) { openURL(Self.questions) }
+                .accessibilityAddTraits(.isLink)
+            Text("Both open in your browser, in English.").type(.bodySm).foregroundStyle(AppColor.textMuted)
+            Text("Version \(Self.version)").type(.bodySm).foregroundStyle(AppColor.textMuted)
+        }
+        .panel()
+    }
+
+    private static let policy = URL(string: "https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md")!
+    private static let questions = URL(string: "https://github.com/symonbaikov/untilup/issues")!
+    private static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
 
     private var calendarPanel: some View {
         VStack(alignment: .leading, spacing: Space.xs) {

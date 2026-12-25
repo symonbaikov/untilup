@@ -23,6 +23,8 @@ struct MissionPanel: View {
         let exercise: Exercise
         let done: Int
         let target: Int
+        /// Marked when there are two: the one the camera sees.
+        var isCounting = false
     }
 
     let rows: [Row]
@@ -48,7 +50,12 @@ private struct MissionRow: View {
     let row: MissionPanel.Row
     @Environment(\.dynamicTypeSize) private var textSize
 
-    private var name: some View { Text(row.exercise.title).type(.body) }
+    private var name: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(row.exercise.title).type(row.isCounting ? .bodyStrong : .body)
+            if row.isCounting { Text("Counting now").type(.bodySm).foregroundStyle(CameraColor.track) }
+        }
+    }
     private var count: some View {
         Text("\(row.done) of \(row.target)").type(.number, control: true).monospacedDigit()
     }
@@ -110,9 +117,9 @@ struct PlacementHint: View {
 
 /// Instead of the camera's advice: one tap a rep.
 struct HandCounter: View {
-    let exercise: Exercise
+    let exercises: [Exercise]
     var hidesStreaks = false
-    let onRep: () -> Void
+    let onRep: (Exercise) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
@@ -124,7 +131,9 @@ struct HandCounter: View {
         }
         .cameraPanel(radius: Radius.md)
         .accessibilityElement(children: .combine)
-        AppButton(exercise == .squats ? "Squat done" : "Push-up done", fill: true, action: onRep)
+        ForEach(exercises, id: \.self) { exercise in
+            AppButton(exercise == .squats ? "Squat done" : "Push-up done", fill: true) { onRep(exercise) }
+        }
     }
 }
 

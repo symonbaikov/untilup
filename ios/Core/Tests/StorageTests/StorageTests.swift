@@ -62,7 +62,7 @@ import Testing
     }
 
     /// 9:20 to 11:00 every 20 minutes: the slot at 10:00 is `slot`.
-    let schedule = Schedule(workDays: .everyDay, startMinute: 560, endMinute: 660, interval: 20)
+    let schedule = Schedule(workDays: .everyDay, startMinute: 580, endMinute: 660, interval: 20)
 
     func slotAlarm(_ minute: Int = 600) throws -> UUID {
         let known = try store.registeredAlarmIDs()
@@ -93,6 +93,7 @@ import Testing
     @Test func editingKeepsMatchingAlarmsAndCancelsTheRest() throws {
         let first = try store.save(schedule, system: [])
         var edited = schedule
+        edited.startMinute = 620
         edited.interval = 60  // only 10:20 is left, which exists already
         let ids = Set(first.add.map(\.id))
         let change = try store.save(edited, system: ids)
@@ -103,6 +104,24 @@ import Testing
         let days = try store.save(edited, system: try store.registeredAlarmIDs())
         #expect(days.add.map(\.minute) == [620])
         #expect(days.cancel.count == 1)
+    }
+
+    /// Until version 8 a day had to be longer than an interval, and rang first after one.
+    @Test func anOldScheduleKeepsItsSettingsAndRingsAtItsStart() throws {
+        let db = try DatabaseQueue()
+        try Migrations.migrator.migrate(db, upTo: "v8")
+        try db.write {
+            try $0.execute(sql: """
+                INSERT INTO schedule VALUES ('A', 1, 31, 960, 1020, 20, 'both', 0, 1, 2, 3, 1, 1, '2026-12-24', 5, 1)
+                """)
+        }
+        let before = try db.read { try Row.fetchOne($0, sql: "SELECT * FROM schedule") }
+        try Migrations.migrator.migrate(db)
+        #expect(try db.read { try Row.fetchOne($0, sql: "SELECT * FROM schedule") } == before)
+        let old = try #require(try db.read { try BreakStore.schedule($0) })
+        #expect(old.slotMinutes == [960, 980, 1000])
+        try db.write { try $0.execute(sql: "UPDATE schedule SET end_minute = 961") }
+        #expect(throws: DatabaseError.self) { try db.write { try $0.execute(sql: "UPDATE schedule SET end_minute = 960") } }
     }
 
     @Test func savingRepairsLostAndCancelsUnknownAlarms() throws {
@@ -326,7 +345,7 @@ import Testing
     func aClockChangeNeitherLosesNorDoublesBreaks(eve: Double, slots: Int) throws {
         var berlin = calendar
         berlin.timeZone = TimeZone(identifier: "Europe/Berlin")!
-        let allDay = Schedule(workDays: .everyDay, startMinute: 0, endMinute: 1439, interval: 20)
+        let allDay = Schedule(workDays: .everyDay, startMinute: 20, endMinute: 1439, interval: 20)
         let start = Date(timeIntervalSince1970: eve)
         _ = try store.save(allDay, system: [], now: start, calendar: berlin)
         // Opened every 7 minutes for three days.
@@ -567,7 +586,7 @@ import Testing
         var system: [UUID: (minute: Int, days: Int)] = [:]
         var expected: Set<Date> = []
         var deferred = 0
-        var current = Schedule(workDays: .everyDay, startMinute: 540, endMinute: 720, interval: 20)
+        var current = Schedule(workDays: .everyDay, startMinute: 560, endMinute: 720, interval: 20)
         let start = calendar.startOfDay(for: slot)
 
         func apply(_ change: SlotChanges) {
@@ -677,7 +696,7 @@ import Testing
 
     /// Three years, ten breaks a day. `summary` runs on every rep.
     @Test func aLongHistoryStaysFast() throws {
-        let day = Schedule(workDays: .everyDay, startMinute: 540, endMinute: 1020, interval: 45)
+        let day = Schedule(workDays: .everyDay, startMinute: 585, endMinute: 1020, interval: 45)
         _ = try store.save(day, system: [], now: at(-1095 * 86400), calendar: calendar)
         let clock = ContinuousClock()
         let fill = try clock.measure { try store.recordMissedSlots(now: slot, calendar: calendar) }
@@ -770,7 +789,7 @@ import Testing
     /// Seven missed, one left after a change: done.
     @Test func theRestIsEnoughAfterAChange() throws {
         _ = try store.save(
-            Schedule(workDays: .everyDay, startMinute: 460, endMinute: 660, interval: 20), system: [],
+            Schedule(workDays: .everyDay, startMinute: 480, endMinute: 660, interval: 20), system: [],
             now: at(-3 * 3600), calendar: calendar)
         try store.recordMissedSlots(now: at(301), calendar: calendar)  // up to 10:00
         #expect(try day(302).slots == 9)

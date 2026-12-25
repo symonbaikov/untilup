@@ -13,7 +13,7 @@ enum Demo: String {
     /// The very first start. `setup` and the next two begin after the welcome.
     case welcome
     case setup, setupDenied, permissions, today, noneLeft, rest, denied, lost, streak, history
-    case ringing, ring, mission, both, passed, noPass, early, medal, resume
+    case ringing, ring, mission, both, pushupsFirst, passed, noPass, early, medal, resume
     // Things that go wrong, for the tests.
     case refused, broken, abandoned, noCamera, frozen, almost
     /// Nobody can be seen, or someone who does not move.
@@ -26,6 +26,8 @@ enum Demo: String {
     case walkUnknown
     /// The calendar has a meeting right now.
     case meeting
+    /// The same in the middle of an ordinary work day, for pictures. Between 3 in the morning and 6 in the evening.
+    case desk
     /// The only break of the day is done, or time off began today.
     case finished, timeOff
     /// The alarms were set while the phone spoke another language.
@@ -104,24 +106,34 @@ enum Demo: String {
         let calendar = Calendar.current
         let today = (calendar.component(.weekday, from: .now) + 5) % 7
         if self == .journal || self == .restored {
-            let ids = try fillJournal(store, calendar, weekday: today)
+            let ids = try fillJournal(store, calendar, done: [5, 8, 6, 8, 2, 7, 8, 4, 6, 3, 7, 0, 4, 8, 4, 5, 3, 7, 8, 4, 6, 8, 5], Schedule(
+                workDays: WorkDays(mask: 0b0011111 | 1 << today)!, startMinute: 20, endMinute: 161, interval: 20, mission: .both))
             if self == .journal { alarms.ids = ids }
             if UserDefaults.standard.bool(forKey: "hidden") { try store.setHidesStreaks(true) }
             try store.setFreezesShown(upTo: Date.now.dayNumber)
             return alarms
         }
         let minute = calendar.component(.hour, from: .now) * 60 + calendar.component(.minute, from: .now)
-        let schedule = self == .bolt ? Schedule(workDays: .everyDay, startMinute: max(0, minute - 20), endMinute: max(21, minute + 1), interval: 20) : Schedule(
+        if self == .desk {
+            // Two breaks are done, and the third would ring in ten minutes, in the meeting.
+            let start = max(0, minute - 80)
+            alarms.ids = try fillJournal(store, calendar, done: [8, 10, 7, 9, 10, 8, 6, 9, 10, 7, 9, 8, 10, 9, 7, 8, 10, 9, 2], Schedule(
+                workDays: WorkDays(mask: 0b0011111 | 1 << today)!, startMinute: start, endMinute: min(1439, start + 435), interval: 45, mission: .squats))
+            try store.setWaitsForEvents(true)
+            try store.setFreezesShown(upTo: Date.now.dayNumber)
+            return alarms
+        }
+        let schedule = self == .bolt ? Schedule(workDays: .everyDay, startMinute: max(20, minute), endMinute: max(21, minute + 1), interval: 20) : Schedule(
             workDays: self == .rest ? WorkDays(mask: 127 & ~(1 << today))! : .everyDay,
-            startMinute: 0, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1439, interval: 20,
-            mission: self == .both ? .both : walks ? .walk : .squats)
+            startMinute: 20, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1439, interval: 20,
+            mission: [.both, .pushupsFirst].contains(self) ? .both : walks ? .walk : .squats)
 
         switch self {
         case .streak: try fill(days: 3, breaks: 1, schedule, store, calendar)
         case .iced: try fill(days: 24, breaks: 4, schedule, store, calendar, missing: 1)
         case .bolt:
             var early = schedule
-            early.startMinute = 0
+            early.startMinute = 20
             let days = UserDefaults.standard.integer(forKey: "days")
             try fill(days: days == 0 ? 2 : days, breaks: 4, early, store, calendar)
         case .medal: try fill(days: 3, breaks: 3, schedule, store, calendar)  // 90 reps
@@ -160,7 +172,7 @@ enum Demo: String {
             alarms.ids = []
         }
 
-        if [.ringing, .ring, .bolt, .mission, .both, .passed, .noPass, .medal, .abandoned, .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .walkUnknown].contains(self) {
+        if [.ringing, .ring, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .abandoned, .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .walkUnknown].contains(self) {
             let contact = Date.now.addingTimeInterval(-answered)
             let c = calendar.dateComponents([.hour, .minute], from: contact)
             let now = c.hour! * 60 + c.minute!
@@ -187,10 +199,7 @@ enum Demo: String {
     }
 
     /// Breaks done on each day, the last being today. Weekends are free, except today's.
-    private func fillJournal(_ store: BreakStore, _ calendar: Calendar, weekday today: Int) throws -> Set<UUID> {
-        let done = [5, 8, 6, 8, 2, 7, 8, 4, 6, 3, 7, 0, 4, 8, 4, 5, 3, 7, 8, 4, 6, 8, 5]
-        let schedule = Schedule(
-            workDays: WorkDays(mask: 0b0011111 | 1 << today)!, startMinute: 0, endMinute: 161, interval: 20, mission: .both)
+    private func fillJournal(_ store: BreakStore, _ calendar: Calendar, done: [Int], _ schedule: Schedule) throws -> Set<UUID> {
         let start = calendar.date(byAdding: .day, value: 1 - done.count, to: calendar.startOfDay(for: .now))!
         let alarms = try store.save(schedule, system: [], now: start).add
         for (day, count) in done.enumerated() {
@@ -200,7 +209,7 @@ enum Demo: String {
                 let time = date.addingTimeInterval(Double(alarm.minute * 60 + 5))
                 if case .ringing(let id, _) = try store.recordContact(alarmID: alarm.id, now: time) {
                     _ = try store.saveReps(id, .squats, done: 10, now: time)
-                    _ = try store.saveReps(id, .pushups, done: 10, now: time)
+                    if schedule.mission == .both { _ = try store.saveReps(id, .pushups, done: 10, now: time) }
                 }
             }
         }
@@ -290,13 +299,16 @@ private final class PretendAlarms: AlarmBackend {
 /// ago until in half an hour.
 @MainActor
 final class PretendBusyTimes: BusyTimes {
-    private var asked = Demo.current == .meeting
+    private var asked = [.meeting, .desk].contains(Demo.current)
 
     var access: PermissionCard.Status { !asked ? .needed : Demo.current == .denied ? .denied : .granted }
     func ask() async { asked = true }
     func between(_ start: Date, and end: Date) -> [DateInterval] {
         guard access == .granted else { return [] }
-        return [DateInterval(start: .now.addingTimeInterval(-600), end: .now.addingTimeInterval(1800))]
+        // On a quarter of an hour, as in a calendar.
+        let round = Demo.current == .desk ? 900.0 : 1
+        let over = (Date.now.addingTimeInterval(1800).timeIntervalSince1970 / round).rounded() * round
+        return [DateInterval(start: .now.addingTimeInterval(-600), end: Date(timeIntervalSince1970: over))]
     }
 }
 
@@ -377,11 +389,13 @@ struct ScriptedReps: PoseSource {
             return Self.squat(time, from: 14)
         }
         let change = 19.0
+        let pushupsFirst = demo == .pushupsFirst || exercises.first == .pushups
         if exercises.count == 2, time > change {
             // Nobody in view for three seconds while the phone is moved.
-            return time < change + 3 ? PoseFrame(time: time, joints: [:]) : Self.pushup(time, from: change + 3)
+            if time < change + 3 { return PoseFrame(time: time, joints: [:]) }
+            return pushupsFirst ? Self.squat(time, from: change + 3) : Self.pushup(time, from: change + 3)
         }
-        return exercises.first == .pushups ? Self.pushup(time, from: 0) : Self.squat(time)
+        return pushupsFirst ? Self.pushup(time, from: 0) : Self.squat(time)
     }
 
     private static func low(_ time: Double) -> Double {
@@ -490,7 +504,7 @@ struct DebugSection: View {
         let c = Calendar.current.dateComponents([.hour, .minute], from: .now.addingTimeInterval(seconds))
         let minute = c.hour! * 60 + c.minute!
         let soon = Schedule(
-            workDays: .everyDay, startMinute: max(0, minute - 20), endMinute: min(1440, minute + 1 + (minutes ?? 0)),  // nothing rings after work
+            workDays: .everyDay, startMinute: minute, endMinute: min(1440, minute + 1 + (minutes ?? 0)),  // nothing rings after work
             interval: 20, mission: model.schedule?.mission ?? .squats)
         Task {
             _ = await model.save(soon, startToday: true)

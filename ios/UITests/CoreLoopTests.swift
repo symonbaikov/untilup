@@ -52,7 +52,8 @@ final class CoreLoopTests: XCTestCase {
         for day in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] { app.buttons[day].tap() }
         app.buttons["60 min"].tap()
         app.buttons["Both"].tap()
-        see("7 breaks a day with 10 squats and 10 push-ups")
+        // From nine to five. The first rings at nine.
+        see("8 breaks a day with 10 squats and 10 push-ups")
         save.tap()
         see("Two permissions")
         let start = app.buttons["Set my alarms"]
@@ -75,6 +76,24 @@ final class CoreLoopTests: XCTestCase {
         see("10 squats logged")
         see("10 push-ups logged")
         see("20, Reps today")
+    }
+
+    /// Push-ups done while the camera waited for squats counted for nothing, and nothing said so.
+    func testPushupsCanComeFirst() {
+        launch("pushupsFirst")
+        see("10 squats to do")
+        see("In any order")
+        app.buttons["Start the set"].tap()
+        func row(_ parts: String...) -> XCUIElement {
+            app.staticTexts.matching(NSCompoundPredicate(andPredicateWithSubpredicates: parts.map { NSPredicate(format: "label CONTAINS %@", $0) })).firstMatch
+        }
+        XCTAssert(row("Push-ups", "Counting now", "3 of 10").waitForExistence(timeout: 20))
+        XCTAssert(row("Squats", "0 of 10").exists)
+        see("Next: Squats", within: 30)
+        XCTAssert(row("Squats", "Counting now", "3 of 10").waitForExistence(timeout: 20))
+        see("Set finished", within: 45)
+        see("10 squats logged")
+        see("10 push-ups logged")
     }
 
     func testAMeetingPassEndsTheBreakWithoutASet() {

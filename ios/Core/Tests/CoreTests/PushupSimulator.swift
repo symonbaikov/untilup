@@ -17,6 +17,8 @@ struct PushupSimulator {
     var stillSeconds = 0.0
     var onKnees = false
     var seed: UInt64 = 7
+    /// Knees and ankles are seen behind the body.
+    var feet = false
 
     func frames(reps: Int) -> [PoseFrame] {
         var random = SeededRandom(state: seed)
@@ -43,6 +45,10 @@ struct PushupSimulator {
             body[elbow] = ((0.18 + out) * sign, h / 2, out)
             body[wrist] = (0.2 * sign, 0.03, 0)
             body[hip] = (0.13 * sign, hipHeight, 0.5)
+            if feet {
+                body[sign < 0 ? .leftKnee : .rightKnee] = (0.12 * sign, onKnees ? 0.05 : hipHeight * 0.6 + 0.03, 0.9)
+                body[sign < 0 ? .leftAnkle : .rightAnkle] = (0.1 * sign, 0.08, 1.3)
+            }
         }
         let turn = side * .pi / 180, lean = tilt * .pi / 180, focal = 0.8
         var joints: [JointName: Joint] = [:]

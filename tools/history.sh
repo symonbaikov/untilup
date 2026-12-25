@@ -19,6 +19,12 @@ case "$way" in
     xcrun devicectl device copy to "${box[@]}" --source "$file" --destination Documents/breaks.sqlite
     run in
     # Without the argument, or the next start from here would do it again.
-    xcrun devicectl device process launch --device "$phone" --terminate-existing --quiet "$id" ;;
+    xcrun devicectl device process launch --device "$phone" --terminate-existing --quiet "$id"
+    # The app writes into a file it has not seen before. If it did not, it could not start.
+    back="$(mktemp -d)/breaks.sqlite"; sleep 4; run out
+    xcrun devicectl device copy from "${box[@]}" --source Documents/breaks.sqlite --destination "$back"
+    home() { sqlite3 -readonly "$1" 'select * from file_home'; }
+    [ "$(home "$back")" != "$(home "$file")" ] || { echo "the app did not take it: look at the phone"; exit 1; }
+    check "$back" ;;
   *) echo "out or in"; exit 1 ;;
 esac

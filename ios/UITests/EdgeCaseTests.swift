@@ -89,7 +89,7 @@ final class EdgeCaseTests: XCTestCase {
         see("Some alarms are not set")
         app.buttons["Set them again"].tap()
         XCTAssert(text("Some alarms are not set").waitForNonExistence(timeout: 5))
-        onlySlotAlarms(31)
+        onlySlotAlarms(32)
     }
 
     func testAStartThatFailedOnceCanBeTriedAgain() {
@@ -109,7 +109,7 @@ final class EdgeCaseTests: XCTestCase {
         hour.adjust(toPickerWheelValue: "08")
         // A tap beside the wheels closes them.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
-        see("Make the day longer than one interval.")
+        see("The end has to be after the start.")
         XCTAssertFalse(app.buttons["Continue"].isEnabled)
     }
 
@@ -191,6 +191,8 @@ final class EdgeCaseTests: XCTestCase {
         app.buttons["Begin early"].doubleTap()
         XCTAssert(app.buttons["Not now"].waitForExistence(timeout: 5))
         app.buttons["Not now"].doubleTap()
+        // The tab bar appears under the button: on a slow machine the second touch opens another tab.
+        app.tabBars.buttons["Today"].tap()
         see("Up next")
         XCTAssertFalse(app.alerts.firstMatch.exists)
         onlySlotAlarms(71)

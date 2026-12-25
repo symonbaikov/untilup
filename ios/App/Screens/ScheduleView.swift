@@ -48,7 +48,7 @@ struct ScheduleView: View {
                 TimeField(label: "Starts", minute: $start)
                 TimeField(
                     label: "Ends", minute: $end,
-                    error: end - start > interval ? nil : "Make the day longer than one interval.")
+                    error: end > start ? nil : "The end has to be after the start.")
             }
             section("A break every") {
                 ChoiceChips(label: "A break every", options: Schedule.intervals, selection: $interval) {

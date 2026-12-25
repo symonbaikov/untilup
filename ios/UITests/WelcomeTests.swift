@@ -41,6 +41,18 @@ final class WelcomeTests: XCTestCase {
         XCTAssertFalse(app.buttons["Try a break"].exists)
     }
 
+    /// The App Store asks for both inside the app.
+    func testSettingsLeadToThePolicyAndToUs() {
+        app.launchArguments = ["-demo", "today", "-tab", "settings", "-bottom", "YES"]
+        app.launch()
+        for name in ["Privacy policy", "Questions and mistakes"] {
+            let link = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).firstMatch
+            for _ in 0..<6 where !link.exists || !link.isHittable { app.swipeDown(velocity: .slow) }
+            XCTAssert(link.isHittable, name)
+        }
+        see("Version 1.")
+    }
+
     func testStoppingTheTrialCostsNothingAndIsNotOfferedAgain() {
         launch("practice")
         app.buttons["Try a break"].tap()

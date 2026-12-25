@@ -147,7 +147,7 @@ struct CatalogPage: View {
                 }
                 .frame(height: 260)
                 AppButton("Meeting pass (\(2) left)", kind: .onCamera, fill: true) {}
-                HandCounter(exercise: .squats) {}
+                HandCounter(exercises: [.squats]) { _ in }
             }
         case 5:
             heading("Camera guidance")

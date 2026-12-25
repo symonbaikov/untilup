@@ -30,6 +30,9 @@ struct PushupCounter: Sendable {
     private(set) var guidance = Guidance.showShoulders
     /// 1 = low enough to count.
     private(set) var depth = 0.0
+    /// How far the hands went down with the shoulders in the last rep. On the floor they stay, 0;
+    /// in a squat they come along, 1. nil when they were not seen.
+    private(set) var handsCameAlong: Double?
 
     private struct Sample {
         var time: Double
@@ -37,6 +40,8 @@ struct PushupCounter: Sendable {
         var scale: Double
         var width: Double?
         var elbow: Double?
+        /// The lower wrist.
+        var hand: Double?
     }
 
     private struct Descent {
@@ -45,6 +50,8 @@ struct PushupCounter: Sendable {
         var lowest: Double
         var scale: Double
         var needed: Double
+        /// Where the hand was at the top, and at the lowest point.
+        var hand: (top: Double, low: Double)?
         /// Set when only the growing width showed the descent.
         var width: (top: Double, widest: Double)?
     }
@@ -81,17 +88,20 @@ struct PushupCounter: Sendable {
         let growth = drop > 0.15 ? now.width.map { $0 / narrow! - 1 } ?? 0 : 0
 
         depth = max(0, drop / needed, growth / tuning.growth)
+        let topHand = window.min { $0.y < $1.y }?.hand
+        let hand = topHand.flatMap { top in now.hand.map { (top: top, low: $0) } }
         if drop >= needed {
-            descent = Descent(start: now.time, top: top, lowest: now.y, scale: scale, needed: needed)
+            descent = Descent(start: now.time, top: top, lowest: now.y, scale: scale, needed: needed, hand: hand)
         } else if growth >= tuning.growth {
             descent = Descent(
-                start: now.time, top: top, lowest: now.y, scale: scale, needed: needed,
+                start: now.time, top: top, lowest: now.y, scale: scale, needed: needed, hand: hand,
                 width: (narrow!, now.width!))
         }
     }
 
     private mutating func comingUp(_ now: Sample) {
         guard var rep = descent else { return }
+        if now.y > rep.lowest, let hand = now.hand { rep.hand?.low = hand }
         rep.lowest = max(rep.lowest, now.y)
         let full = (rep.lowest - rep.top) / rep.scale
         let up = (rep.lowest - now.y) / rep.scale
@@ -104,14 +114,18 @@ struct PushupCounter: Sendable {
         }
         descent = rep
         depth = max(0, (full - up) / rep.needed)
-        if isUp { reps += 1 }
+        if isUp {
+            reps += 1
+            handsCameAlong = rep.hand.map { ($0.low - $0.top) / max(rep.lowest - rep.top, 0.001) }
+        }
         if isUp || now.time - rep.start > tuning.maxDown {
             descent = nil
             window = [now]
         }
     }
 
-    private mutating func restart() {
+    /// Drops a half-finished rep, not the ones counted.
+    mutating func restart() {
         window = []
         recentY = []
         smooth = nil
@@ -170,6 +184,7 @@ struct PushupCounter: Sendable {
             if let shoulder, let hip { scales.append(length(shoulder, hip) / 1.4) }
         }
         var arms: [(angle: Double, confidence: Double)] = []
+        let hand = [joint(.leftWrist), joint(.rightWrist)].compactMap { $0?.y }.max()
         for (shoulder, elbow, wrist) in [
             (left, joint(.leftElbow), joint(.leftWrist)),
             (right, joint(.rightElbow), joint(.rightWrist)),
@@ -196,7 +211,7 @@ struct PushupCounter: Sendable {
         guidance = (width ?? 0) > 0.42 ? .moveBack : .good
         return Sample(
             time: frame.time, y: y, scale: scale, width: width,
-            elbow: arms.max { $0.confidence < $1.confidence }?.angle)
+            elbow: arms.max { $0.confidence < $1.confidence }?.angle, hand: hand)
     }
 }
 

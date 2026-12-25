@@ -140,7 +140,7 @@ extension StorageTests {
 
     /// F: a week full of meetings, read on every open and every alarm.
     @Test func aBusyWeekStaysFast() throws {
-        let hours = Schedule(workDays: .everyDay, startMinute: 540, endMinute: 1080, interval: 20)
+        let hours = Schedule(workDays: .everyDay, startMinute: 560, endMinute: 1080, interval: 20)
         _ = try store.save(hours, system: [], now: at(-3600), calendar: calendar)
         var events: [(Double, Double)] = []
         for hour in 0..<(7 * 24) where hour % 24 < 8 {
