@@ -36,7 +36,7 @@ section { padding: 3.5rem 0; }
 .hero .small { font-size: .9375rem; margin: 1rem 0 0; }
 .hero img { display: block; width: min(100%, 27.5rem); height: auto; margin: 0 auto; }
 .phone { border: 8px solid #1a1a18; border-radius: 2.75rem; overflow: hidden; width: min(100%, 19rem); margin: 0 auto; outline: 1px solid var(--border); }
-.phone img { display: block; width: 100%; height: auto; }
+.phone img, .phone video { display: block; width: 100%; height: auto; }
 /* Night, for the pictures of the widget. */
 .night { background: linear-gradient(#0b0f33, #1e1a5e 60%, #3a1f78); color: #fff; }
 .night p { max-width: 40rem; }
@@ -85,7 +85,6 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
   .two { grid-template-columns: repeat(2, 1fr); }
   .sky:not(.low) { background: radial-gradient(circle at 74% 34%, rgb(255 233 176 / .28), transparent 30rem), linear-gradient(#083f8c, #0b5aa6 45%, #0e6fbb 78%, #1b86cd); }
   .phones { display: grid; gap: 2rem; grid-template-columns: repeat(3, 1fr); overflow: visible; padding: 0; margin: 3rem 0 0; }
-  .phones.two { grid-template-columns: repeat(2, 1fr); }
 }
 /* Room for a phone next to the words. */
 @media (min-width: 72rem) { article .phone { float: right; margin: 0 -19rem 1rem 0; } }
