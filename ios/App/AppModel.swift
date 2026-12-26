@@ -79,7 +79,7 @@ final class AppModel {
             calendar = PretendBusyTimes()
             steps = PretendSteps()
             refresh()
-            if [.mission, .bolt, .both, .medal, .climb, .record, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
+            if [.mission, .bolt, .both, .medal, .climb, .record, .week, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
             if demo == .early { Task { await beginEarly() } }
             if demo == .passed { useMeetingPass() }
             offersPractice = demo == .practice
@@ -481,6 +481,7 @@ final class AppModel {
         case .reps: moment.prize = .reps
         case .climb: moment.prize = .climb
         case .walk: moment.prize = .walk
+        case .cleanWeek, .fourWeeks, .month: moment.prize = .weeks
         default: break
         }
         guard !hidesStreaks else { return moment }

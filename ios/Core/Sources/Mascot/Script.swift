@@ -44,6 +44,12 @@ public struct Prop: Equatable, Sendable {
         case rails
         /// Everything drawn before it is gone 60 units further down.
         case fade
+        /// Houses at night. `turn` is how many of their windows are lit: 1 the left ones, 2 the right ones, too, 3 all.
+        case town
+        /// What he stands on.
+        case roof
+        /// A firework that opens. The whole part of `turn` is its colour, the rest how far it is, from 0 to 1.
+        case bloom
     }
 
     public var kind: Kind

@@ -25,9 +25,11 @@ enum Demo: String {
     case walkStill, walkDenied, walkAway
     /// One break a day for twelve days, and this is the second one today.
     case record
+    /// The only break of the only work day this week, on screen: with it the week is clean.
+    case week
     /// As `walkAway`, and with this walk it is ten kilometres.
     case distance
-    /// As the last one, and the phone does not say how many steps there were.
+    /// As `walkAway`, and the phone does not say how many steps there were.
     case walkUnknown
     /// Squats, push-ups and a walk take turns. Which is next depends on the time of day.
     case turns
@@ -83,7 +85,7 @@ enum Demo: String {
 
     /// A break is on, or its alarm rings.
     private var rings: Bool {
-        [.ringing, .ring, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .record, .abandoned,
+        [.ringing, .ring, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .record, .week, .abandoned,
          .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown].contains(self)
     }
 
@@ -152,7 +154,7 @@ enum Demo: String {
         // Due the minute it was answered. Else it would be a late one by chance, and move the rest of the day.
         let answer = calendar.dateComponents([.hour, .minute], from: .now.addingTimeInterval(-answered))
         let first = rings ? 20 + (answer.hour! * 60 + answer.minute!) % 20 : 20
-        let schedule = self == .bolt ? Schedule(workDays: .everyDay, startMinute: max(20, minute), endMinute: max(21, minute + 1), interval: 20) : Schedule(
+        let schedule = [.bolt, .week].contains(self) ? Schedule(workDays: self == .week ? WorkDays(mask: 1 << today)! : .everyDay, startMinute: max(20, minute), endMinute: max(21, minute + 1), interval: 20) : Schedule(
             workDays: self == .rest ? WorkDays(mask: 127 & ~(1 << today))! : .everyDay,
             startMinute: first, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1440, interval: 20,
             mission: [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
@@ -167,6 +169,11 @@ enum Demo: String {
             let days = UserDefaults.standard.integer(forKey: "days")
             try fill(days: days == 0 ? 2 : days, breaks: 4, early, store, calendar)
         case .medal: try fill(days: 3, breaks: 3, schedule, store, calendar)  // 90 reps
+        case .week:
+            var early = schedule
+            early.startMinute = 20
+            early.workDays = .everyDay
+            try fill(days: 2, breaks: 1, early, store, calendar)
         case .record: try fill(days: 12, breaks: 1, schedule, store, calendar)
         case .distance: try fill(days: 71, breaks: 2, schedule, store, calendar)  // 14,200 steps, ten kilometres have 14,286
         case .climb: try fill(days: 41, breaks: 2, schedule, store, calendar)  // 820 squats, the Eiffel Tower has 825
@@ -533,6 +540,7 @@ private struct MedalBench: View {
                 AppButton("peak", fill: true) { play(.peak) }
                 AppButton("road", fill: true) { play(.road) }
                 AppButton("record", fill: true) { play(.record) }
+                AppButton("town", fill: true) { play(.town) }
                 AppButton("rekindle", kind: .secondary, fill: true) { play(.rekindle) }
             }
             .padding(Space.lg)

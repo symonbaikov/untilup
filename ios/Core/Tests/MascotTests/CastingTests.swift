@@ -15,7 +15,7 @@ struct CastingTests {
         var seen: Set<Story> = [.sleep, .thaw]
         for kind in [Moment.Kind.squats, .pushups, .both, .walk] { seen.formUnion(ordinary(Array(repeating: kind, count: 90))) }
         seen.formUnion([
-            story { $0.isRecord = true }, story { $0.prize = .other }, story { $0.prize = .reps }, story { $0.prize = .climb }, story { $0.prize = .walk }, story { $0.isBack = true }, story { $0.hasFreeze = true },
+            story { $0.isRecord = true }, story { $0.prize = .other }, story { $0.prize = .reps }, story { $0.prize = .climb }, story { $0.prize = .walk }, story { $0.prize = .weeks }, story { $0.isBack = true }, story { $0.hasFreeze = true },
             story { $0.newStreak = 10 }, story { $0.newStreak = 11 }, story { $0.isPerfect = true }, story { $0.isExtra = true },
         ])
         #expect(seen == Set(Story.allCases))
@@ -40,6 +40,7 @@ struct CastingTests {
         #expect(now { $0.prize = .reps } == .rock)
         #expect(now { $0.prize = .climb } == .peak)
         #expect(now { $0.prize = .walk } == .road)
+        #expect(now { $0.prize = .weeks } == .town)
     }
 
     /// What ordinary breaks show one after the other.
@@ -77,7 +78,7 @@ struct CastingTests {
         // Each story has one place, and none is forgotten.
         let all = Story.legs + Story.arms + Story.way + Story.any
         #expect(Set(all).count == all.count)
-        #expect(Set(all).union([.lift, .rekindle, .bolt, .perfect, .snow, .rocket, .meteor, .rock, .peak, .road, .record, .sleep, .thaw]) == Set(Story.allCases))
+        #expect(Set(all).union([.lift, .rekindle, .bolt, .perfect, .snow, .rocket, .meteor, .rock, .peak, .road, .record, .town, .sleep, .thaw]) == Set(Story.allCases))
         #expect(all.count == 91)
         for (kind, not) in [(Moment.Kind.squats, arms.union(way)), (.pushups, legs.union(way)), (.both, way), (.walk, legs.union(arms))] {
             #expect(not.isDisjoint(with: ordinary(Array(repeating: kind, count: 100))))

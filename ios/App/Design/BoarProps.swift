@@ -9,7 +9,7 @@ extension GraphicsContext {
         var c = self
         c.opacity *= prop.opacity
         c.translateBy(x: prop.at.x, y: prop.at.y)
-        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater, .rock, .peak, .blaze, .road, .hills].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
+        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater, .rock, .peak, .blaze, .road, .hills, .town, .bloom].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
         c.scaleBy(x: prop.size * prop.width, y: prop.size)
         switch prop.kind {
         case .dust:
@@ -162,6 +162,15 @@ extension GraphicsContext {
             inside.fill(Path(CGRect(x: -88, y: -8, width: 163, height: 4)), with: .color(BoarColor.tusk.opacity(0.35)))
         case .rails:
             rails(c)
+        case .town:
+            town(c, lit: prop.turn)
+        case .roof:
+            c.fill(Path(CGRect(x: -760, y: 0, width: 1520, height: 46)), with: .linearGradient(
+                Gradient(stops: [.init(color: BoarColor.ridge, location: 0), .init(color: BoarColor.ridge, location: 0.45), .init(color: BoarColor.ridge.opacity(0), location: 1)]),
+                startPoint: .zero, endPoint: CGPoint(x: 0, y: 46)))
+            c.fill(Path(CGRect(x: -760, y: -2, width: 1520, height: 5)), with: .color(BoarColor.iron))
+        case .bloom:
+            bloom(c, color: Int(prop.turn), age: prop.turn.truncatingRemainder(dividingBy: 1))
         case .fade:
             c.blendMode = .destinationOut
             c.fill(Path(CGRect(x: -900, y: 0, width: 1800, height: 400)), with: .linearGradient(
@@ -248,6 +257,67 @@ extension GraphicsContext {
             c.blendMode = .destinationOut
             c.fill(Path(CGRect(x: -2600, y: ends - 62, width: 4000, height: 2600)), with: .linearGradient(
                 Gradient(colors: [.black.opacity(0), .black]), startPoint: CGPoint(x: 0, y: ends - 62), endPoint: CGPoint(x: 0, y: ends)))
+        }
+    }
+
+    /// `at` is the middle of its foot.
+    private func town(_ c: GraphicsContext, lit: Double) {
+        var far = Path(), near = Path(), dark = Path(), light = Path()
+        for i in 0..<18 {
+            let x = -720 + Double(i) * 84
+            let high = 120 + 90 * chance(i + 3)
+            far.addRect(CGRect(x: x, y: -high, width: 66, height: high + 8))
+        }
+        var x = -740.0, i = 0
+        while x < 740 {
+            let wide = 62 + 46 * chance(i + 40), high = 62 + 78 * chance(i + 60)
+            near.addRect(CGRect(x: x, y: -high, width: wide, height: high + 20))
+            switch i % 4 {
+            case 0: // A gable.
+                near.addLines([CGPoint(x: x - 5, y: -high), CGPoint(x: x + wide / 2, y: -high - 34), CGPoint(x: x + wide + 5, y: -high)])
+                near.closeSubpath()
+            case 1: // A chimney.
+                near.addRect(CGRect(x: x + wide * 0.65, y: -high - 20, width: 12, height: 24))
+            case 2: // A slope.
+                near.addLines([CGPoint(x: x, y: -high), CGPoint(x: x, y: -high - 26), CGPoint(x: x + wide, y: -high)])
+                near.closeSubpath()
+            default: break
+            }
+            let columns = Int((wide - 12) / 24), gap = (wide - Double(columns) * 13) / Double(columns + 1)
+            for column in 0..<columns {
+                for (row, y) in stride(from: -high + 13, to: -14, by: 27).enumerated() {
+                    let window = CGRect(x: x + gap + Double(column) * (13 + gap), y: y, width: 13, height: 16), dice = chance(i * 31 + column * 7 + row * 3)
+                    // Left of him, right of him, and the late ones, each in its turn. Two in ten sleep on.
+                    let turn = dice > 0.62 ? 2 : window.midX < 0 ? 0.0 : 1, when = turn + 0.08 + 0.84 * chance(i * 17 + column * 5 + row * 11)
+                    if dice > 0.17, lit > when { light.addRect(window) } else { dark.addRect(window) }
+                }
+            }
+            x += wide + 3
+            i += 1
+        }
+        c.fill(far, with: .color(BoarColor.ridgeFar.opacity(0.55)))
+        c.fill(near, with: .color(BoarColor.ridgeFar))
+        c.fill(dark, with: .color(BoarColor.shadow.opacity(0.35)))
+        c.fill(light, with: .color(BoarColor.glow))
+    }
+
+    private func bloom(_ c: GraphicsContext, color: Int, age: Double) {
+        let far = 118 * (1 - pow(1 - age, 3)), gone = 1 - max(0, (age - 0.45) / 0.55), sinks = 34 * age * age
+        let (outer, inner) = [(BoarColor.ember, BoarColor.glow), (BoarColor.ice, BoarColor.tusk), (BoarColor.glow, BoarColor.flame), (BoarColor.blush, BoarColor.cream)][color % 4]
+        c.fill(Path(ellipseIn: CGRect(x: -120, y: -120, width: 240, height: 240)), with: .radialGradient(
+            Gradient(colors: [outer.opacity(0.32 * (1 - age)), outer.opacity(0)]), center: .zero, startRadius: 4, endRadius: 120))
+        for (count, reach, color, turn) in [(20, 1.0, outer, 0.0), (12, 0.62, inner, 0.13)] {
+            var rays = Path(), tips = Path()
+            for i in 0..<count {
+                let a = Double(i) / Double(count) * 2 * .pi + turn, long = far * reach * (0.88 + 0.12 * chance(i + count))
+                func place(_ r: Double) -> CGPoint { CGPoint(x: r * cos(a), y: r * sin(a) + sinks * (r / 118) * (r / 118)) }
+                rays.move(to: place(long * (0.35 + 0.55 * age)))
+                rays.addLine(to: place(long))
+                let tip = place(long), r = 3.4 * (1 - 0.6 * age)
+                tips.addEllipse(in: CGRect(x: tip.x - r, y: tip.y - r, width: 2 * r, height: 2 * r))
+            }
+            c.stroke(rays, with: .color(color.opacity(0.85 * gone)), style: StrokeStyle(lineWidth: 3.2 * (1 - 0.7 * age), lineCap: .round))
+            c.fill(tips, with: .color(color.opacity(gone)))
         }
     }
 

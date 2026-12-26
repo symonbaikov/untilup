@@ -804,6 +804,76 @@ extension Story {
         return s
     }
 
+    /// A medal for weeks and months: on a roof over a town that sleeps. He stamps, and it answers.
+    static func town() -> Script {
+        var s = Script(length: 4.86, still: 3.1)
+        let blow = Story.town.blow!, stamps = [0.5, 0.88], thump = blow.first!, hit = blow.time, lit = Story.town.medalLands
+        s.move(.edge, [(0, -1), (0.28, 0)], flying: false)
+        s.gallop(0, 0.3, beat: 5, strength: 1)
+        for at in stamps {
+            s.move(.spin, [(at - 0.2, 0), (at - 0.08, -19), (at, 0)])
+            s.move(.y, [(at - 0.2, 0), (at - 0.08, 9), (at, 0)])
+            for foot in [1, 3] { s.move(.footY(foot), [(at - 0.2, 0), (at - 0.08, foot == 1 ? 30 : 22), (at, 0)]) }
+            s.move(.squash, [(at - 0.03, 0), (at + 0.04, 0.13), (at + 0.15, 0)])
+            s.move(.nod, [(at - 0.2, 0), (at - 0.08, -9), (at + 0.03, 11), (at + 0.16, 0)])
+            s.move(.wind, [(at - 0.1, 0), (at + 0.04, 26), (at + 0.18, 0)])
+        }
+        // And once more with all four.
+        s.jump(at: thump - 0.3, height: 56, air: 0.3, windup: 0.1)
+        s.move(.flame, [(0.3, 0), (stamps[0], 0.2), (stamps[1], 0.35), (thump, 0.6), (thump + 0.3, 0)])
+        s.move(.glow, [(thump - 0.2, 0), (thump, 0.8), (hit, 0.3), (lit - 0.06, 0)])
+        s.move(.mood, [(0.3, 0), (0.4, -0.6), (thump, -0.6), (thump + 0.12, 0)])
+        // There it goes.
+        s.move(.lookY, [(thump + 0.08, 0), (thump + 0.2, -8), (lit + 0.2, -8), (lit + 0.7, 0)])
+        s.move(.nod, [(thump + 0.1, 0), (thump + 0.24, -13), (hit, -13), (hit + 0.1, -4), (lit - 0.12, 0)])
+        s.move(.mouth, [(thump + 0.16, 0), (thump + 0.26, 0.45), (hit, 0.5), (hit + 0.08, 0.95), (lit - 0.1, 0.5), (lit, 0)])
+        s.move(.eyes, [(hit, 0), (hit + 0.05, -1), (hit + 0.18, -1), (hit + 0.26, 0)])
+        s.move(.wind, [(hit, 0), (hit + 0.08, -34), (hit + 0.4, 0)])
+        hero(&s, lit: lit)
+        // From which roof, when, to where and when, how large, and its colour.
+        let rockets: [(x: Double, from: Double, tx: Double, ty: Double, at: Double, size: Double, color: Double)] = [
+            (-90, 0.5, -96, -96, 1.0, 0.8, 0), (330, 0.88, 336, -140, 1.38, 0.9, 1),
+            (120, thump, 120, -190, hit, 2.1, 2), (-20, thump + 0.02, -120, -230, hit + 0.12, 0.85, 3), (260, thump + 0.05, 372, -250, hit + 0.2, 0.85, 0),
+            (-150, 2.0, -128, -50, 2.5, 0.75, 1), (380, 2.4, 372, -70, 2.86, 0.8, 3), (-40, 2.75, -110, -270, 3.25, 0.75, 0), (300, 3.05, 360, -260, 3.55, 0.75, 1),
+            (-170, 3.4, -140, -110, 3.85, 0.65, 3),
+        ]
+        s.props = { t, _, _ in
+            // Each blow goes through all the houses.
+            let hop = (stamps + [thump]).enumerated().reduce(0.0) { sum, one in
+                let age = t - one.element
+                return age < 0 ? sum : sum + (one.offset == 2 ? 26.0 : 12) * exp(-11 * age) * sin(min(.pi * 3, age * 26))
+            }
+            let lights = ramp(t, stamps[0], stamps[0] + 0.4) + ramp(t, stamps[1], stamps[1] + 0.4) + ramp(t, thump, thump + 0.42)
+            var all = [Prop(kind: .town, at: CGPoint(x: 120, y: floor + 6 - abs(hop)), turn: lights, isBehind: true), Prop(kind: .roof, at: CGPoint(x: 120, y: floor), isBehind: true)]
+            // Drawn once before it counts.
+            if t < 0.4 {
+                all.append(Prop(kind: .bloom, at: CGPoint(x: 120, y: -60), turn: 2.3, opacity: 0.012, isBehind: true))
+                all.append(Prop(kind: .comet, at: CGPoint(x: 120, y: 60), size: 0.14, turn: -90, opacity: 0.012, isBehind: true))
+            }
+            for one in rockets {
+                if t > one.from, t < one.at {
+                    // Fast at first, and nearly standing where it opens.
+                    let u = (t - one.from) / (one.at - one.from), k = 1 - pow(1 - u, 1.8), wobble = 5 * sin(t * 38 + one.x) * (1 - u)
+                    all.append(Prop(kind: .comet, at: CGPoint(x: one.x + (one.tx - one.x) * k + wobble, y: 120 + (one.ty - 120) * k), size: 0.11 + 0.05 * min(1.5, one.size), turn: -90, opacity: ramp(u, 0, 0.1), isBehind: true))
+                }
+                let age = (t - one.at) / (one.size > 2 ? 1.25 : 0.95)
+                if age > 0, age < 1 { all.append(Prop(kind: .bloom, at: CGPoint(x: one.tx, y: one.ty), size: one.size, turn: one.color + min(0.99, age), isBehind: true)) }
+            }
+            all += burst(.spark, 26, at: hit, from: CGPoint(x: 120, y: -190), now: t, speed: 560, up: 0.5, fall: 420, lasts: 1.3, size: 1.2, area: CGSize(width: 40, height: 40), spread: 1.2, isBehind: true, salt: 27)
+            for at in stamps {
+                all += puffs(5, at: at, over: 0.05, now: t, side: 2, size: 1) { _ in CGPoint(x: 176, y: floor) }
+                all += puffs(4, at: at, over: 0.05, now: t, side: -1.6, size: 0.8) { _ in CGPoint(x: 120, y: floor) }
+            }
+            for side in [-1.0, 1] { all += puffs(8, at: thump, over: 0.08, now: t, side: 3.2 * side, size: 1.6) { _ in CGPoint(x: 112 + 58 * side, y: floor) } }
+            for (at, large) in [(stamps[0], 2.0), (stamps[1], 2), (thump, 4.6)] where t > at && t < at + 0.45 {
+                let u = (t - at) / 0.45
+                all.append(Prop(kind: .shock, at: CGPoint(x: large > 3 ? 114 : 160, y: floor), size: 0.3 + large * (1 - (1 - u) * (1 - u)), opacity: (1 - u) * 0.85, isBehind: true))
+            }
+            return all + cheer(at: lit, now: t)
+        }
+        return s
+    }
+
     /// The medal is over him: he stands like a hero, his mane is the cape, and at the end he says something.
     /// All of it on top of standing still, for every scene that ends so.
     private static func hero(_ s: inout Script, lit: Double) {
