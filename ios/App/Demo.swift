@@ -16,6 +16,8 @@ enum Demo: String {
     case setup, setupDenied, permissions, today, noneLeft, rest, denied, lost, streak, history
     /// Push-ups, and with these ten their weight is that of a car, and so on.
     case car, elephant, longneck, whale
+    /// The set was begun three seconds after its alarm.
+    case thunder
     /// Ten push-ups, the last four of them slow.
     case tired
     case ringing, ring, mission, both, pushupsFirst, passed, noPass, early, medal, climb, resume
@@ -89,7 +91,7 @@ enum Demo: String {
 
     /// A break is on, or its alarm rings.
     private var rings: Bool {
-        [.ringing, .ring, .tired, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .car, .elephant, .longneck, .whale, .record, .week, .abandoned,
+        [.ringing, .ring, .tired, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .car, .elephant, .longneck, .whale, .thunder, .record, .week, .abandoned,
          .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown].contains(self)
     }
 
@@ -100,7 +102,8 @@ enum Demo: String {
         case .abandoned: 382
         case .walkAway, .distance, .walkUnknown: 600
         case .walkStill, .walkDenied: 45
-        default: 0
+        // Too long ago for lightning. Else a set begun in the first seconds of a minute would get that medal as well.
+        default: Double(Award.lightningSeconds + 2)
         }
     }
 
@@ -157,8 +160,8 @@ enum Demo: String {
         }
         // Due the minute it was answered. Else it would be a late one by chance, and move the rest of the day.
         let answer = calendar.dateComponents([.hour, .minute], from: .now.addingTimeInterval(-answered))
-        let first = rings ? 20 + (answer.hour! * 60 + answer.minute!) % 20 : 20
-        let schedule = [.bolt, .week].contains(self) ? Schedule(workDays: self == .week ? WorkDays(mask: 1 << today)! : .everyDay, startMinute: max(20, minute), endMinute: max(21, minute + 1), interval: 20) : Schedule(
+        let due = answer.hour! * 60 + answer.minute!, first = rings ? 20 + due % 20 : 20
+        let schedule = [.bolt, .week].contains(self) ? Schedule(workDays: self == .week ? WorkDays(mask: 1 << today)! : .everyDay, startMinute: max(20, due), endMinute: max(21, due + 1), interval: 20) : Schedule(
             workDays: self == .rest ? WorkDays(mask: 127 & ~(1 << today))! : .everyDay,
             startMinute: first, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1440, interval: 20,
             mission: [.tired, .car, .elephant, .longneck, .whale].contains(self) ? .pushups : [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
@@ -173,6 +176,7 @@ enum Demo: String {
             let days = UserDefaults.standard.integer(forKey: "days")
             try fill(days: days == 0 ? 2 : days, breaks: 4, early, store, calendar)
         case .medal: try fill(days: 3, breaks: 3, schedule, store, calendar)  // 90 reps
+        case .thunder: try fill(days: 2, breaks: 1, schedule, store, calendar)
         case .week:
             var early = schedule
             early.startMinute = 20
@@ -239,7 +243,10 @@ enum Demo: String {
                         }
                     }
                 }
-                if case .ringing(let id, _) = try store.recordContact(alarmID: slots[last].id, now: contact),
+                if self == .thunder {
+                    let soon = calendar.startOfDay(for: .now).addingTimeInterval(Double(slots[last].minute) * 60 + 3)
+                    if case .ringing(let id, _) = try store.recordContact(alarmID: slots[last].id, now: soon) { _ = try store.startMission(id, now: soon) }
+                } else if case .ringing(let id, _) = try store.recordContact(alarmID: slots[last].id, now: contact),
                     self == .almost
                 {
                     _ = try store.saveReps(id, .squats, done: 9)
@@ -562,6 +569,7 @@ private struct MedalBench: View {
                 AppButton("elephant", fill: true) { play(.elephant) }
                 AppButton("longneck", fill: true) { play(.longneck) }
                 AppButton("whale", fill: true) { play(.whale) }
+                AppButton("thunder", fill: true) { play(.thunder) }
                 AppButton("rekindle", kind: .secondary, fill: true) { play(.rekindle) }
             }
             .padding(Space.lg)

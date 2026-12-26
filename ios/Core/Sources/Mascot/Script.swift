@@ -52,6 +52,12 @@ public struct Prop: Equatable, Sendable {
         case bloom
         /// Who sits on his back. They stand on `at` and look to the right. See `bend` and `flap`.
         case car, elephant, longneck, whale
+        /// A dark cloud. And light over the whole sky, once.
+        case storm, flash
+        /// Lightning in a straight piece, from `at` on, `bend` long and `flap` thick.
+        case ray
+        /// His shadow, standing on `at`. `bend` is how much it runs, `flap` its steps.
+        case shade
     }
 
     public var kind: Kind

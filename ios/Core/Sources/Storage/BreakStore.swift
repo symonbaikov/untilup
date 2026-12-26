@@ -938,7 +938,8 @@ public final class BreakStore: Sendable {
             db, sql: """
                 SELECT id, source, scheduled_at, \(dayNumber) AS day, coalesce(ended_at, scheduled_at) AS ended,
                   max(0, squats_done - squats_by_hand) AS squats,
-                  max(0, pushups_done - (by_hand - squats_by_hand)) AS pushups, steps_done, ring_count
+                  max(0, pushups_done - (by_hand - squats_by_hand)) AS pushups, steps_done, ring_count,
+                  steps_target = 0 AND source = 'slot' AND ring_count > 0 AND started_at BETWEEN scheduled_at AND scheduled_at + \(Award.lightningSeconds * 1000) AS quick
                 FROM breaks WHERE status = 'completed' ORDER BY ended, scheduled_at
                 """
         ).map { row in
@@ -946,7 +947,7 @@ public final class BreakStore: Sendable {
             return DoneBreak(
                 id: UUID(uuidString: row["id"])!, day: row["day"], endedAt: Date(ms: ended), squats: row["squats"],
                 pushups: row["pushups"], steps: row["steps_done"], rings: row["ring_count"],
-                isEarly: row["source"] == "slot" && ended < due, waited: ended >= due && ends.contains(due))
+                isEarly: row["source"] == "slot" && ended < due, waited: ended >= due && ends.contains(due), wasQuick: row["quick"] ?? false)
         }
         return History(
             breaks: breaks, days: try tallies(now: now, calendar: calendar, db), workDays: schedule.workDays,

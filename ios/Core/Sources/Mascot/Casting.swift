@@ -7,7 +7,7 @@ public struct Moment: Equatable, Sendable {
     /// What all his push-ups weigh together.
     public enum Load: Sendable { case car, elephant, longneck, whale }
 
-    public enum Prize: Equatable, Sendable { case reps, climb, walk, weeks, other, lift(Load) }
+    public enum Prize: Equatable, Sendable { case reps, climb, walk, weeks, other, lift(Load), quick }
 
     public var kind: Kind
     /// On top of the schedule.
@@ -42,6 +42,7 @@ extension Story {
             case .lift(.elephant): .elephant
             case .lift(.longneck): .longneck
             case .lift(.whale): .whale
+            case .quick: .thunder
             case .other: .meteor
             }
         }

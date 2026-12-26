@@ -9,6 +9,8 @@ public enum Story: String, CaseIterable, Sendable {
     case trot, lift, rekindle, bolt, perfect, snow, rocket, bar, meteor, rock, peak, road, record, town
     // A push-up with somebody on his back: medals for push-ups.
     case car, elephant, longneck, whale
+    // For a quick start.
+    case thunder
     // The others.
     case header, balloon, butterfly, apple, bush, puddle, glass, afar, roll, backrub
     case tailchase, dance, skate, trampoline, circus, wake, papers, juggle, star, rope
@@ -38,6 +40,7 @@ public enum Story: String, CaseIterable, Sendable {
         case .record: 2.2
         case .town: 2.26
         case .car, .elephant, .longneck, .whale: 2.56
+        case .thunder: 2.48
         case .rekindle: 1.86
         default: 0.8
         }
@@ -61,6 +64,7 @@ public enum Story: String, CaseIterable, Sendable {
         case .road: Blow(time: 2.12, x: 0.47, y: 0.25, first: 1.72)
         case .record: Blow(time: 1.14, x: 0, y: 1.38, first: 0.66)
         case .town: Blow(time: 1.7, x: 0, y: 1.72, first: 1.28)
+        case .thunder: Blow(time: 1.88, x: 0.27, y: 0.75, first: 0.6)
         case .car, .elephant, .longneck, .whale: Blow(time: 2, x: 0, y: 1.1, first: 0.56)
         default: nil
         }
@@ -113,6 +117,7 @@ public enum Story: String, CaseIterable, Sendable {
         case .elephant: Self.heavy(.elephant)
         case .longneck: Self.heavy(.longneck)
         case .whale: Self.heavy(.whale)
+        case .thunder: Self.thunder()
         case .header: Self.header()
         case .balloon: Self.balloon()
         case .butterfly: Self.butterfly()

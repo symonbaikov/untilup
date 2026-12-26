@@ -164,6 +164,8 @@ extension GraphicsContext {
             rails(c)
         case .car, .elephant, .longneck, .whale:
             load(c, prop)
+        case .storm, .flash, .ray, .shade:
+            thunder(c, prop)
         case .town:
             town(c, lit: prop.turn)
         case .roof:

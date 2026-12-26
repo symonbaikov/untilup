@@ -227,8 +227,8 @@ extension StorageTests {
             UUID(uuidString: open)!, .squats, done: 10, now: at(30), calendar: calendar)
         else { Issue.record("not completed"); return }
         #expect(cancel == [UUID(uuidString: grace)!])
-        // Deleting a break still takes its alarm along and leaves its medals.
+        // Deleting a break still takes its alarm along and leaves its medals: this one was begun ten seconds after its alarm.
         try db.write { try $0.execute(sql: "DELETE FROM breaks WHERE id = ?", arguments: [done]) }
-        #expect(try db.read { try Int.fetchOne($0, sql: "SELECT count(*) FROM medal_awards WHERE break_id IS NULL") } == 2)
+        #expect(try db.read { try Int.fetchOne($0, sql: "SELECT count(*) FROM medal_awards WHERE break_id IS NULL") } == 3)
     }
 }

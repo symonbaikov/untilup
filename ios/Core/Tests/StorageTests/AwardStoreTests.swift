@@ -96,6 +96,34 @@ extension StorageTests {
         #expect(try first() == 1)
     }
 
+    /// Seconds from the alarm to the start of the set: ten are enough, eleven are not.
+    @Test(arguments: [(0.0, true), (10, true), (11, false)])
+    func aSetBegunAtOnceIsLightning(seconds: Double, isQuick: Bool) throws {
+        let id = try answer(slotAlarm(), after: 0)
+        _ = try store.startMission(id, now: at(seconds))
+        #expect(try !medals().contains("lightning"))  // not before it is done
+        try finishSet(id, at: 60)
+        #expect(try medals().contains("lightning") == isQuick)
+    }
+
+    /// Nothing rang for the first two, and a walk begins with the answer.
+    @Test func onlyASetAfterItsAlarmIsLightning() throws {
+        _ = try slotAlarm()
+        for now in [-1.0, 8000] {
+            let id = try begin(now)
+            _ = try store.startMission(id, now: at(now + 1))
+            try finishSet(id, at: now + 40)
+        }
+        var walks = schedule
+        walks.mission = .walk
+        _ = try store.save(walks, system: store.registeredAlarmIDs(), now: at(8100), calendar: calendar)
+        guard case .ringing(let id, _) = try contact(slotAlarmAgain(600), after: 86400) else { throw CancellationError() }
+        _ = try store.startMission(id, now: at(86402))
+        _ = try store.finishWalkByHand(id, now: at(86500), calendar: calendar)
+        #expect(try value("SELECT count(*) FROM breaks WHERE status = 'completed'") == 3)
+        #expect(try !medals().contains("lightning"))
+    }
+
     @Test func breaksCountedByHandAndSaidWalksCount() throws {
         _ = try slotAlarm()
         for i in 0..<9 {

@@ -56,7 +56,8 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | After the meeting | a break that was held and done at or after its new time |
 | First ring | ten breaks whose alarm was answered exactly once. Those started early do not count |
 | Ahead | five breaks of the schedule finished before their time |
-| medals still to come | the next one of each kind, the nearest first. No reps or height for who only walks, no distance for who never does, no weight without push-ups |
+| Lightning | a set begun within ten seconds of its alarm, and finished. Not a walk, which begins with the answer, and nothing that did not ring |
+| medals still to come | the next one of each kind, the nearest first. No reps or height for who only walks, no lightning either, no distance for who never does, no weight without push-ups |
 
 Half of the breaks, five minutes and the grid of slots are choices. Ignoring an alarm and skipping it weigh the same for streaks.
 

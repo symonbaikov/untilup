@@ -113,6 +113,10 @@ public struct MedalDesign: @unchecked Sendable {
         case .firstRing:
             outline = Shape.circle(0, 0, 0.98)
             marks = Shape.bell
+        case .lightning:
+            // The sign for it stands on its corner.
+            outline = Shape.regular(4, radius: 1.08, corner: 0.3)
+            marks = [Layer(path: Shape.bolt(0, 0, height: 1.22), rise: 0.15, edge: .ridge(0.13))]
         case .ahead:
             outline = Shape.regular(8, radius: 1, corner: 0.12, turned: 1 / 16)
             marks = [-0.2, 0.2].map {
@@ -131,7 +135,7 @@ public struct MedalDesign: @unchecked Sendable {
         case .breaks(let count): count < 100 ? .bronze : count < 1000 ? .silver : .gold
         case .climb(.eiffelTower), .walk(.tenKilometres), .lift(.car), .backAgain, .afterMeeting: .bronze
         case .climb(.burjKhalifa), .climb(.montBlanc), .walk(.halfMarathon), .lift(.elephant), .lift(.brachiosaurus), .cleanWeek, .firstRing, .ahead, .bestDay: .silver
-        case .climb(.everest), .lift(.blueWhale), .fourWeeks, .bestWeek, .month: .gold
+        case .climb(.everest), .lift(.blueWhale), .lightning, .fourWeeks, .bestWeek, .month: .gold
         }
     }
 
@@ -189,6 +193,6 @@ extension Award {
     public static let looks: [Award] =
         repSteps.map(Award.reps) + breakSteps.map(Award.breaks) + Climb.allCases.map(Award.climb) + Walk.allCases.map(Award.walk)
         + Lift.allCases.map(Award.lift)
-        + [.cleanWeek, .fourWeeks, .bestDay(0), .bestWeek(0), .backAgain, .afterMeeting, .firstRing, .ahead]
+        + [.cleanWeek, .fourWeeks, .bestDay(0), .bestWeek(0), .backAgain, .afterMeeting, .firstRing, .ahead, .lightning]
         + (1...12).map { .month(Month(year: 2026, number: $0)) }
 }

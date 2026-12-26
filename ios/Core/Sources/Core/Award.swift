@@ -18,11 +18,15 @@ public enum Award: Hashable, Sendable {
     case afterMeeting
     case firstRing
     case ahead
+    /// A set begun so soon after its alarm that nobody saw it.
+    case lightning
 
     public static let repSteps = [100, 500, 1000, 2500, 5000, 10000]
     public static let breakSteps = [1, 10, 25, 50, 75, 100, 150, 250, 350, 500, 750, 1000, 1500, 2000, 2500]
     public static let firstRings = 10
     public static let aheads = 5
+    /// Seconds from the alarm to the start of the set.
+    public static let lightningSeconds = 10
 
     /// Squats added up as height, by the metre.
     public enum Climb: String, CaseIterable, Sendable {
@@ -100,12 +104,13 @@ public enum Award: Hashable, Sendable {
         case .afterMeeting: "after_meeting"
         case .firstRing: "first_ring"
         case .ahead: "ahead"
+        case .lightning: "lightning"
         }
     }
 
     public init?(code: String) {
         func rest(_ prefix: String) -> String? { code.hasPrefix(prefix) ? String(code.dropFirst(prefix.count)) : nil }
-        let fixed: [Award] = [.cleanWeek, .fourWeeks, .backAgain, .afterMeeting, .firstRing, .ahead]
+        let fixed: [Award] = [.cleanWeek, .fourWeeks, .backAgain, .afterMeeting, .firstRing, .ahead, .lightning]
         if let award = fixed.first(where: { $0.code == code }) {
             self = award
         } else if let count = rest("reps_").flatMap(Int.init) {
@@ -138,9 +143,11 @@ extension Award {
 
     private var weight: Int {
         switch self {
-        case .climb: 10
-        case .lift: 9
-        case .walk: 8
+        case .climb: 11
+        case .lift: 10
+        case .walk: 9
+        // Once, and its scene with it.
+        case .lightning: 8
         case .month: 7
         case .reps: 6
         case .breaks: 5

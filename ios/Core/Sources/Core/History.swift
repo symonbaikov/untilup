@@ -16,12 +16,14 @@ public struct DoneBreak: Equatable, Sendable {
     public var isEarly = false
     /// Held by a meeting, and done after it.
     public var waited = false
+    /// A set begun within `Award.lightningSeconds` of its alarm.
+    public var wasQuick = false
 
     public var reps: Int { squats + pushups }
 
     public init(
         id: UUID = UUID(), day: Int, endedAt: Date, squats: Int = 0, pushups: Int = 0, steps: Int = 0,
-        rings: Int = 0, isEarly: Bool = false, waited: Bool = false
+        rings: Int = 0, isEarly: Bool = false, waited: Bool = false, wasQuick: Bool = false
     ) {
         self.id = id
         self.day = day
@@ -32,6 +34,7 @@ public struct DoneBreak: Equatable, Sendable {
         self.rings = rings
         self.isEarly = isEarly
         self.waited = waited
+        self.wasQuick = wasQuick
     }
 }
 
@@ -88,6 +91,7 @@ public struct History: Sendable {
         all += Self.reach(Award.Lift.allCases.map { ($0.pushups, .lift($0)) }, breaks, \.pushups)
         all += Self.reach([(1, .afterMeeting)], breaks) { $0.waited ? 1 : 0 }
         all += Self.reach([(Award.firstRings, .firstRing)], breaks) { $0.rings == 1 ? 1 : 0 }
+        all += Self.reach([(1, .lightning)], breaks) { $0.wasQuick ? 1 : 0 }
         all += Self.reach([(Award.aheads, .ahead)], breaks) { $0.isEarly ? 1 : 0 }
         all += records(by: \.day, after: Self.daysBeforeARecord) { _ in 1 }.map { Earned(award: .bestDay($0), by: $1) }
         all += records(by: { Week.monday(of: $0.day) }, after: Self.weeksBeforeARecord, \.reps)
@@ -130,11 +134,13 @@ public struct History: Sendable {
             goals.append(Award.Walk.allCases.first { !given.contains(.walk($0)) }
                 .map { Goal(.walk($0), done: steps, total: $0.steps) })
         }
-        let special: [Goal] = [
+        var special: [Goal] = [
             Goal(.ahead, done: breaks.count(where: \.isEarly), total: Award.aheads),
             Goal(.firstRing, done: breaks.count { $0.rings == 1 }, total: Award.firstRings),
             Goal(.afterMeeting, done: breaks.count(where: \.waited), total: 1),
         ]
+        // A walk begins by itself, with the answer.
+        if moves != [.walk] { special.insert(Goal(.lightning, done: 0, total: 1), at: 2) }
         goals.append(special.first { !given.contains($0.award) })
         if !given.contains(.fourWeeks) {
             goals.append(Goal(.fourWeeks, done: Week.run(today: today, workDays: workDays, days: days).current, total: 4))

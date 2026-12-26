@@ -159,7 +159,7 @@ extension Award {
         case .fourWeeks: 4.formatted()
         case .month(let month): month.date.formatted(Date.gmt.month(.wide)).startingBig
         case .bestDay, .bestWeek: (value ?? 0).formatted()
-        case .climb, .walk, .lift, .backAgain, .afterMeeting, .firstRing, .ahead: title().startingBig
+        case .climb, .walk, .lift, .backAgain, .afterMeeting, .firstRing, .ahead, .lightning: title().startingBig
         }
     }
 
@@ -178,7 +178,7 @@ extension Award {
         case .fourWeeks: String(localized: "week run")
         case .bestDay: String(localized: "best day")
         case .bestWeek: String(localized: "best week")
-        case .backAgain, .afterMeeting, .firstRing, .ahead: nil
+        case .backAgain, .afterMeeting, .firstRing, .ahead, .lightning: nil
         }
     }
 
@@ -201,6 +201,7 @@ extension Award {
         case .afterMeeting: String(localized: "after the meeting")
         case .firstRing: String(localized: "first ring")
         case .ahead: String(localized: "ahead")
+        case .lightning: String(localized: "lightning")
         case .reps, .breaks, .walk, .cleanWeek, .fourWeeks: "\(figure(value)) \(name ?? "")"
         }
     }
@@ -221,6 +222,7 @@ extension Award {
         case .afterMeeting: "A break that waited for the end of your meeting, done after it."
         case .firstRing: "Ten breaks for which the alarm had to ring only once."
         case .ahead: "Five breaks done before their alarm."
+        case .lightning: "A set begun within ten seconds of its alarm."
         }
     }
 
@@ -247,7 +249,7 @@ extension History.Goal {
         case .lift: String(localized: "About \(Award.mass(left * Award.Lift.kilogramsAPushup)) to go")
         case .month: String(localized: "\(left) days to go")
         case .cleanWeek, .fourWeeks: String(localized: "\(left) weeks to go")
-        case .breaks, .bestDay, .bestWeek, .backAgain, .afterMeeting, .firstRing, .ahead:
+        case .breaks, .bestDay, .bestWeek, .backAgain, .afterMeeting, .firstRing, .ahead, .lightning:
             String(localized: "\(left) breaks to go")
         }
     }

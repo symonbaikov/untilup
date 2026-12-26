@@ -47,7 +47,7 @@ import Testing
         let all: [Award] = Award.repSteps.map { .reps($0) } + Award.breakSteps.map { .breaks($0) }
             + Award.Climb.allCases.map { .climb($0) } + Award.Walk.allCases.map { .walk($0) } + Award.Lift.allCases.map { .lift($0) }
             + [.month(Month(year: 2026, number: 12)), .cleanWeek, .fourWeeks, .bestDay(20_810), .bestWeek(20_808),
-               .backAgain, .afterMeeting, .firstRing, .ahead]
+               .backAgain, .afterMeeting, .firstRing, .ahead, .lightning]
         #expect(Set(all.map(\.code)).count == all.count)
         for award in all { #expect(Award(code: award.code) == award) }
         // As on phones since the first version
@@ -176,6 +176,9 @@ import Testing
         let walker = History(breaks: [done(first, squats: 0, steps: 100)], days: [:], workDays: workDays, today: first)
         #expect(walker.next(given: [.breaks(1)], moves: [.walk]).map(\.award).prefix(2) == [.breaks(10), .walk(.tenKilometres)])
         #expect(!walker.next(given: [], moves: [.walk]).contains { $0.award == .reps(100) || $0.award == .climb(.eiffelTower) })
+        // A walk starts with the answer to its alarm: nothing to be quick with.
+        #expect(history.next(given: [.ahead, .firstRing], moves: [.squats]).contains { $0.award == .lightning })
+        #expect(!walker.next(given: [.ahead, .firstRing], moves: [.walk]).contains { $0.award == .lightning })
         // The last one of a kind leaves nothing.
         let all = Set(Award.breakSteps.map { Award.breaks($0) })
         #expect(!history.next(given: all, moves: [.squats]).contains { if case .breaks = $0.award { true } else { false } })
@@ -189,6 +192,7 @@ import Testing
         #expect(Award.largest(of: [.bestDay(5), .breaks(1)]) == .breaks(1))
         #expect(Award.largest(of: [.reps(10_000), .climb(.everest)]) == .climb(.everest))
         #expect(Award.largest(of: [.cleanWeek, .lift(.car), .walk(.tenKilometres)]) == .lift(.car))
+        #expect(Award.largest(of: [.lightning, .reps(100)]) == .lightning)
         // The first of equals.
         #expect(Award.largest(of: [.ahead, .firstRing]) == .ahead)
     }
