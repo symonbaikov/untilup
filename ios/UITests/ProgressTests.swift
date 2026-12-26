@@ -3,7 +3,7 @@ import XCTest
 /// The Progress tab.
 @MainActor
 final class ProgressTests: XCTestCase {
-    let app = XCUIApplication()
+    let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 

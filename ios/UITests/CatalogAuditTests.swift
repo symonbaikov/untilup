@@ -9,7 +9,7 @@ final class CatalogAuditTests: XCTestCase {
 
     private func audit(_ pages: some Sequence<Int>) throws {
         continueAfterFailure = true
-        let app = XCUIApplication()
+        let app = XCUIApplication.atNoon()
         for page in pages {
             app.launchArguments = ["-catalog", "\(page)"]
             app.launch()
@@ -19,6 +19,14 @@ final class CatalogAuditTests: XCTestCase {
 }
 
 extension XCUIApplication {
+    /// The app where it is noon now. Late in the evening no break is left, and after midnight none was yet.
+    @MainActor static func atNoon() -> XCUIApplication {
+        let app = XCUIApplication(), hours = 12 - Int(Date.now.timeIntervalSince1970) / 3600 % 24
+        // These names count the other way round.
+        app.launchEnvironment["TZ"] = "Etc/GMT\(hours > 0 ? "-" : "+")\(abs(hours))"
+        return app
+    }
+
     /// Until the scene of a new medal is over.
     @MainActor func waitForTheMedal() {
         XCTAssert(staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New medal: '")).firstMatch.waitForExistence(timeout: 10))

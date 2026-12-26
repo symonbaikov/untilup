@@ -3,7 +3,7 @@ import XCTest
 /// 100 steps instead of a set, with a pretend pedometer.
 @MainActor
 final class WalkTests: XCTestCase {
-    let app = XCUIApplication()
+    let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 
@@ -55,9 +55,8 @@ final class WalkTests: XCTestCase {
         see("100 steps logged")
         app.buttons["Back to Today"].tap()
         noAlarmIsLeft()
-        // Ten minutes late: the rest of the day has moved, unless the day is about to end.
-        let now = Calendar.current.dateComponents([.hour, .minute], from: .now), minute = now.hour! * 60 + now.minute!
-        if (40..<1400).contains(minute) { XCTAssertFalse(text(", 0 moved").exists) }
+        // Ten minutes late: the rest of the day has moved.
+        XCTAssertFalse(text(", 0 moved").exists)
     }
 
     /// No answer is not no steps: the break is not called missed.

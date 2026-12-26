@@ -3,7 +3,7 @@ import XCTest
 /// A copy of the history in a file: saved to the phone, and put back.
 @MainActor
 final class CopyTests: XCTestCase {
-    let app = XCUIApplication()
+    let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 

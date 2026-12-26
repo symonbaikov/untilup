@@ -3,7 +3,7 @@ import XCTest
 /// What goes wrong around the flows.
 @MainActor
 final class EdgeCaseTests: XCTestCase {
-    let app = XCUIApplication()
+    let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 

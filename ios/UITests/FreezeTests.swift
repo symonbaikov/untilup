@@ -3,7 +3,7 @@ import XCTest
 /// Bolts and streak freezes.
 @MainActor
 final class FreezeTests: XCTestCase {
-    let app = XCUIApplication()
+    let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 

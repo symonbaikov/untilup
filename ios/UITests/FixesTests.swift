@@ -3,7 +3,7 @@ import XCTest
 /// Holds, the calendar, counting by hand, darkness, the test alarm.
 @MainActor
 final class FixesTests: XCTestCase {
-    let app = XCUIApplication()
+    let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 

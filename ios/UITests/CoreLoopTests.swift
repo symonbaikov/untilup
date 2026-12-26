@@ -4,7 +4,7 @@ import XCTest
 /// Real alarms and the real camera need a phone.
 @MainActor
 final class CoreLoopTests: XCTestCase {
-    let app = XCUIApplication()
+    let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 
@@ -167,12 +167,6 @@ final class CoreLoopTests: XCTestCase {
     }
 
     func testNoThirdMeetingPass() {
-        // Three breaks have to be behind us today. Shortly after midnight it is noon elsewhere.
-        if Calendar.current.component(.hour, from: .now) < 1 {
-            let hours = TimeZone.current.secondsFromGMT() / 3600 + (TimeZone.current.secondsFromGMT() > 0 ? -12 : 12)
-            // These names count the other way round.
-            app.launchEnvironment["TZ"] = "Etc/GMT\(hours > 0 ? "-" : "+")\(abs(hours))"
-        }
         launch("noPass")
         see("Up you get")
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Meeting pass'")).firstMatch.exists)
@@ -206,7 +200,7 @@ final class CoreLoopTests: XCTestCase {
 
     func testLeavingABreakStartedEarlyCostsNothing() async throws {
         // Once a break is due, "Not now" rightly becomes "Stop and skip". One is due every 20 minutes.
-        let left = 1200 - Date.now.timeIntervalSince(Calendar.current.startOfDay(for: .now)).truncatingRemainder(dividingBy: 1200)
+        let left = 1200 - Date.now.timeIntervalSince1970.truncatingRemainder(dividingBy: 1200)
         if left < 30 { try await Task.sleep(for: .seconds(left + 1)) }
         launch("today")
         app.buttons["Begin early"].tap()
@@ -340,7 +334,7 @@ final class CoreLoopTests: XCTestCase {
 final class ScreenAuditTests: XCTestCase {
     private func audit(_ demos: [String]) throws {
         continueAfterFailure = true
-        let app = XCUIApplication()
+        let app = XCUIApplication.atNoon()
         for demo in demos {
             app.launchArguments = ["-demo", demo]
             app.launch()
@@ -355,7 +349,7 @@ final class ScreenAuditTests: XCTestCase {
 
     func testAwardsAndHistory() throws {
         continueAfterFailure = true
-        let app = XCUIApplication()
+        let app = XCUIApplication.atNoon()
         for tab in ["today", "awards", "progress"] {
             app.launchArguments = ["-demo", "history", "-tab", tab]
             app.launch()
@@ -386,7 +380,7 @@ final class ScreenAuditTests: XCTestCase {
 
     func testPermissionsAndProgress() throws {
         continueAfterFailure = true
-        let app = XCUIApplication()
+        let app = XCUIApplication.atNoon()
         app.launchArguments = ["-demo", "setup"]
         app.launch()
         app.buttons["Continue"].tap()
@@ -409,7 +403,7 @@ final class ScreenAuditTests: XCTestCase {
 
     func testSettingsAndDone() throws {
         continueAfterFailure = true
-        let app = XCUIApplication()
+        let app = XCUIApplication.atNoon()
         app.launchArguments = ["-demo", "today"]
         app.launch()
         app.tabBars.buttons["Settings"].tap()

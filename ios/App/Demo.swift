@@ -103,7 +103,8 @@ enum Demo: String {
         case .walkAway, .distance, .walkUnknown: 600
         case .walkStill, .walkDenied: 45
         // Too long ago for lightning. Else a set begun in the first seconds of a minute would get that medal as well.
-        default: Double(Award.lightningSeconds + 2)
+        // A walk gets none, and its steps are counted from here.
+        default: walks ? 0 : Double(Award.lightningSeconds + 2)
         }
     }
 

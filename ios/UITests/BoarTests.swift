@@ -3,7 +3,7 @@ import XCTest
 /// The boar. He is hidden from VoiceOver, so the title of the last screen carries the name of his story.
 @MainActor
 final class BoarTests: XCTestCase {
-    let app = XCUIApplication()
+    let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 

@@ -8,7 +8,7 @@ final class LanguageTests: XCTestCase {
         let next: String, streak: String, squats: String, stop: String, settings: String
     }
 
-    private let app = XCUIApplication()
+    private let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 

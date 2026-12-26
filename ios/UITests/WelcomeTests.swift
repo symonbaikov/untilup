@@ -3,7 +3,7 @@ import XCTest
 /// The first minutes with the app.
 @MainActor
 final class WelcomeTests: XCTestCase {
-    let app = XCUIApplication()
+    let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 

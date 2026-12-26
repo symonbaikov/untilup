@@ -3,7 +3,7 @@ import XCTest
 /// The sheet of a medal, records, the softer streak and hiding it.
 @MainActor
 final class AwardTests: XCTestCase {
-    let app = XCUIApplication()
+    let app = XCUIApplication.atNoon()
 
     override func setUp() async throws { continueAfterFailure = false }
 
