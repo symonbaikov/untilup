@@ -3,5 +3,8 @@
 BUNDLE_ID = com.example.untilup
 APP_GROUP = group.$(BUNDLE_ID)
 
+// The commit a release was built from, for the page about privacy. tools/release.sh fills it in.
+SOURCE_COMMIT =
+
 // Not committed.
 #include? "Local.xcconfig"

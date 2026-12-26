@@ -29,7 +29,7 @@ public final class BreakStore: Sendable {
     /// Also finds out whether the file was put back from a backup, before anything is recorded as missed.
     public convenience init(path: String, now: Date = .now, calendar: Calendar = .current) throws {
         try self.init(DatabaseQueue(path: path))
-        if let number = try FileManager.default.attributesOfItem(atPath: path)[.systemFileNumber] as? Int64 {
+        if let number = try Self.fileNumber(path) {
             try settle(in: number, now: now, calendar: calendar)
         }
     }

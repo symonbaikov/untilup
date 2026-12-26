@@ -14,13 +14,28 @@ Also kept: when each break was due and how it ended, your medals and your settin
 **Where it is.** In one file in the app's own storage. A second small one holds the breaks of the coming week, today's count and your day streak for the
 widget. The backup of your iPhone, in iCloud or on a computer, includes both when backups are on. That is between you and Apple; we cannot see it.
 
+**A copy in a file.** "Save a copy" in the settings writes the whole history into a file, with your settings and the times you were busy, but no titles or names. The app does this
+only when you tap it, and you choose where the file goes. If you put it into iCloud Drive or send it to somebody, it is there, too. The file is not encrypted.
+
 **The widget**, if you add it, shows your next break, today's count, your day streak and, in the large size, the reps of the last seven days on the Home Screen or the Lock Screen, where others may see them.
 
-**How to delete it.** Delete the app. That deletes the history, too, except in backups you have made.
+**How to delete it.** Delete the app. That deletes the history, too, except in backups and copies you have made.
+
+**Check it yourself.** You do not have to believe this page.
+
+- Use the app in airplane mode. Everything works.
+- Let iOS watch it. In the iPhone's Settings, under Privacy & Security, turn on [App Privacy Report](https://support.apple.com/102188). It collects from then on. After a few days,
+  look under App Network Activity: Untilup should not be there. The camera is listed, for your sets.
+- Read the code, or build the app from it. [README.md](README.md#check-it-yourself) says how to compare your build with the one GitHub makes.
+
+What cannot be checked from outside: that the copy in the App Store was made from exactly this code. Apple encrypts it.
+
+**What Apple tells us.** Apple gives every developer figures about their app, such as downloads, and reports of crashes from people who agreed to share them with developers
+in the iPhone's Settings. That comes from Apple, not from the app.
 
 **Without permissions.** Each of them can be refused, or taken back later in the Settings of the iPhone, and all but the alarms can be done without: count by hand, or leave the calendar off.
 
-**Links.** "Privacy policy" and "Questions and mistakes" in the app's settings open GitHub in your browser, only when you tap them. The app passes nothing on.
+**Links.** "Privacy policy", "Questions and mistakes" and "See the code" in the app open GitHub in your browser, only when you tap them. The app passes nothing on.
 
 **For developers.** Debug builds also write a text file about alarms and steps on the phone, and can hand the history to a computer connected by cable
 (`tools/history.sh`). Builds for release can do neither.

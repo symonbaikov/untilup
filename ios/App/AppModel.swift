@@ -249,6 +249,48 @@ final class AppModel {
     /// Higher with every day in a row.
     var mane: Double { Story.mane(streak: hidesStreaks ? nil : today.streak.current) }
 
+    // MARK: A copy in a file
+
+    /// nil when it failed, and that was said.
+    func copyOfHistory() -> HistoryFile? {
+        do { return HistoryFile(data: try store.copy()) } catch {
+            sayCopyFailed()
+            return nil
+        }
+    }
+
+    func sayCopyFailed() { error = String(localized: "The copy could not be saved. Try again.") }
+
+    /// What is in the file the user picked. nil when it is of no use, and that was said.
+    func readCopy(_ url: URL) async -> HistoryCopy? {
+        do { return try await HistoryFile.read(url) } catch CopyError.newer {
+            error = String(localized: "This copy is from a newer version of the app. Update the app first. Nothing was changed.")
+        } catch {
+            EventLog.add("no copy: \(error)")
+            self.error = String(localized: "This file is not a copy from Untilup, or it is damaged. Nothing was changed.")
+        }
+        return nil
+    }
+
+    func breaksDone() -> Int { (try? store.breaksDone()) ?? 0 }
+
+    /// The copy takes the place of what is here. Returns whether it did.
+    func putBack(_ copy: HistoryCopy) async -> Bool {
+        do { try store.putBack(copy) } catch {
+            show(error)
+            return false
+        }
+        // Whatever was on screen belongs to the old history.
+        current = nil
+        freeze = nil
+        newAwards = []
+        gain = nil
+        offersPractice = false
+        refresh()
+        await reconcile()
+        return true
+    }
+
     func calendarChanged() async {
         await attempt {
             try syncCalendar()

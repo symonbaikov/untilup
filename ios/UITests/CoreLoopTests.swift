@@ -381,6 +381,11 @@ final class ScreenAuditTests: XCTestCase {
         app.buttons["Continue"].tap()
         XCTAssert(app.staticTexts["Two permissions"].waitForExistence(timeout: 5))
         try app.audit("permissions")
+        app.launchArguments = ["-demo", "welcome"]
+        app.launch()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Nothing leaves this phone'")).firstMatch.tap()
+        XCTAssert(app.staticTexts["Privacy"].firstMatch.waitForExistence(timeout: 5))
+        try app.audit("privacy")
         app.launchArguments = ["-demo", "streak", "-tab", "progress"]
         app.launch()
         try app.audit("progress")

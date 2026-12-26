@@ -29,6 +29,8 @@ extension XCUIApplication {
             if ["page 12", "page 13"].contains(name), [.dynamicType, .textClipped].contains(issue.auditType) { return true }
             // The count on its dark pill is reported now and then. It has 11 to 1 there, and 5.7 to 1 where a picture is white (measured, 2026-12-25).
             if name == "page 12", issue.auditType == .contrast, issue.element?.label == "3 of 8" { return true }
+            // A button in the system's bar grows only a little. At the large sizes it stands in the page instead (2026-12-26).
+            if name == "welcome", issue.auditType == .dynamicType, issue.element?.label == "Restore from a copy" { return true }
             // Titles that wrap are reported although they show in full at the largest size
             // (screenshots, 2026-12-23). Their line height is tighter than the font's own.
             // "Time off" does not wrap and shows in full too.

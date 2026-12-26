@@ -65,6 +65,14 @@
     },
     {
      "@type": "Question",
+     "name": "How can I check that nothing is sent?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Use the app in airplane mode: everything works. Or let iOS watch it: in the iPhone's Settings, under Privacy & Security, turn on App Privacy Report, and look under App Network Activity after a few days. Untilup should not be there. The code is open, too, and you can build the app from it. That the copy in the App Store was made from exactly this code, nobody can see from outside, but the report shows what your copy really does."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "What if a meeting is added at the last minute?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -92,7 +100,7 @@
      "name": "What if I get a new phone?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Your history is on your iPhone only. The iPhone's own backup includes it. If you delete the app without a backup, the history is gone. That is the price of having no account."
+      "text": "Your history is on your iPhone only. The iPhone's own backup includes it. You can also save a copy as a file in the settings and restore from it on the new phone. If you delete the app without either, the history is gone. That is the price of having no account."
      }
     },
     {
@@ -178,7 +186,7 @@
       <li class="card lead"><h3>It knows about meetings</h3><p>Let it read your calendar, or tap "I'm in a meeting" for 30, 60 or 90 minutes. The break comes when the meeting ends, unless your work day is over by then.</p></li>
       <li class="card"><h3>You are never stuck with the camera</h3><p>If it sees no rep for 20 seconds, you can count them yourself and the break is done.</p></li>
       <li class="card"><h3>No squats today? Walk</h3><p>A hundred steps count as a break. No camera and no floor needed.</p></li>
-      <li class="card"><h3>Nothing leaves your phone</h3><p>No account, no ads, no tracking. The app has no code that uses the network, and the code is open, so you can check.</p></li>
+      <li class="card"><h3>Nothing leaves your phone</h3><p>No account, no ads, no tracking. The app has no code that uses the network. Do not take our word for it: <a href="#check">check it yourself</a>.</p></li>
       <li class="card"><h3>You can test the alarm</h3><p>"Ring in one minute" in Settings shows that it really rings, before you rely on it.</p></li>
       <li class="card"><h3>One bad day does not end it</h3><p>Good days earn a freeze that saves your streak. If you do not like streaks, hide them.</p></li>
     </ul>
@@ -203,10 +211,11 @@
   <section>
     <h2>Questions</h2>
     <details><summary>Does the camera record me?</summary><p>No. Each picture is looked at once on the phone to find your shoulders, hips and knees, and then dropped. The camera runs during a set only. The microphone is never used. <a href="https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md">What is kept, line by line</a>.</p></details>
+    <details id="check" open><summary>How can I check that nothing is sent?</summary><p>Use the app in airplane mode: everything works. Or let iOS watch it: in the iPhone's Settings, under Privacy &amp; Security, turn on <a href="https://support.apple.com/102188">App Privacy Report</a>, and look under App Network Activity after a few days. Untilup should not be there. <a href="https://github.com/symonbaikov/untilup">The code is open</a>, too, and you can build the app from it. That the copy in the App Store was made from exactly this code, nobody can see from outside, but the report shows what your copy really does.</p></details>
     <details><summary>What if a meeting is added at the last minute?</summary><p>The calendar is read when you open the app or answer an alarm. A meeting added after that can still be interrupted. For that there is a meeting pass, twice a day.</p></details>
     <details><summary>Does it notice when I am on the phone?</summary><p>No. It knows the busy times in your calendar and what you tell it, nothing else.</p></details>
     <details><summary>Can I stop it without moving?</summary><p>Yes. "Stop and skip" ends the alarm. The break then counts as skipped. If nobody answers for five minutes, it counts as missed.</p></details>
-    <details><summary>What if I get a new phone?</summary><p>Your history is on your iPhone only. The iPhone's own backup includes it. If you delete the app without a backup, the history is gone. That is the price of having no account.</p></details>
+    <details><summary>What if I get a new phone?</summary><p>Your history is on your iPhone only. The iPhone's own backup includes it. You can also save a copy as a file in the settings and restore from it on the new phone. If you delete the app without either, the history is gone. That is the price of having no account.</p></details>
     <details><summary>Is there an app for Android or Apple Watch?</summary><p>No. Only iPhone.</p></details>
   </section>
 

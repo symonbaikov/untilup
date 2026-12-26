@@ -20,7 +20,11 @@ final class WelcomeTests: XCTestCase {
     func testFromTheWelcomeToTheFirstBreak() {
         launch("welcome")
         see("An alarm for your breaks")
-        see("nothing leaves this phone")
+        // The promise, and how to check it, before anything is asked.
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Nothing leaves this phone'")).firstMatch.tap()
+        see("An app with a camera has to earn your trust")
+        see("App Network Activity")
+        app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Get started"].tap()
         see("When do you work?")
         // Every day, or on a weekend it would be a day off.

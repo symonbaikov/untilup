@@ -27,12 +27,21 @@ An app that watches you through the camera should be open about it. That is why 
   The picture is then dropped. See [`CameraPoseSource.swift`](ios/App/CameraPoseSource.swift).
 - **The camera runs during a set only,** and iOS shows its green dot while it does. (Debug builds have a test screen for it, too.)
 - **No microphone.** The app never asks for it.
-- **No network.** The app has no code that sends or fetches anything, no account, no analytics, no advertisements. Two links in its settings open your browser.
+- **No network.** The app has no code that sends or fetches anything, no account, no analytics, no advertisements. A few links open your browser, when you tap them.
 - [`tools/check-privacy.sh`](tools/check-privacy.sh) looks for all of this and runs with the tests.
 
 You can also do without the camera: count by hand, or walk. More in [PRIVACY.md](PRIVACY.md).
 
-This is the code the app is built from. That a copy from a store was built from exactly this code, nobody can see from outside; to be sure, build it yourself.
+## Check it yourself
+
+- **On your iPhone.** Use the app in airplane mode. Or turn on Settings, Privacy & Security, [App Privacy Report](https://support.apple.com/102188), and look after a few days:
+  Untilup should not be under App Network Activity. This works for the copy from the App Store, too.
+- **In the code.** Versions for the App Store are built by [`tools/release.sh`](tools/release.sh), which refuses code that is not public here. The app names its commit on the page "Privacy".
+- **In the build.** GitHub [builds the app](https://github.com/symonbaikov/untilup/actions/workflows/build.yml) from each version's code, looks for anything that uses the network, and signs the sums
+  of the two programs in it. `tools/release.sh check` does the same on your Mac. With the same Xcode the sums should be the same.
+  For the file from GitHub: `gh attestation verify Untilup-unsigned.zip --repo symonbaikov/untilup`.
+
+What nobody can see from outside is that the copy in the App Store was made from exactly this code: Apple signs and encrypts it. To be sure, build it yourself.
 
 ## What it does
 
@@ -43,7 +52,7 @@ This is the code the app is built from. That a copy from a store was built from 
 
   <img src="docs/pictures/widgets.png" width="100%" alt="The small widget at four times of a day: the boar on a wave, on a swing at sunset, at a camp fire, and fishing for stars from the moon">
 
-- Medals, a calendar, and a look back at the year.
+- Medals, a calendar, and a look back at the year. The history can be saved as a file and put back.
 - A small fire boar who is glad about your breaks. He can be switched off.
 - Ten languages: English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese, Dutch, Polish.
 
@@ -75,7 +84,7 @@ cd ios/Core && swift test    # the rules alone, without a simulator
 | `ios/Core` | counting, streaks, medals and storage, without any screen |
 | `ios/AlarmUI`, `ios/Intents`, `ios/Shared` | the widgets, the alarm on the lock screen and its buttons |
 | `ios/UITests` | the app, tapped through |
-| `tools` | tests, screenshots, colours, icon |
+| `tools` | tests, screenshots, colours, icon, the build for the App Store |
 
 ## Licence
 

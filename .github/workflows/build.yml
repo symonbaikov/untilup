@@ -1,0 +1,52 @@
+# Builds the app from the public code, looks at what is inside, and writes down the sums of its programs, signed by GitHub.
+# Not what Apple gets: that has to be signed first. How to compare: README, "Check it yourself".
+name: build
+on:
+  push:
+    tags: [v*]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      XCODEGEN: 2.49.1
+      XCODEGEN_SUM: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+    steps:
+      # By their commits, so that nobody can change these steps from outside.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the build number is the number of commits
+          persist-credentials: false
+      - name: XcodeGen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN/xcodegen.zip"
+          echo "$XCODEGEN_SUM  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: No network, no trackers in the code
+        run: tools/check-privacy.sh
+      - name: Build, and look inside
+        run: |
+          set -o pipefail
+          tools/release.sh check | tee "$RUNNER_TEMP/said"
+          mkdir out
+          mv "$(tail -1 "$RUNNER_TEMP/said" | sed 's/^release: //')/Products/Applications/Breaks.app" out/Untilup-unsigned.app
+          ditto -c -k --keepParent out/Untilup-unsigned.app out/Untilup-unsigned.zip
+          { echo '```'; cat "$RUNNER_TEMP/said"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            out/Untilup-unsigned.zip
+            out/Untilup-unsigned.app/Breaks
+            out/Untilup-unsigned.app/PlugIns/AlarmUI.appex/AlarmUI
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Untilup-unsigned
+          path: out/Untilup-unsigned.zip
+          if-no-files-found: error

@@ -5,26 +5,28 @@ import SwiftUI
 struct WelcomeView: View {
     let model: AppModel
     @State private var goesOn = false
+    @State private var picks = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Space.lg) {
-                // From edge to edge: he runs in.
-                BoarStage(story: .dash, side: Size.boar)
+            VStack(spacing: Space.md) {
+                // From edge to edge: he runs in. His leaps reach up beside the button, so that the last lines are seen, too.
+                BoarStage(story: .dash, side: Size.boar, headroom: 0, over: Space.xxl)
                     .padding(.horizontal, -Space.lg)
                 Text("An alarm for your breaks").type(.title).accessibilityAddTraits(.isHeader)
                     .multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: Space.md) {
                     row("alarm", "It rings when it is time to get up.")
-                    row("calendar", "In a meeting? Say so, and it waits. Or let it read your calendar, in Settings.")
+                    row("calendar", "In a meeting? Say so, and it waits.")
                     row("figure.walk", "Move a little, and it is quiet: squats, push-ups or a short walk.")
                 }
                 .panel()
-                Text("No account. The camera only counts. Nothing is recorded, and nothing leaves this phone.")
-                    .type(.bodySm).foregroundStyle(AppColor.textMuted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                PrivacyPanel()
+                // The bar does not grow with the text.
+                if typeSize.isAccessibilitySize { restore.buttonStyle(AppButtonStyle(kind: .secondary, fill: true)) }
             }
-            .padding(Space.lg)
+            .padding([.horizontal, .bottom], Space.lg)
         }
         .scrollBounceBehavior(.basedOnSize)
         #if DEBUG
@@ -35,9 +37,17 @@ struct WelcomeView: View {
                 .padding(Space.lg)
                 .background(AppColor.bg)
         }
+        // For few. At the top it takes nothing from the text, and is seen in every language.
+        .toolbar {
+            if !typeSize.isAccessibilitySize { ToolbarItem(placement: .topBarTrailing) { restore } }
+        }
         .screenStyle()
+        // With a schedule from the copy the app goes on to Today, which asks for the alarms.
+        .restoresHistory(isPresented: $picks, model: model)
         .navigationDestination(isPresented: $goesOn) { ScheduleView(model: model) }
     }
+
+    private var restore: some View { Button("Restore from a copy") { picks = true } }
 
     private func row(_ icon: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.sm) {

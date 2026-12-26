@@ -7875,6 +7875,64 @@
         }
       }
     },
+    "All of it is open. Read it, or build the app yourself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er ist ganz offen. Lies ihn, oder bau die App selbst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está todo abierto. Léelo, o compila la app por tu cuenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il est entièrement ouvert. Lisez-le, ou construisez l’app vous-même."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È tutto aperto. Leggilo, o compila l’app da te."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles is open. Lees hem, of bouw de app zelf."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jest cały otwarty. Przeczytaj go albo zbuduj aplikację samodzielnie."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está todo aberto. Lê-o, ou compila a app por ti."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Он открыт весь. Прочитайте его или соберите приложение сами."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Він відкритий увесь. Прочитайте його або зберіть застосунок самі."
+          }
+        }
+      }
+    },
     "All reps the camera has counted.": {
       "localizations": {
         "de": {
@@ -8335,6 +8393,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Якщо не почати, будильник задзвонить через %lld с"
+          }
+        }
+      }
+    },
+    "An app with a camera has to earn your trust. This is all it uses, and how you can check.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine App mit Kamera muss sich dein Vertrauen verdienen. Das ist alles, was sie nutzt, und so kannst du es prüfen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una app con cámara tiene que ganarse tu confianza. Esto es todo lo que usa y cómo puedes comprobarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une app avec caméra doit mériter votre confiance. Voici tout ce qu’elle utilise, et comment le vérifier."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’app con la fotocamera deve meritarsi la tua fiducia. Ecco tutto quello che usa, e come puoi controllare."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een app met een camera moet je vertrouwen verdienen. Dit is alles wat hij gebruikt, en zo controleer je het."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacja z aparatem musi zasłużyć na zaufanie. Oto wszystko, z czego korzysta, i jak to sprawdzić."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma app com câmara tem de merecer a tua confiança. Isto é tudo o que ela usa, e como podes verificar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение с камерой должно заслужить доверие. Вот всё, чем оно пользуется, и как это проверить."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Застосунок із камерою має заслужити довіру. Ось усе, чим він користується, і як це перевірити."
           }
         }
       }
@@ -9325,6 +9441,64 @@
         }
       }
     },
+    "Breaks done: %lld in the copy, %lld on this iPhone. What is here now will be gone, and your settings will be those of the copy.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemachte Pausen: %1$lld in der Kopie, %2$lld auf diesem iPhone. Was jetzt hier ist, geht verloren, und es gelten die Einstellungen aus der Kopie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausas hechas: %1$lld en la copia, %2$lld en este iPhone. Lo que hay aquí ahora se perderá y los ajustes serán los de la copia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauses faites : %1$lld dans la copie, %2$lld sur cet iPhone. Ce qui est ici maintenant sera perdu, et les réglages seront ceux de la copie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause fatte: %1$lld nella copia, %2$lld su questo iPhone. Quello che c’è ora andrà perso e le impostazioni saranno quelle della copia."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gedane pauzes: %1$lld in de kopie, %2$lld op deze iPhone. Wat er nu staat, verdwijnt en de instellingen worden die van de kopie."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrobione przerwy: %1$lld w kopii, %2$lld na tym iPhonie. To, co jest tu teraz, zniknie, a ustawienia będą takie jak w kopii."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausas feitas: %1$lld na cópia, %2$lld neste iPhone. O que está aqui agora perde-se e as definições passam a ser as da cópia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сделано перерывов: в копии %1$lld, на этом айфоне %2$lld. То, что есть сейчас, пропадёт, а настройки станут такими, как в копии."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зроблено перерв: у копії %1$lld, на цьому айфоні %2$lld. Те, що є зараз, зникне, а налаштування стануть такими, як у копії."
+          }
+        }
+      }
+    },
     "Breaks: %lld": {
       "localizations": {
         "de": {
@@ -9499,6 +9673,64 @@
         }
       }
     },
+    "Calendar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendario"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendrier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendario"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenda"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalendarz"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendário"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Календарь"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Календар"
+          }
+        }
+      }
+    },
     "Camera": {
       "localizations": {
         "de": {
@@ -9611,6 +9843,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Немає доступу до камери. Дозвольте його, щоб рахувати повтори."
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuleer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anuluj"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмена"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати"
           }
         }
       }
@@ -9785,6 +10075,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Змінити звук"
+          }
+        }
+      }
+    },
+    "Check it yourself": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüf es selbst"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compruébalo por tu cuenta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez vous-même"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla di persona"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleer het zelf"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdź to na własną rękę"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica por ti"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте сами"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірте самі"
           }
         }
       }
@@ -10597,6 +10945,122 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зробити ще підхід"
+          }
+        }
+      }
+    },
+    "During a set only. Each picture is looked at once, to find your joints, and then dropped. The microphone is never used.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur während eines Satzes. Jedes Bild wird einmal angesehen, um deine Gelenke zu finden, und dann verworfen. Das Mikrofon wird nie genutzt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo durante una serie. Cada imagen se mira una vez, para encontrar tus articulaciones, y se descarta. El micrófono no se usa nunca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendant une série seulement. Chaque image est regardée une fois, pour trouver vos articulations, puis jetée. Le micro n’est jamais utilisé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo durante una serie. Ogni immagine viene guardata una volta, per trovare le articolazioni, e poi scartata. Il microfono non viene mai usato."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen tijdens een set. Elk beeld wordt één keer bekeken, om je gewrichten te vinden, en dan weggegooid. De microfoon wordt nooit gebruikt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tylko podczas serii. Każdy obraz jest oglądany raz, żeby znaleźć stawy, a potem odrzucany. Mikrofon nigdy nie jest używany."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só durante uma série. Cada imagem é vista uma vez, para encontrar as tuas articulações, e depois descartada. O microfone nunca é usado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только во время подхода. Каждый кадр просматривается один раз, чтобы найти суставы, и сразу отбрасывается. Микрофон не используется никогда."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише під час підходу. Кожен кадр переглядається один раз, щоб знайти суглоби, і одразу відкидається. Мікрофон не використовується ніколи."
+          }
+        }
+      }
+    },
+    "During a walk only. Their number is kept.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur während eines Spaziergangs. Ihre Zahl wird behalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo durante un paseo. Se guarda el número."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendant une marche seulement. Leur nombre est gardé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo durante una camminata. Viene conservato il numero."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen tijdens een wandeling. Het aantal wordt bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tylko podczas spaceru. Zapisywana jest ich liczba."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só durante uma caminhada. O número fica guardado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только во время прогулки. Сохраняется их число."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише під час прогулянки. Зберігається їхня кількість."
           }
         }
       }
@@ -12225,60 +12689,118 @@
         }
       }
     },
-    "In a meeting? Say so, and it waits. Or let it read your calendar, in Settings.": {
+    "In a meeting? Say so, and it waits.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Im Meeting? Sag es, und er wartet. Oder lass ihn in den Einstellungen deinen Kalender lesen."
+            "value": "Im Meeting? Sag es, und er wartet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Estás en una reunión? Dilo y espera. O deja que lea tu calendario, en Ajustes."
+            "value": "¿Estás en una reunión? Dilo y espera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En réunion ? Dites-le, et elle attend. Ou laissez-la lire votre calendrier, dans Réglages."
+            "value": "En réunion ? Dites-le, et elle attend."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sei in riunione? Dillo, e aspetta. Oppure lasciale leggere il calendario, in Impostazioni."
+            "value": "Sei in riunione? Dillo, e aspetta."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "In een vergadering? Zeg het, en het alarm wacht. Of laat het je agenda lezen, bij Instellingen."
+            "value": "In een vergadering? Zeg het, en het alarm wacht."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masz spotkanie? Powiedz o tym, a poczeka. Albo pozwól mu czytać kalendarz, w Ustawieniach."
+            "value": "Masz spotkanie? Powiedz o tym, a poczeka."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Em reunião? Diz-lhe, e ele espera. Ou deixa-o ler o teu calendário, em Definições."
+            "value": "Em reunião? Diz-lhe, e ele espera."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вы на встрече? Скажите об этом, и он подождёт. Или разрешите ему смотреть в календарь, в разделе «Настройки»."
+            "value": "Вы на встрече? Скажите об этом, и он подождёт."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ви на зустрічі? Скажіть про це, і він почекає. Або дозвольте йому дивитися в календар, у розділі «Параметри»."
+            "value": "Ви на зустрічі? Скажіть про це, і він почекає."
+          }
+        }
+      }
+    },
+    "In airplane mode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Flugmodus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En modo avión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En mode Avion"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In modalità aereo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In de vliegtuigmodus"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W trybie samolotowym"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em modo de voo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В авиарежиме"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В авіарежимі"
           }
         }
       }
@@ -12337,6 +12859,180 @@
           "stringUnit": {
             "state": "translated",
             "value": "У будь-якому порядку. Камера сама бачить, що ви робите."
+          }
+        }
+      }
+    },
+    "In the code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el código"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans le code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nel codice"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In de code"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W kodzie"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No código"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По коду"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За кодом"
+          }
+        }
+      }
+    },
+    "In the iPhone's Settings, open Privacy & Security, then App Privacy Report, and turn it on. After a few days, look under App Network Activity: Untilup should not be there. The camera is listed, for your sets.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne in den Einstellungen des iPhone „Datenschutz & Sicherheit“, dann „App-Datenschutzbericht“, und schalte ihn ein. Sieh nach ein paar Tagen unter „App-Netzwerkaktivität“ nach: Untilup sollte dort nicht stehen. Die Kamera steht im Bericht, für deine Sätze."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En los Ajustes del iPhone, abre «Privacidad y seguridad», luego «Informe de privacidad de las apps», y actívalo. Tras unos días, mira en «Actividad de red de las apps»: Untilup no debería estar ahí. La cámara sí aparece en el informe, por tus series."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans les Réglages de l’iPhone, ouvrez « Confidentialité et sécurité », puis « Rapport de confidentialité des apps », et activez-le. Après quelques jours, regardez sous « Activité réseau des apps » : Untilup ne devrait pas y être. La caméra y figure, pour vos séries."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nelle Impostazioni dell’iPhone apri “Privacy e sicurezza”, poi “Resoconto sulla privacy delle app”, e attivalo. Dopo qualche giorno guarda in “Attività di rete delle app”: Untilup non dovrebbe esserci. La fotocamera invece compare nel resoconto, per le tue serie."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in de Instellingen van de iPhone ‘Privacy en beveiliging’, dan ‘Rapport over privacy van apps’, en zet het aan. Kijk na een paar dagen bij ‘Netwerkactiviteit van apps’: Untilup hoort daar niet te staan. De camera staat wel in het rapport, voor je sets."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W Ustawieniach iPhone’a otwórz „Prywatność i ochrona”, potem „Raport prywatności aplikacji”, i włącz go. Po kilku dniach zajrzyj do „Aktywność sieciowa aplikacji”: Untilup nie powinno tam być. Aparat w raporcie będzie, bo to twoje serie."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nas Definições do iPhone, abre “Privacidade e segurança”, depois “Relatório de privacidade das aplicações”, e ativa-o. Passados alguns dias, vê em “Atividade de rede das aplicações”: o Untilup não deve lá estar. A câmara aparece no relatório, pelas tuas séries."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В «Настройках» iPhone откройте «Конфиденциальность и безопасность», затем «Отчет о конфиденциальности приложений» и включите его. Через несколько дней посмотрите раздел «Сетевая активность приложений»: Untilup там быть не должно. Камера в отчёте будет: это ваши подходы."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У «Параметрах» iPhone відкрийте «Приватність і безпека», потім «Звіт про приватність програм» і ввімкніть його. За кілька днів подивіться розділ «Дії програм у мережі»: Untilup там бути не повинно. Камера у звіті буде: це ваші підходи."
+          }
+        }
+      }
+    },
+    "It is on this iPhone and in its backup. A copy in a file stays when you delete the app. It also holds your settings and the times you were busy, so keep it where only you can see it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er liegt auf diesem iPhone und in dessen Backup. Eine Kopie in einer Datei bleibt, wenn du die App löschst. Sie enthält auch deine Einstellungen und die Zeiten, in denen du beschäftigt warst. Bewahre sie so auf, dass nur du sie siehst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está en este iPhone y en su copia de seguridad. Una copia en un archivo se conserva aunque borres la app. También contiene tus ajustes y las horas en las que estabas ocupado, así que guárdala donde solo tú puedas verla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il se trouve sur cet iPhone et dans sa sauvegarde. Une copie dans un fichier reste même si vous supprimez l’app. Elle contient aussi vos réglages et les heures où vous étiez occupé : gardez-la là où vous seul pouvez la voir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È su questo iPhone e nel suo backup. Una copia in un file resta anche se elimini l’app. Contiene anche le tue impostazioni e gli orari in cui eri occupato, quindi tienila dove solo tu puoi vederla."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die staat op deze iPhone en in de reservekopie ervan. Een kopie in een bestand blijft als je de app verwijdert. Daarin staan ook je instellingen en de tijden waarop je bezet was, dus bewaar haar waar alleen jij haar ziet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jest na tym iPhonie i w jego kopii zapasowej. Kopia w pliku zostaje, gdy usuniesz aplikację. Zawiera też ustawienia i godziny zajętości, więc trzymaj ją tam, gdzie tylko ty ją zobaczysz."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está neste iPhone e na cópia de segurança dele. Uma cópia num ficheiro fica mesmo que apagues a app. Também contém as tuas definições e as horas em que estavas ocupado, por isso guarda-a onde só tu a possas ver."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Она на этом айфоне и в его резервной копии. Копия в файле останется, даже если удалить приложение. В ней есть и настройки, и время, когда вы были заняты, поэтому храните её там, где видите только вы."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вона на цьому айфоні та в його резервній копії. Копія у файлі залишиться, навіть якщо видалити застосунок. У ній є й налаштування, і час, коли ви були зайняті, тож зберігайте її там, де бачите лише ви."
           }
         }
       }
@@ -12453,6 +13149,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зараз він має дзвонити."
+          }
+        }
+      }
+    },
+    "It stays on this iPhone, and in its backup if you make one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er bleibt auf diesem iPhone und in dessen Backup, falls du eines machst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se queda en este iPhone, y en su copia de seguridad si la haces."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il reste sur cet iPhone, et dans sa sauvegarde si vous en faites une."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resta su questo iPhone, e nel suo backup se ne fai uno."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die blijft op deze iPhone, en in de reservekopie als je die maakt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zostaje na tym iPhonie i w jego kopii zapasowej, jeśli ją robisz."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fica neste iPhone, e na cópia de segurança dele, se a fizeres."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остаётся на этом iPhone и в его резервной копии, если вы её делаете."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лишається на цьому iPhone і в його резервній копії, якщо ви її робите."
           }
         }
       }
@@ -14081,60 +14835,118 @@
         }
       }
     },
-    "No account. The camera only counts. Nothing is recorded, and nothing leaves this phone.": {
+    "No account, no ads, no trackers, and no code that sends anything.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Konto. Die Kamera zählt nur. Nichts wird aufgenommen, und nichts verlässt dieses iPhone."
+            "value": "Kein Konto, keine Werbung, keine Tracker und kein Code, der etwas sendet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin cuenta. La cámara solo cuenta. No se graba nada y nada sale de este teléfono."
+            "value": "Sin cuenta, sin anuncios, sin rastreadores y sin código que envíe nada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de compte. La caméra ne fait que compter. Rien n’est enregistré, et rien ne quitte ce téléphone."
+            "value": "Pas de compte, pas de publicité, pas de traceurs, et aucun code qui envoie quoi que ce soit."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun account. La fotocamera conta e basta. Niente viene registrato, e niente lascia questo telefono."
+            "value": "Nessun account, nessuna pubblicità, nessun tracker e nessun codice che invii qualcosa."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen account. De camera telt alleen. Er wordt niets opgenomen en niets verlaat deze telefoon."
+            "value": "Geen account, geen reclame, geen trackers en geen code die iets verstuurt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bez konta. Kamera tylko liczy. Nic nie jest nagrywane i nic nie opuszcza tego telefonu."
+            "value": "Bez konta, bez reklam, bez trackerów i bez kodu, który cokolwiek wysyła."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem conta. A câmara só conta. Nada é gravado e nada sai deste telemóvel."
+            "value": "Sem conta, sem anúncios, sem rastreadores e sem código que envie seja o que for."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Без аккаунта. Камера только считает. Ничего не записывается и не покидает этот телефон."
+            "value": "Нет аккаунта, рекламы, трекеров и кода, который что-либо отправляет."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Без облікового запису. Камера лише рахує. Нічого не записується й не залишає цей телефон."
+            "value": "Немає облікового запису, реклами, трекерів і коду, який щось надсилає."
+          }
+        }
+      }
+    },
+    "No account, no ads, no trackers. The camera records nothing.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Konto, keine Werbung, keine Tracker. Die Kamera nimmt nichts auf."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cuenta, anuncios ni rastreadores. La cámara no graba nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ni compte, ni publicité, ni traceurs. La caméra n’enregistre rien."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente account, pubblicità o tracker. La fotocamera non registra niente."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen account, reclame of trackers. De camera neemt niets op."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez konta, reklam i trackerów. Aparat niczego nie nagrywa."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem conta, anúncios nem rastreadores. A câmara não grava nada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без аккаунта, рекламы и трекеров. Камера ничего не записывает."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без облікового запису, реклами й трекерів. Камера нічого не записує."
           }
         }
       }
@@ -14371,6 +15183,64 @@
         }
       }
     },
+    "No internet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Internet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin internet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas d’internet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente internet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen internet"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez internetu"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem internet"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без интернета"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без інтернету"
+          }
+        }
+      }
+    },
     "Nobody answered the test alarm of %@. If you heard nothing, check the permissions in Settings.": {
       "localizations": {
         "de": {
@@ -14425,6 +15295,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "На перевірочний будильник о %@ ніхто не відповів. Якщо ви нічого не чули, перевірте дозволи в налаштуваннях."
+          }
+        }
+      }
+    },
+    "Nobody can see from outside that the copy in the App Store was made from exactly this code. But Apple's report shows what the copy on your iPhone really does.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von außen kann niemand sehen, dass die App im App Store genau aus diesem Code gebaut wurde. Aber der Bericht von Apple zeigt, was die App auf deinem iPhone wirklich tut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde fuera, nadie puede ver que la app del App Store se hizo exactamente con este código. Pero el informe de Apple muestra lo que hace de verdad la de tu iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De l’extérieur, personne ne peut voir que l’app de l’App Store a été faite avec exactement ce code. Mais le rapport d’Apple montre ce que fait vraiment celle de votre iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da fuori nessuno può vedere che l’app dell’App Store è fatta proprio con questo codice. Ma il resoconto di Apple mostra che cosa fa davvero quella sul tuo iPhone."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Van buitenaf kan niemand zien dat de app in de App Store uit precies deze code is gemaakt. Maar het rapport van Apple laat zien wat de app op jouw iPhone echt doet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z zewnątrz nikt nie zobaczy, że aplikacja z App Store powstała dokładnie z tego kodu. Ale raport Apple pokazuje, co naprawdę robi ta na twoim iPhonie."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De fora, ninguém consegue ver que a app da App Store foi feita exatamente com este código. Mas o relatório da Apple mostra o que faz realmente a do teu iPhone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снаружи никто не может увидеть, что приложение в App Store собрано именно из этого кода. Но отчёт Apple показывает, что на самом деле делает приложение на вашем iPhone."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ззовні ніхто не може побачити, що застосунок в App Store зібрано саме з цього коду. Але звіт Apple показує, що насправді робить застосунок на вашому iPhone."
           }
         }
       }
@@ -14599,6 +15527,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не зараз"
+          }
+        }
+      }
+    },
+    "Nothing leaves this phone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts verlässt dieses iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada sale de este teléfono"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien ne quitte ce téléphone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente lascia questo telefono"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niets verlaat deze telefoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic nie opuszcza tego telefonu"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada sai deste telemóvel"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не покидает этот телефон"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ніщо не залишає цей телефон"
           }
         }
       }
@@ -15183,6 +16169,64 @@
         }
       }
     },
+    "Only if you switch it on. The times you are busy are kept, but no titles and no names.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur wenn du ihn einschaltest. Behalten werden die Zeiten, in denen du beschäftigt bist, aber keine Titel und keine Namen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo si lo activas. Se guardan las horas en que hay algo, pero ni títulos ni nombres."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seulement si vous l’activez. Les heures prises sont gardées, mais ni titres ni noms."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se lo attivi. Vengono conservati gli orari occupati, ma non i titoli né i nomi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen als je hem aanzet. De tijden waarop je bezet bent worden bewaard, maar geen titels en geen namen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tylko jeśli go włączysz. Zapisywane są zajęte godziny, ale nie tytuły ani nazwiska."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só se o ligares. Ficam guardadas as horas ocupadas, mas não os títulos nem os nomes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только если вы его включите. Сохраняется время, когда вы заняты, но не названия и не имена."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише якщо ви його ввімкнете. Зберігається час, коли ви зайняті, але не назви й не імена."
+          }
+        }
+      }
+    },
     "Open": {
       "localizations": {
         "de": {
@@ -15353,6 +16397,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрити перерву"
+          }
+        }
+      }
+    },
+    "Opens in your browser, in English.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet sich im Browser, auf Englisch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se abre en el navegador, en inglés."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’ouvre dans le navigateur, en anglais."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si apre nel browser, in inglese."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent in je browser, in het Engels."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otworzy się w przeglądarce, po angielsku."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre no navegador, em inglês."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откроется в браузере, на английском."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриється у браузері, англійською."
           }
         }
       }
@@ -15643,6 +16745,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Свинки хрюкають у такт."
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prywatność"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidade"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приватность"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приватність"
           }
         }
       }
@@ -16169,6 +17329,122 @@
         }
       }
     },
+    "Replace": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisci"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vervangen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastąp"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituir"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замінити"
+          }
+        }
+      }
+    },
+    "Replace your history?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf ersetzen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Reemplazar tu historial?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer votre historique ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituire la cronologia?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je geschiedenis vervangen?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastąpić historię?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituir o teu histórico?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить историю?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замінити історію?"
+          }
+        }
+      }
+    },
     "Reps": {
       "localizations": {
         "de": {
@@ -16401,6 +17677,64 @@
         }
       }
     },
+    "Restore from a copy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Kopie wiederherstellen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar desde una copia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer une copie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina da una copia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopie terugzetten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywróć z kopii"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar a partir de uma cópia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить из копии"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відновити з копії"
+          }
+        }
+      }
+    },
     "Ring in one minute": {
       "localizations": {
         "de": {
@@ -16517,6 +17851,64 @@
         }
       }
     },
+    "Save a copy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopie sichern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar una copia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer une copie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva una copia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopie bewaren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisz kopię"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar uma cópia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить копию"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберегти копію"
+          }
+        }
+      }
+    },
     "Schedule": {
       "localizations": {
         "de": {
@@ -16571,6 +17963,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Розклад"
+          }
+        }
+      }
+    },
+    "See the code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code ansehen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver el código"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir le code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi il codice"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekijk de code"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobacz kod"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver o código"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Посмотреть код"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переглянути код"
           }
         }
       }
@@ -19533,6 +20983,122 @@
         }
       }
     },
+    "The copy could not be saved. Try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kopie konnte nicht gesichert werden. Versuch es noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar la copia. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer la copie. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare la copia. Riprova."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De kopie kon niet worden bewaard. Probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zapisać kopii. Spróbuj ponownie."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível guardar a cópia. Tenta outra vez."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить копию. Попробуйте ещё раз."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося зберегти копію. Спробуйте ще раз."
+          }
+        }
+      }
+    },
+    "The copy is saved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kopie ist gesichert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia está guardada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copie est enregistrée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia è stata salvata."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De kopie is bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopia została zapisana."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cópia foi guardada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копия сохранена."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копію збережено."
+          }
+        }
+      }
+    },
     "The day counts": {
       "localizations": {
         "de": {
@@ -19997,6 +21563,122 @@
         }
       }
     },
+    "This copy is from a newer version of the app. Update the app first. Nothing was changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Kopie stammt aus einer neueren Version der App. Aktualisiere zuerst die App. Es wurde nichts geändert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta copia es de una versión más nueva de la app. Actualiza primero la app. No se ha cambiado nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette copie vient d’une version plus récente de l’app. Mettez d’abord l’app à jour. Rien n’a été modifié."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa copia viene da una versione più recente dell’app. Aggiorna prima l’app. Non è cambiato nulla."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze kopie komt uit een nieuwere versie van de app. Werk eerst de app bij. Er is niets veranderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta kopia pochodzi z nowszej wersji aplikacji. Najpierw zaktualizuj aplikację. Nic nie zmieniono."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cópia é de uma versão mais recente da app. Atualiza primeiro a app. Nada foi alterado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта копия из более новой версии приложения. Сначала обновите приложение. Ничего не изменилось."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця копія з новішої версії застосунку. Спершу оновіть застосунок. Нічого не змінилося."
+          }
+        }
+      }
+    },
+    "This file is not a copy from Untilup, or it is damaged. Nothing was changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist keine Kopie von Untilup oder sie ist beschädigt. Es wurde nichts geändert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo no es una copia de Untilup o está dañado. No se ha cambiado nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier n’est pas une copie d’Untilup, ou il est endommagé. Rien n’a été modifié."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file non è una copia di Untilup oppure è danneggiato. Non è cambiato nulla."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit bestand is geen kopie van Untilup of het is beschadigd. Er is niets veranderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten plik nie jest kopią z Untilup albo jest uszkodzony. Nic nie zmieniono."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ficheiro não é uma cópia do Untilup ou está danificado. Nada foi alterado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот файл не копия из Untilup, или он повреждён. Ничего не изменилось."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл не є копією з Untilup, або його пошкоджено. Нічого не змінилося."
+          }
+        }
+      }
+    },
     "This month": {
       "localizations": {
         "de": {
@@ -20051,6 +21733,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цей місяць"
+          }
+        }
+      }
+    },
+    "This version was built from commit %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Version wurde aus Commit %@ gebaut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versión se compiló a partir del commit %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version a été construite à partir du commit %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa versione è stata compilata dal commit %@."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze versie is gebouwd uit commit %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja została zbudowana z commita %@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versão foi compilada a partir do commit %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта версия собрана из коммита %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цю версію зібрано з коміту %@."
           }
         }
       }
@@ -20635,6 +22375,64 @@
         }
       }
     },
+    "Turn it on and do a break. Everything works as before.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte ihn ein und mach eine Pause. Alles geht wie vorher."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actívalo y haz una pausa. Todo funciona igual."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez-le et faites une pause. Tout marche comme avant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attivala e fai una pausa. Tutto funziona come prima."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet hem aan en doe een pauze. Alles werkt als voorheen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Włącz go i zrób przerwę. Wszystko działa jak wcześniej."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liga-o e faz uma pausa. Tudo funciona como antes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите его и сделайте перерыв. Всё работает как раньше."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкніть його й зробіть перерву. Усе працює як раніше."
+          }
+        }
+      }
+    },
     "Two permissions": {
       "localizations": {
         "de": {
@@ -21215,6 +23013,64 @@
         }
       }
     },
+    "What it uses": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was sie nutzt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué usa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu’elle utilise"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che cosa usa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat hij gebruikt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z czego korzysta"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que usa"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чем оно пользуется"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чим він користується"
+          }
+        }
+      }
+    },
     "When do you work?": {
       "localizations": {
         "de": {
@@ -21327,6 +23183,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Чи задзвонить він?"
+          }
+        }
+      }
+    },
+    "With Apple's report": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Bericht von Apple"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con el informe de Apple"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec le rapport d’Apple"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con il resoconto di Apple"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met het rapport van Apple"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W raporcie Apple"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com o relatório da Apple"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По отчёту Apple"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За звітом Apple"
           }
         }
       }
@@ -22111,6 +24025,122 @@
           "stringUnit": {
             "state": "translated",
             "value": "Будильники поставлено"
+          }
+        }
+      }
+    },
+    "Your history": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Verlauf"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu historial"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre historique"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua cronologia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je geschiedenis"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja historia"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu histórico"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша история"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша історія"
+          }
+        }
+      }
+    },
+    "Your history is back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Verlauf ist wieder da."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu historial ha vuelto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre historique est de retour."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua cronologia è tornata."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je geschiedenis is terug."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja historia wróciła."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu histórico está de volta."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История восстановлена."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Історію відновлено."
           }
         }
       }

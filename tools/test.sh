@@ -39,7 +39,8 @@ part loop 'iPhone Air' "-only-testing:$loop" "${skip[@]}" -only-testing:BreaksUI
 part screens 'iPhone 17e' -only-testing:BreaksUITests/ScreenAuditTests \
   -only-testing:BreaksUITests/LanguageTests -only-testing:BreaksUITests/BoarTests & pids+=($!)
 part edges 'iPhone 18 Pro' -only-testing:BreaksUITests/EdgeCaseTests -only-testing:BreaksUITests/WelcomeTests & pids+=($!)
-part fixes 'iPhone 18 Pro Max' -only-testing:BreaksUITests/FixesTests -only-testing:BreaksUITests/AwardTests -only-testing:BreaksUITests/FreezeTests & pids+=($!)
+part fixes 'iPhone 18 Pro Max' -only-testing:BreaksUITests/FixesTests -only-testing:BreaksUITests/AwardTests -only-testing:BreaksUITests/FreezeTests \
+  -only-testing:BreaksUITests/CopyTests & pids+=($!)
 failed=$core_failed
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
 grep -hE 'AUDIT|error:|failed \(|✘|Test run with' "$logs"/*.log | sort -u

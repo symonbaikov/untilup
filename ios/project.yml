@@ -64,6 +64,14 @@ targets:
         # It encrypts nothing and has no network. Saves the question at every upload.
         ITSAppUsesNonExemptEncryption: false
         AppGroup: $(APP_GROUP)
+        SourceCommit: $(SOURCE_COMMIT)
+        # The copy of the history a user can keep. Its own kind, so that only copies can be picked.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: app.untilup.history
+            UTTypeDescription: Untilup history
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [untilup]
     entitlements:
       path: Generated/App.entitlements
       properties:

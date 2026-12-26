@@ -59,6 +59,8 @@ struct SettingsView: View {
                     AlarmProofPanel(proof: model.proof, onTest: test)
                     Text("Permissions").type(.titleSm).accessibilityAddTraits(.isHeader)
                     PermissionCards(model: model, moves: schedule.moves)
+                    PrivacyPanel()
+                    HistoryPanel(model: model)
                 }
                 aboutPanel
                 #if DEBUG
