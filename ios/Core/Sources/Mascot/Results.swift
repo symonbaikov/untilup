@@ -284,7 +284,7 @@ extension Story {
         return s
     }
 
-    /// A record: the bar is higher than ever, and he is over it.
+    /// The bar is high, and he is over it.
     static func bar() -> Script {
         var s = Script(length: 3.8, still: 2.98)
         let leap = 0.72, air = 0.74, lands = leap + air, from = -96.0, far = 178.0, pans = 1.8, over = 2.5
@@ -683,6 +683,122 @@ extension Story {
             }
             all += burst(.ember, 22, at: hit, from: CGPoint(x: goal, y: 170), now: t, speed: 620, up: 1.25, fall: 640, lasts: 1.1, size: 1.2, area: CGSize(width: 24, height: 20), spread: 0.8, isBehind: true, salt: 14)
             all += burst(.spark, 22, at: hit, from: CGPoint(x: goal, y: 150), now: t, speed: 620, up: 1.1, fall: 520, lasts: 1, size: 1.25, area: CGSize(width: 30, height: 30), spread: 0.95, isBehind: true, salt: 27)
+            return all + cheer(at: lit, now: t)
+        }
+        return s
+    }
+
+    /// A record: the old ones hang over him like the bar of a high jump, one above the other. Now he flies.
+    static func record() -> Script {
+        var s = Script(length: 4.85, still: 2.9)
+        let blow = Story.record.blow!, leaves = 0.52, hit = blow.time, top = hit + 0.14, lands = 1.88, lit = Story.record.medalLands
+        // Head first, and 185 units is where his head is then.
+        let head = 185.0, bars = [(blow.first!, 290.0), (0.8, 630), (0.94, 1010), (hit, 1490)], high = 1395.0
+        let rise = Track([(leaves, 0)] + bars.map { ($0.0, $0.1 - head) } + [(top, high)])
+        // How far the picture goes up with him, and how high he is in it.
+        @Sendable func follow(_ y: Double) -> Double { y < 90 ? 0 : y - 90 - 57 * (1 - exp(-(y - 90) / 57)) }
+        let far = follow(high), near = high - far
+        @Sendable func lift(_ t: Double) -> Double {
+            if t <= top { return follow(rise.value(at: t)) }
+            return far * (1 - pow(min(1, (t - top) / (lands - top)), 1.7))
+        }
+        func height(_ t: Double) -> Double {
+            if t <= top { return rise.value(at: t) - follow(rise.value(at: t)) }
+            return near * (1 - pow(min(1, max(0, 1 - (lands - t) / 0.26)), 2))
+        }
+        s.move(.edge, [(0, -1), (0.3, 0)], flying: false)
+        s.gallop(0, 0.32, beat: 5, strength: 1.1)
+        s.move(.y, (0...90).map { i in
+            let t = leaves + (lands - leaves) * Double(i) / 90
+            return (t, height(t))
+        }, flying: false)
+        // Up there, that is where he wants to go.
+        s.move(.crouch, [(0.26, 0), (leaves - 0.05, 19), (leaves + 0.04, 0)])
+        s.move(.squash, [(0.26, 0), (leaves - 0.05, 0.17), (leaves + 0.07, -0.16), (hit, -0.1), (top, 0)])
+        s.move(.nod, [(0.24, 0), (0.4, -20), (leaves, -20), (leaves + 0.1, 0)])
+        s.move(.lookY, [(0.24, 0), (0.34, -8), (leaves, -8), (leaves + 0.1, 0)])
+        s.move(.mood, [(0.3, 0), (0.4, -0.7), (hit, -0.7), (hit + 0.08, 0)])
+        s.move(.flame, [(0.26, 0), (leaves - 0.04, -0.3), (leaves + 0.08, 0.6), (hit, 0.6), (top + 0.1, 0.1), (lands, 0)])
+        s.move(.wind, [(leaves, 0), (leaves + 0.1, -48), (hit, -48), (top + 0.1, 0), (top + 0.3, 30), (lands - 0.03, 34), (lands + 0.16, 0)])
+        s.move(.glow, [(0.3, 0), (leaves, 0.8), (hit, 1), (lands, 0)])
+        // Then over himself, and down on his feet.
+        s.move(.spin, [(leaves - 0.02, 0), (leaves + 0.1, -74), (hit, -76), (top + 0.04, -132), (lands - 0.14, -360), (lands - 0.14, 0)])
+        for (i, x, y) in [(0, -30.0, 0.0), (1, 34, 26), (2, -34, 4), (3, 40, 34)] {
+            s.move(.footX(i), [(leaves, 0), (leaves + 0.1, x), (hit, x), (top + 0.1, -x * 0.3), (lands - 0.14, x * 0.4), (lands, 0)])
+            s.move(.footY(i), [(leaves, 0), (leaves + 0.1, y), (hit, y), (top + 0.1, 20), (lands - 0.14, 6), (lands - 0.02, 0)])
+        }
+        s.move(.eyes, [(top, 0), (top + 0.08, -1), (lands - 0.2, -1), (lands - 0.12, 0)])
+        s.move(.mouth, [(top, 0), (top + 0.1, 0.9), (lands - 0.05, 0.7), (lands + 0.03, 0)])
+        s.move(.squash, [(lands - 0.05, 0), (lands + 0.05, 0.26), (lands + 0.2, 0)])
+        s.move(.crouch, [(lands - 0.02, 0), (lands + 0.06, 17), (lands + 0.22, 3), (lit + 0.1, 0)])
+        s.move(.lookY, [(lands + 0.1, 0), (lands + 0.2, -8), (lit + 0.2, -8), (lit + 0.7, 0)])
+        hero(&s, lit: lit)
+        s.props = { t, pose, reach in
+            let up = lift(t), him = 140 - pose[.y], pace = ramp(t, leaves, leaves + 0.12) * (1 - ramp(t, hit, top))
+            var all = [Prop(kind: .rails, at: CGPoint(x: 120, y: floor + up), isBehind: true)]
+            // Air and clouds go by.
+            all += (0..<10).map { i in
+                let long = 760.0, y = -420 + (up * 1.25 + long * 5 * chance(i, 4)).truncatingRemainder(dividingBy: long)
+                return Prop(kind: .streak, at: CGPoint(x: -150 + 540 * chance(i, 5), y: y), size: 0.7 + 0.6 * chance(i, 6), turn: -90, opacity: max(0.02, 0.5 * pace), isBehind: true)
+            }
+            all += [(20.0, 800.0, 7.0), (250, 1080, 8), (60, 1400, 6)].compactMap { x, at, size in
+                let y = floor - at + up * 1.15
+                guard y > -460, y < 420 else { return nil }
+                return Prop(kind: .mist, at: CGPoint(x: x, y: y), size: size, opacity: 0.3, isBehind: true)
+            }
+            // The fire he rides on.
+            if t < hit + 0.12 {
+                let seen = t < leaves ? 0.02 : ramp(t, leaves, leaves + 0.08) * (1 - ramp(t, hit, hit + 0.12))
+                all.append(Prop(kind: .comet, at: CGPoint(x: 108, y: him + 22), size: 0.8 + 0.04 * sin(t * 70), turn: -90, opacity: max(0.012, seen), isBehind: true))
+                all += (0..<24).compactMap { i in
+                    let life = 0.24 + 0.16 * chance(i, 2), age = (t + chance(i, 7)).truncatingRemainder(dividingBy: life), born = t - age
+                    guard born > leaves + 0.04, born < hit else { return nil }
+                    return Prop(kind: i % 4 == 0 ? .spark : .ember, at: CGPoint(x: 116 + 100 * (chance(i, 3) - 0.5), y: him + 60 + 1300 * age), size: (0.7 + 0.9 * chance(i, 5)) * (1 - ramp(age, life * 0.3, life)), isBehind: true)
+                }
+            }
+            // The old records.
+            for (k, (time, at)) in bars.enumerated() {
+                let isLast = k == bars.count - 1, y = floor - at + up, age = t - time
+                if age < 0 {
+                    // The gold one is drawn once, before it comes into sight.
+                    let hidden = isLast && y < -520
+                    for side in [-1.0, 1] {
+                        all.append(Prop(kind: isLast ? .goldBeam : .beam, at: CGPoint(x: 120 + 66 * side, y: hidden ? 0 : y), width: -side, opacity: hidden ? 0.012 : 1, isBehind: true))
+                    }
+                    continue
+                }
+                if !isLast, age < 0.7 {
+                    for side in [-1.0, 1] {
+                        all.append(Prop(kind: .beam, at: CGPoint(x: 120 + side * (66 + 420 * age), y: y - 620 * age + 900 * age * age), turn: side * 620 * age, width: -side, opacity: 1 - ramp(age, 0.4, 0.7)))
+                    }
+                }
+                if age < 0.45 {
+                    let u = age / 0.45
+                    all.append(Prop(kind: .shock, at: CGPoint(x: 120, y: y), size: 0.4 + (isLast ? 5 : 2.8) * (1 - (1 - u) * (1 - u)), opacity: (1 - u) * 0.9, isBehind: true))
+                }
+                // Up there, where the ground is far, and then into the picture.
+                all += burst(.spark, isLast ? 26 : 10, at: time, from: CGPoint(x: 120, y: floor - at), now: t, speed: isLast ? 640 : 460, up: 0.9, fall: 620, lasts: isLast ? 1.1 : 0.5, size: 1.25, area: CGSize(width: 60, height: 8), spread: 1.1, isBehind: k % 2 == 0, salt: 7 + 10 * k).map { var one = $0; one.at.y += up; return one }
+            }
+            // What is left of the last one comes down after him, left and right.
+            for (side, rests) in [(-1.0, lands + 0.12), (1, lands + 0.23)] where t >= hit {
+                let u = min(1, (t - hit) / (rests - hit)), after = t - rests
+                let hop = after > 0 && after < 0.24 ? 26 * sin(.pi * after / 0.24) : 0, shakes = after > 0 ? 5 * exp(-8 * after) * sin(after * 40) : 0
+                let y = -110 - 190 * 4 * u * (1 - u) * (1 - u) + (floor + 103) * u * u
+                all.append(Prop(kind: .goldBeam, at: CGPoint(x: 120 + side * (66 + 100 * u), y: y - hop), turn: side * (720 * u * (2 - u) - 720 + 5 * (1 - u)) + shakes, width: -side, isBehind: side < 0 || u < 1))
+                all += burst(.spark, 7, at: rests, from: CGPoint(x: 120 + side * 166, y: floor - 4), now: t, speed: 260, up: 0.9, lasts: 0.5, size: 0.9, area: CGSize(width: 40, height: 2), isBehind: true, salt: 61)
+            }
+            all += burst(.ember, 20, at: hit, from: CGPoint(x: 120, y: -110), now: t, speed: 560, up: 0.8, fall: 640, lasts: 1, size: 1.2, area: CGSize(width: 60, height: 10), spread: 1.1, isBehind: true, salt: 54)
+            // Off, and down again.
+            for side in [-1.0, 1] {
+                all += puffs(7, at: leaves, over: 0.1, now: t, side: 3.2 * side, size: 1.6) { _ in CGPoint(x: 116 + 40 * side, y: floor) }.map { var one = $0; one.at.y += up; return one }
+                all += puffs(8, at: lands, over: 0.1, now: t, side: 3.2 * side, size: 1.7) { _ in CGPoint(x: 108 + 56 * side, y: floor) }
+            }
+            // It goes on below, but not with a straight edge.
+            all.append(Prop(kind: .fade, at: CGPoint(x: 120, y: floor + 14)))
+            if t > lands, t < lands + 0.5 {
+                let u = (t - lands) / 0.5
+                all.append(Prop(kind: .shock, at: CGPoint(x: 110, y: floor), size: 0.3 + 3.4 * (1 - (1 - u) * (1 - u)), opacity: (1 - u) * 0.8, isBehind: true))
+            }
             return all + cheer(at: lit, now: t)
         }
         return s

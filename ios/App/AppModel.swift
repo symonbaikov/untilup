@@ -79,7 +79,7 @@ final class AppModel {
             calendar = PretendBusyTimes()
             steps = PretendSteps()
             refresh()
-            if [.mission, .bolt, .both, .medal, .climb, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
+            if [.mission, .bolt, .both, .medal, .climb, .record, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
             if demo == .early { Task { await beginEarly() } }
             if demo == .passed { useMeetingPass() }
             offersPractice = demo == .practice

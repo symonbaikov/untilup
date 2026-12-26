@@ -23,7 +23,9 @@ enum Demo: String {
     case walkRing, walk, walked
     /// The phone counts only a few steps, may not count, or was locked the whole time.
     case walkStill, walkDenied, walkAway
-    /// The same, and with this walk it is ten kilometres.
+    /// One break a day for twelve days, and this is the second one today.
+    case record
+    /// As `walkAway`, and with this walk it is ten kilometres.
     case distance
     /// As the last one, and the phone does not say how many steps there were.
     case walkUnknown
@@ -81,7 +83,7 @@ enum Demo: String {
 
     /// A break is on, or its alarm rings.
     private var rings: Bool {
-        [.ringing, .ring, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .abandoned,
+        [.ringing, .ring, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .record, .abandoned,
          .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown].contains(self)
     }
 
@@ -165,6 +167,7 @@ enum Demo: String {
             let days = UserDefaults.standard.integer(forKey: "days")
             try fill(days: days == 0 ? 2 : days, breaks: 4, early, store, calendar)
         case .medal: try fill(days: 3, breaks: 3, schedule, store, calendar)  // 90 reps
+        case .record: try fill(days: 12, breaks: 1, schedule, store, calendar)
         case .distance: try fill(days: 71, breaks: 2, schedule, store, calendar)  // 14,200 steps, ten kilometres have 14,286
         case .climb: try fill(days: 41, breaks: 2, schedule, store, calendar)  // 820 squats, the Eiffel Tower has 825
         // Two clean weeks and this one so far.
@@ -185,8 +188,8 @@ enum Demo: String {
         if UserDefaults.standard.bool(forKey: "noboar") { try store.setHidesBoar(true) }
         // The ice is in the way of all other pictures.
         if self != .iced { try store.setFreezesShown(upTo: Date.now.dayNumber) }
-        if self == .finished {
-            let time = calendar.startOfDay(for: .now).addingTimeInterval(1205)
+        if [.finished, .record].contains(self) {
+            let time = calendar.startOfDay(for: .now).addingTimeInterval(Double(slots[0].minute * 60 + 5))
             if case .ringing(let id, _) = try store.recordContact(alarmID: slots[0].id, now: time) {
                 _ = try store.saveReps(id, .squats, done: 10, now: time.addingTimeInterval(30))
             }
@@ -529,7 +532,7 @@ private struct MedalBench: View {
                 AppButton("rock", fill: true) { play(.rock) }
                 AppButton("peak", fill: true) { play(.peak) }
                 AppButton("road", fill: true) { play(.road) }
-                AppButton("bar", kind: .secondary, fill: true) { play(.bar) }
+                AppButton("record", fill: true) { play(.record) }
                 AppButton("rekindle", kind: .secondary, fill: true) { play(.rekindle) }
             }
             .padding(Space.lg)

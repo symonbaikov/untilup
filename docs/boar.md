@@ -9,7 +9,7 @@ He is glad about a break when it is done. A hundred small stories of two to four
 | a new medal for height | `peak` | runs up a mountain, through the clouds, and leaps to the top. A spark of his mane lights a large fire there, the medal flies out of it, and far mountains answer with fires of their own. See [below](#a-new-medal) |
 | a new medal for distance | `road` | races along a road at night, faster than his own fire, and brakes with all four hooves in front of a golden stone. The fire comes after him, runs under him into the stone, and the medal flies out. See [below](#a-new-medal) |
 | any other new medal | `meteor` | falls from the sky with fire behind him; the medal flies out of the hole, and his mane blows like a cape. See [below](#a-new-medal) |
-| nothing but a record, best day or week | `bar` | he clears a high bar, looks back, it stayed up |
+| nothing but a record, best day or week | `record` | the old records hang over him like the bar of a high jump, one above the other: he flies up through all of them, and the medal comes out of the golden one. He falls back, over himself and on his feet. See [below](#a-new-medal) |
 | nothing but back after a pause | `rekindle` | the flame is small; a deep breath, a shake, and it is up again. No reproach |
 | the tenth bolt made a freeze | `snow` | a snowflake sits down on his nose, he sneezes snow |
 | 5, 10, 20, 30, 50, 75, 100 days, then every 50, and 365 | `rocket` | shakes, roars, off the screen and down again |

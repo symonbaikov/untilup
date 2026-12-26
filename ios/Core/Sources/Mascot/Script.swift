@@ -38,6 +38,12 @@ public struct Prop: Equatable, Sendable {
         /// Hot lines on the road, 100 units to the left of `at`, times `width`.
         case skid
         case streak, moon
+        /// Half a bar, the left one, with its broken end at the right. With `width` -1 the right one. The gold one is the record.
+        case beam, goldBeam
+        /// What they lie on, higher than the sky. `at` is the middle of its foot.
+        case rails
+        /// Everything drawn before it is gone 60 units further down.
+        case fade
     }
 
     public var kind: Kind

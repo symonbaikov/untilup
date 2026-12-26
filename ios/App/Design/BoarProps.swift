@@ -142,6 +142,30 @@ extension GraphicsContext {
         case .skid:
             c.fill(Path(CGRect(x: -100, y: -3, width: 100, height: 6)), with: .linearGradient(
                 Gradient(colors: [BoarColor.flame.opacity(0.35), BoarColor.flame, BoarColor.glow]), startPoint: CGPoint(x: -100, y: 0), endPoint: .zero))
+        case .beam, .goldBeam:
+            let isGold = prop.kind == .goldBeam
+            var p = Path()
+            p.addLines([CGPoint(x: -88, y: -8), CGPoint(x: 70, y: -8), CGPoint(x: 64, y: -3), CGPoint(x: 75, y: 0), CGPoint(x: 66, y: 4), CGPoint(x: 73, y: 8), CGPoint(x: -88, y: 8)])
+            p.closeSubpath()
+            if isGold {
+                c.fill(Path(ellipseIn: CGRect(x: -95, y: -34, width: 190, height: 68)), with: .radialGradient(
+                    Gradient(colors: [BoarColor.glow.opacity(0.4), BoarColor.glow.opacity(0)]), center: .zero, startRadius: 6, endRadius: 80))
+            }
+            // The stripes go on from one half to the other.
+            let light = isGold ? BoarColor.glow : BoarColor.tusk, dark = isGold ? BoarColor.ember : BoarColor.flame, isLeft = prop.width > 0
+            c.fill(p, with: .color(isLeft ? light : dark))
+            var inside = c
+            inside.clip(to: p)
+            for x in stride(from: -84.0, to: 75, by: 50) {
+                inside.fill(Path(CGRect(x: x, y: -8, width: 25, height: 16)), with: .color(isLeft ? dark : light))
+            }
+            inside.fill(Path(CGRect(x: -88, y: -8, width: 163, height: 4)), with: .color(BoarColor.tusk.opacity(0.35)))
+        case .rails:
+            rails(c)
+        case .fade:
+            c.blendMode = .destinationOut
+            c.fill(Path(CGRect(x: -900, y: 0, width: 1800, height: 400)), with: .linearGradient(
+                Gradient(colors: [.black.opacity(0), .black]), startPoint: .zero, endPoint: CGPoint(x: 0, y: 60)))
         case .streak:
             c.fill(Path(roundedRect: CGRect(x: -90, y: -2, width: 180, height: 4), cornerRadius: 2), with: .linearGradient(
                 Gradient(colors: [BoarColor.cream, BoarColor.cream.opacity(0)]), startPoint: CGPoint(x: -90, y: 0), endPoint: CGPoint(x: 90, y: 0)))
@@ -224,6 +248,21 @@ extension GraphicsContext {
             c.blendMode = .destinationOut
             c.fill(Path(CGRect(x: -2600, y: ends - 62, width: 4000, height: 2600)), with: .linearGradient(
                 Gradient(colors: [.black.opacity(0), .black]), startPoint: CGPoint(x: 0, y: ends - 62), endPoint: CGPoint(x: 0, y: ends)))
+        }
+    }
+
+    private func rails(_ c: GraphicsContext) {
+        let high = 1660.0
+        c.fill(Path(roundedRect: CGRect(x: -196, y: -5, width: 392, height: 15), cornerRadius: 5), with: .color(BoarColor.ridge))
+        c.fill(Path(roundedRect: CGRect(x: -196, y: -5, width: 392, height: 4), cornerRadius: 2), with: .color(BoarColor.iron.opacity(0.7)))
+        for side in [-1.0, 1] {
+            c.fill(Path(CGRect(x: 158 * side - 5, y: -high, width: 10, height: high)), with: .color(BoarColor.ridge))
+            var steps = Path()
+            for y in stride(from: 40.0, to: high, by: 40) {
+                let long = y.truncatingRemainder(dividingBy: 200) == 0 ? 20.0 : 10
+                steps.addRect(CGRect(x: side > 0 ? 163 : -163 - long, y: -y - 2, width: long, height: 4))
+            }
+            c.fill(steps, with: .color(BoarColor.ridge))
         }
     }
 

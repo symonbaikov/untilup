@@ -37,7 +37,7 @@ extension Story {
             case .other: .meteor
             }
         }
-        else if moment.isRecord { .bar }
+        else if moment.isRecord { .record }
         else if moment.isBack { .rekindle }
         else if moment.hasFreeze { .snow }
         else if let days = moment.newStreak, Self.isRound(days) { .rocket }
@@ -60,7 +60,7 @@ extension Story {
 
     /// Squats: down and up, jumps, and keeping his balance on two legs or on something that rolls.
     static let legs: [Story] = [
-        .squat, .upright, .log, .planes, .pump,
+        .squat, .upright, .log, .planes, .pump, .bar,
         .header, .trampoline, .circus, .rope, .puddle, .seesaw, .mushroom, .frog, .pogo, .unicycle, .surf, .dance, .cannon,
     ]
 

@@ -6,7 +6,7 @@ public enum Story: String, CaseIterable, Sendable {
     // Which goes with which exercise: Casting.swift.
     case dash, squat, pushup, chase
     // For something special, `trot` aside.
-    case trot, lift, rekindle, bolt, perfect, snow, rocket, bar, meteor, rock, peak, road
+    case trot, lift, rekindle, bolt, perfect, snow, rocket, bar, meteor, rock, peak, road, record
     // The others.
     case header, balloon, butterfly, apple, bush, puddle, glass, afar, roll, backrub
     case tailchase, dance, skate, trampoline, circus, wake, papers, juggle, star, rope
@@ -33,7 +33,7 @@ public enum Story: String, CaseIterable, Sendable {
         case .rock: 2.28
         case .peak: 2.75
         case .road: 2.75
-        case .bar: 2.75
+        case .record: 2.2
         case .rekindle: 1.86
         default: 0.8
         }
@@ -55,6 +55,7 @@ public enum Story: String, CaseIterable, Sendable {
         case .rock: Blow(time: 1.6, x: 0.69, y: 0.5, first: 0.5)
         case .peak: Blow(time: 2.04, x: 0.59, y: 0.4, first: 1.55)
         case .road: Blow(time: 2.12, x: 0.47, y: 0.25, first: 1.72)
+        case .record: Blow(time: 1.14, x: 0, y: 1.38, first: 0.66)
         default: nil
         }
     }
@@ -100,6 +101,7 @@ public enum Story: String, CaseIterable, Sendable {
         case .rock: Self.rock()
         case .peak: Self.peak()
         case .road: Self.road()
+        case .record: Self.record()
         case .header: Self.header()
         case .balloon: Self.balloon()
         case .butterfly: Self.butterfly()
