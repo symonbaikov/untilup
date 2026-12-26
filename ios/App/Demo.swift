@@ -14,6 +14,8 @@ enum Demo: String {
     /// The very first start. `setup` and the next two begin after the welcome.
     case welcome
     case setup, setupDenied, permissions, today, noneLeft, rest, denied, lost, streak, history
+    /// Ten push-ups, the last four of them slow.
+    case tired
     case ringing, ring, mission, both, pushupsFirst, passed, noPass, early, medal, climb, resume
     // Things that go wrong, for the tests.
     case refused, broken, abandoned, noCamera, frozen, almost
@@ -85,7 +87,7 @@ enum Demo: String {
 
     /// A break is on, or its alarm rings.
     private var rings: Bool {
-        [.ringing, .ring, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .record, .week, .abandoned,
+        [.ringing, .ring, .tired, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .record, .week, .abandoned,
          .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown].contains(self)
     }
 
@@ -157,7 +159,7 @@ enum Demo: String {
         let schedule = [.bolt, .week].contains(self) ? Schedule(workDays: self == .week ? WorkDays(mask: 1 << today)! : .everyDay, startMinute: max(20, minute), endMinute: max(21, minute + 1), interval: 20) : Schedule(
             workDays: self == .rest ? WorkDays(mask: 127 & ~(1 << today))! : .everyDay,
             startMinute: first, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1440, interval: 20,
-            mission: [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
+            mission: self == .tired ? .pushups : [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
             squatReps: self == .five ? 5 : 10, pushupReps: self == .turns ? 5 : 10)
 
         switch self {
@@ -448,7 +450,15 @@ struct ScriptedReps: PoseSource {
             if time < change + 3 { return PoseFrame(time: time, joints: [:]) }
             return pushupsFirst ? Self.squat(time, from: change + 3) : Self.pushup(time, from: change + 3)
         }
-        return pushupsFirst ? Self.pushup(time, from: 0) : Self.squat(time)
+        return pushupsFirst ? Self.pushup(time, from: 0, isTired: demo == .tired) : Self.squat(time)
+    }
+
+    /// The seventh is slow, and those after it, too: 0.75 s down and 2.4 s up.
+    private static func tired(_ time: Double) -> Double {
+        let easy = 1 + 6 * 1.5
+        guard time > easy else { return low(time) }
+        let t = (time - easy).truncatingRemainder(dividingBy: 3.15)
+        return t < 0.75 ? (1 - cos(t / 0.75 * .pi)) / 2 : (1 + cos((t - 0.75) / 2.4 * .pi)) / 2
     }
 
     private static func low(_ time: Double) -> Double {
@@ -473,8 +483,8 @@ struct ScriptedReps: PoseSource {
         return PoseFrame(time: time, joints: joints)
     }
 
-    private static func pushup(_ time: Double, from start: Double) -> PoseFrame {
-        let low = low(time - start), drop = 0.15 * low
+    private static func pushup(_ time: Double, from start: Double, isTired: Bool = false) -> PoseFrame {
+        let low = isTired ? tired(time) : low(time - start), drop = 0.15 * low
         var joints: [JointName: Joint] = [.nose: joint(0, 0.47 + drop)]
         for (side, names) in sides {
             joints[names.shoulder] = joint(0.09 * side, 0.50 + drop)

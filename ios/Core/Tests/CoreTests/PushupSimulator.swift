@@ -31,6 +31,12 @@ struct PushupSimulator {
         }
     }
 
+    /// How low at each frame, 0 to 1.
+    func frames(lows: [Double]) -> [PoseFrame] {
+        var random = SeededRandom(state: seed)
+        return lows.enumerated().map { frame(at: Double($0) / 30, low: $1, &random) }
+    }
+
     private func frame(at time: Double, low: Double, _ random: inout SeededRandom) -> PoseFrame {
         let h = 0.56 - descent * low
         let out = max(0, 0.29 * 0.29 - h * h / 4).squareRoot() * 0.7

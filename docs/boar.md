@@ -25,7 +25,7 @@ He is glad about a break when it is done. A hundred small stories of two to four
 
 - The result and the button are there at once. Nobody waits or taps for him.
 - He is never sad, angry or disappointed, and never appears because somebody did not move. No notification comes from him.
-- Never on the alarm, during a set, or after a break that was passed. One boar on a screen. In the widgets he is gone while a break rings.
+- Never on the alarm, or after a break that was passed. During a set only [to help](#when-a-set-gets-hard). One boar on a screen. In the widgets he is gone while a break rings.
 - With streaks hidden: no `snow`, `rocket` and `bolt`, and `rekindle` only with its medal. His mane is higher with each day in a row, by a third at most.
 - With Reduce Motion he stands still. VoiceOver reads the title, not him.
 - Settings, "Show the boar", brings a plain check back.
@@ -38,9 +38,24 @@ It is rare, so it is loud: night, a blow, light, the medal of metal over him, a 
 - After a meeting pass a medal stands in the panel, without a scene and without a sound.
 - Of several medals one is large (`Award.largest`), the others stand below it. The large one decides which scene it is.
 - One clock for the boar, the medal, both sounds and the knock in the hand. It starts when the medal is ready to be drawn.
-- The sound keeps to silent mode and lets other music play on. "Sound with a new medal" in Settings switches it off. The phone still vibrates.
+- The sound keeps to silent mode and lets other music play on. "Sounds with medals and in a set" in Settings switches it off. The phone still vibrates.
 - With the boar hidden the medal comes alone. With Reduce Motion everything is there at once, with the fanfare only.
 - He wears no cape and no mask. His mane does it.
+
+## When a set gets hard
+
+The last push-ups are the ones that count, and the ones people give up. Then he comes, stands on the lower edge of the picture and does them along: as low as
+the person is, at every moment, eyes shut when it is hard. `Support.swift` draws him, `Effort.swift` in `Core` decides.
+
+- Hard means: the way up takes one and a half times as long as in the first three push-ups of the same set, or the next one comes after a rest twice as
+  long, and a little more in both cases. Everybody is compared with themselves, nobody with a norm.
+- Only near the end, with the last third to do: from two push-ups left to five. Once in a break, not at every rep.
+- He never comes because somebody stops. The way up has to be under way, or the next push-up begun. After eight seconds without one he goes.
+- He counts nothing. The counter, the figure, the time and the way out stay as they are, and stay free.
+- The app says "Almost there", not he. He oinks when he comes and once with each push-up after that, by the rules for the sounds of a medal.
+- With the last push-up the set is over at once, as always.
+- Text at the largest sizes needs the room: the words come alone. With Reduce Motion he stands still.
+- How hard it was is not kept. In a debug build the seconds of each push-up are in the log of the app, to find the right numbers.
 
 ## In the widgets
 

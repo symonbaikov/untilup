@@ -189,6 +189,39 @@ struct CameraGuidance: View {
     }
 }
 
+/// The end of a set is hard: the boar does it along, on the upper edge of a line of words.
+struct SupportCard: View {
+    struct Visit: Equatable {
+        /// On the clock of the screen.
+        let start: Double
+        var leaves: Double?
+    }
+
+    let visit: Visit
+    let isLast: Bool
+    let low: Double
+    let strain: Double
+    let mane: Double
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Large text needs the room.
+            if !textSize.isAccessibilitySize {
+                BoarSupport(low: low, strain: strain, mane: mane, start: visit.start, leaves: visit.leaves)
+                    .padding(.horizontal, -Space.md)
+                    .padding(.bottom, -Boar.sole * Size.boarSmall / Boar.square)
+                    .zIndex(1)
+            }
+            Text(isLast ? "Last one. You've got this." : "Almost there. You've got this.")
+                .type(.bodyStrong)
+                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center)
+                .cameraPanel(radius: Radius.md)
+        }
+    }
+}
+
 /// Lines up with an aspect-fill preview of the same 9:16 frame. Decorative:
 /// `CameraGuidance` says the same in words.
 struct SkeletonOverlay: View {

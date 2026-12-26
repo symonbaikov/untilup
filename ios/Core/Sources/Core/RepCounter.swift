@@ -45,6 +45,11 @@ public struct RepCounter: Sendable {
         }
     }
 
+    /// When the way up of this rep began. Push-ups only.
+    public var risingSince: Double? {
+        if case .pushups(let c) = engine { c.risingSince } else { nil }
+    }
+
     /// Steady enough to read and to speak: a problem has to last before it shows,
     /// so one bad frame or the bottom of a rep does not flash a message.
     public var guidance: Guidance { steady.guidance }

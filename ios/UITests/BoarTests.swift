@@ -20,6 +20,34 @@ final class BoarTests: XCTestCase {
         XCTAssert(app.buttons["Back to Today"].isHittable, line: line)
     }
 
+    private var help: XCUIElement { app.staticTexts["Almost there. You've got this."] }
+
+    /// Ten push-ups, the last four of them slow.
+    func testHeHelpsWithTheLastHardPushups() throws {
+        launch("tired")
+        XCTAssert(app.staticTexts["6 of 10"].waitForExistence(timeout: 30))
+        XCTAssertFalse(help.exists, "too early")
+        XCTAssert(help.waitForExistence(timeout: 10), "he did not come")
+        // Whoever wants out can go at any moment.
+        XCTAssert(app.buttons["Stop and skip"].isHittable)
+        XCTAssert(app.staticTexts["Last one. You've got this."].waitForExistence(timeout: 15))
+        seesStory("done-meteor")
+        XCTAssert(app.staticTexts["10 push-ups logged"].exists)
+    }
+
+    func testHeStaysAwayFromAnEasySetAndWhenHidden() {
+        for more in [["-demo", "pushupsFirst"], ["-demo", "tired", "-noboar", "YES"]] {
+            app.launchArguments = more
+            app.launch()
+            let start = app.buttons["Start the set"]
+            if start.waitForExistence(timeout: 3) { start.tap() }
+            let end = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'done'")).firstMatch
+            let last = Date.now.addingTimeInterval(60)
+            while !end.exists, Date.now < last { XCTAssertFalse(help.exists, more[1]) }
+            XCTAssert(end.exists, "no end: \(more[1])")
+        }
+    }
+
     func testAFreezeBringsTheSnow() {
         launch("bolt", "-days", "4")
         seesStory("done-snow")

@@ -25,10 +25,22 @@ extension XCUIApplication {
         Thread.sleep(forTimeInterval: 6)
     }
 
-    @MainActor func audit(_ name: String) throws {
+    /// Until two pictures are the same: a page that was swiped runs on for a while.
+    @MainActor func waitUntilStill() {
+        let end = Date.now.addingTimeInterval(15)
+        var last = screenshot().pngRepresentation, same = 0
+        while same < 2, Date.now < end {
+            Thread.sleep(forTimeInterval: 0.5)
+            let now = screenshot().pngRepresentation
+            same = now == last ? same + 1 : 0
+            last = now
+        }
+    }
+
+    @MainActor func audit(_ name: String, for types: XCUIAccessibilityAuditType = .all) throws {
         let titles = ["When do you work?", "Two permissions", "Back to your meeting", "Set finished", "Time off", "Walk finished", "Take a walk",
             "An alarm for your breaks", "Your alarms are set"]
-        try performAccessibilityAudit { issue in
+        try performAccessibilityAudit(for: types) { issue in
             // Inactive controls are exempt from contrast rules.
             if issue.auditType == .contrast, issue.element?.isEnabled == false { return true }
             // A widget cannot grow with the text: its words get smaller instead, on a picture (screenshots, 2026-12-25).

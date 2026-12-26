@@ -53,7 +53,7 @@ What nobody can see from outside is that the copy in the App Store was made from
   <img src="docs/pictures/widgets.png" width="100%" alt="The small widget at four times of a day: the boar on a wave, on a swing at sunset, at a camp fire, and fishing for stars from the moon">
 
 - Medals, a calendar, and a look back at the year. The history can be saved as a file and put back.
-- A small fire boar who is glad about your breaks. He can be switched off.
+- A small fire boar who is glad about your breaks. When the last push-ups get hard, he comes and does them with you. He can be switched off.
 - Ten languages: English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese, Dutch, Polish.
 
 How a day, a streak or a hold is counted is written down in [docs/rules.md](docs/rules.md).
@@ -93,7 +93,7 @@ Copyright © 2026 Symon Baikov.
 The code is free software under the [GNU General Public License, version 3 only](LICENSE): you may use, read, change and share it, and whoever shares
 a changed version has to share its code under the same licence. It comes without any warranty.
 
-**The name Untilup, the bolt icon, the drawing of the boar, the sound of the pigs and the sounds of a new medal are not part of that.** See [ARTWORK.md](ARTWORK.md).
+**The name Untilup, the bolt icon, the drawing of the boar, the sound of the pigs and the sounds of a new medal and a hard set are not part of that.** See [ARTWORK.md](ARTWORK.md).
 
 Others' work in the app: [GRDB](https://github.com/groue/GRDB.swift) by Gwendal Roué (MIT) and the font
 [Manrope](https://fonts.google.com/specimen/Manrope) ([Open Font License](licenses/Manrope-OFL.txt)).

@@ -31,6 +31,15 @@ public struct SetCounter: Sendable {
         }
     }
 
+    /// The push-up that is under way: how low, 0 at the top and 1 low enough to count, and since when it goes up again.
+    /// nil while something else is done, or nobody can say.
+    public var pushup: (isDown: Bool, depth: Double, risingSince: Double?)? {
+        switch engine {
+        case .one(let c): c.exercise == .pushups ? (c.isDown, c.depth, c.risingSince) : nil
+        case .both(let c): c.doing == .pushups ? (c.pushups.isDown, c.pushups.depth, c.pushups.risingSince) : nil
+        }
+    }
+
     public var guidance: Guidance {
         switch engine {
         case .one(let c): c.guidance

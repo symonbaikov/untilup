@@ -1,4 +1,6 @@
 import Core
+import Mascot
+import QuartzCore
 import SwiftUI
 
 /// The set. The camera counts. The set survives leaving the app: reps are saved as they come.
@@ -22,6 +24,12 @@ struct MissionView: View {
     @State private var offersHand = false
     /// The user counts, the camera only shows.
     @State private var byHand = false
+    @State private var effort = Effort()
+    /// The boar helps once in a break, when the last push-ups get hard.
+    @State private var visit: SupportCard.Visit?
+    @State private var hasHelped = false
+    @State private var lastRep = Date.now
+    @State private var sound = SetSound()
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var textSize
@@ -69,10 +77,19 @@ struct MissionView: View {
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                if let visit, !byHand {
+                    SupportCard(
+                        visit: visit, isLast: record.target(.pushups) - record.done(.pushups) == 1,
+                        low: counter?.pushup?.depth ?? 0, strain: effort.isHard ? 1 : counter?.pushup?.isDown == true ? 0.4 : 0, mane: model.mane)
+                        .transition(.opacity)
+                }
                 BreakExits(model: model, record: record, onCamera: true)
             }
             .padding(Space.md)
+            .animation(.easeOut(duration: Motion.base), value: visit == nil)
         }
+        .onDisappear { [sound] in Task { await sound.stop() } }
+        .task(id: visit) { await seeOff() }
         .task(id: attempt) { await watch() }
         .task(id: scenePhase) { await noticeStalls() }
     }
@@ -132,6 +149,8 @@ struct MissionView: View {
         failure = nil
         stalled = false
         counter = nil
+        effort = Effort()
+        visit = nil
         lastFrame = nil
         light = LightMeter()
         let source = model.makePoseSource()
@@ -179,12 +198,53 @@ struct MissionView: View {
         let before = next
         next.add(frame, left: left(record))
         counter = next
+        let pushup = next.pushup, wasHard = effort.isHard, rises = effort.rises.count
+        effort.add(
+            at: frame.time, reps: next.reps(.pushups), isDown: pushup?.isDown ?? false, risingSince: pushup?.risingSince,
+            isSeen: pushup != nil && next.guidance == .good)
+        if effort.rises.count > rises {
+            EventLog.add("push-up \(next.reps(.pushups)): up in \(effort.rises.last!.formatted(.number.precision(.fractionLength(2)))) s, rested \(effort.rests.last?.formatted(.number.precision(.fractionLength(2))) ?? "-") s")
+        }
+        if effort.isHard, !wasHard { EventLog.add("hard in push-up \(next.reps(.pushups) + 1)") }
         guard !byHand else { return }
+        if effort.isHard, problem == .pose(.good) { help(record) }
         // More of one that is done already are not needed, and do not put off the alarm.
         for exercise in left(record) where next.reps(exercise) > before.reps(exercise) {
             waitingSince = .now
             offersHand = false
-            model.count(exercise, done: earlier[exercise, default: 0] + next.reps(exercise))
+            let done = earlier[exercise, default: 0] + next.reps(exercise)
+            if exercise == .pushups, visit != nil {
+                lastRep = .now
+                // With the last one the end screen has the word.
+                if done < record.target(exercise) { play("set-oink") } else { visit?.leaves = CACurrentMediaTime() }
+            }
+            model.count(exercise, done: done)
+        }
+    }
+
+    /// Only when it is really hard, only near the end, and never twice.
+    private func help(_ record: BreakRecord) {
+        guard !hasHelped, !model.hidesBoar, Effort.isNearTheEnd(done: record.done(.pushups), of: record.target(.pushups)) else { return }
+        hasHelped = true
+        lastRep = .now
+        visit = .init(start: CACurrentMediaTime())
+        play("set-help")
+    }
+
+    private func play(_ name: String) { Task { [sound] in await sound.play(name) } }
+
+    /// He goes when the push-ups are done, or when nothing comes any more: he does not stand there and wait.
+    private func seeOff() async {
+        guard let visit else { return }
+        if visit.leaves == nil {
+            while lastRep.timeIntervalSinceNow > -8 {
+                try? await Task.sleep(for: .seconds(0.5))
+                if Task.isCancelled { return }
+            }
+            self.visit?.leaves = CACurrentMediaTime()
+        } else {
+            try? await Task.sleep(for: .seconds(Support.leaves))
+            if !Task.isCancelled { self.visit = nil }
         }
     }
 }

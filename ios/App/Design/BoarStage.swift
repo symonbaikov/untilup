@@ -98,6 +98,8 @@ private final class ScreenClock {
     /// When the next picture will be seen.
     private(set) var now = CACurrentMediaTime()
     @ObservationIgnored private var link: CADisplayLink?
+    /// Seconds since the last picture, before the next one is drawn.
+    @ObservationIgnored var onTick: ((Double) -> Void)?
 
     /// Pictures a second. nil: stop.
     func run(_ rate: Float?) {
@@ -114,7 +116,61 @@ private final class ScreenClock {
         link?.preferredFrameRateRange = CAFrameRateRange(minimum: min(rate, 80), maximum: rate, preferred: rate)
     }
 
-    @objc private func tick(_ link: CADisplayLink) { now = link.targetTimestamp }
+    @objc private func tick(_ link: CADisplayLink) {
+        onTick?(link.targetTimestamp - now)
+        now = link.targetTimestamp
+    }
+}
+
+/// The boar at the end of a hard set: as low as the person is, at every moment. When he came and when he goes are on the clock of the screen.
+struct BoarSupport: View {
+    /// 0 at the top, 1 low enough to count.
+    let low: Double
+    /// How hard it is, up to 1.
+    let strain: Double
+    let mane: Double
+    let start: Double
+    var leaves: Double?
+    var side = Size.boarSmall
+
+    /// The camera sees thirty pictures a second, the screen shows more: he follows softly.
+    @MainActor private final class Follower {
+        var low = 0.0, strain = 0.0
+        var goal = (low: 0.0, strain: 0.0)
+        func step(_ seconds: Double) {
+            let seconds = min(0.1, max(0, seconds))
+            low += (goal.low - low) * (1 - exp(-seconds * 14))
+            strain += (goal.strain - strain) * (1 - exp(-seconds * 6))
+        }
+    }
+
+    @State private var clock = ScreenClock()
+    @State private var follower = Follower()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { room in
+            let now = clock.now, reach = Boar.reach(width: room.size.width, side: side)
+            let frame = reduceMotion
+                ? Support.picture(mane: mane)
+                : Support.frame(
+                    at: max(0, now - start), low: follower.low, strain: follower.strain, leaving: leaves.map { max(0, now - $0) },
+                    reach: reach, mane: mane)
+            Boar(pose: frame.pose, props: frame.props, time: now - start, side: side)
+        }
+        .frame(height: side * 1.04)
+        .padding(.top, -Space.lg)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onChange(of: low, initial: true) { follower.goal.low = min(1, low) }
+        .onChange(of: strain, initial: true) { follower.goal.strain = strain }
+        .onAppear {
+            clock.onTick = { [follower] in follower.step($0) }
+            // Next to the camera and Vision, sixty are enough.
+            if !reduceMotion { clock.run(60) }
+        }
+        .onDisappear { clock.run(nil) }
+    }
 }
 
 #if DEBUG

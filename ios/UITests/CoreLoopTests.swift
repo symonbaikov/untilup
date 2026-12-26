@@ -376,7 +376,11 @@ final class ScreenAuditTests: XCTestCase {
             try app.audit(demo)
             // And what the button cut off before.
             app.swipeUp()
-            try app.audit("\(demo), scrolled")
+            app.waitUntilStill()
+            // Contrast by itself: on a busy Mac the whole audit measured beside the words here, eleven of them, although the
+            // pictures it took show them well. By itself it does not, under the same load (2026-12-26).
+            try app.audit("\(demo), scrolled", for: .contrast)
+            try app.audit("\(demo), scrolled", for: XCUIAccessibilityAuditType.all.subtracting(.contrast))
         }
     }
 

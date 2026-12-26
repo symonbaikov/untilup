@@ -6801,60 +6801,60 @@
         }
       }
     },
-    "A short fanfare. On silent, the iPhone only vibrates.": {
+    "A short fanfare with a new medal, and an oink from the boar when the last push-ups get hard. Silent mode turns both off.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine kurze Fanfare. Im Stummmodus vibriert das iPhone nur."
+            "value": "Eine kurze Fanfare bei einer neuen Medaille und ein Grunzen vom Wildschwein, wenn die letzten Liegestütze schwer werden. Im Stummmodus bleibt beides aus."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una fanfarria corta. En modo silencio, el iPhone solo vibra."
+            "value": "Una fanfarria corta con una medalla nueva y un gruñido del jabalí cuando las últimas flexiones se hacen duras. El modo silencio apaga ambos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une courte fanfare. En mode Silence, l’iPhone vibre seulement."
+            "value": "Une courte fanfare à chaque nouvelle médaille, et un grognement du sanglier quand les dernières pompes deviennent dures. Le mode Silence coupe les deux."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una breve fanfara. In modalità silenziosa l’iPhone vibra soltanto."
+            "value": "Una breve fanfara per una nuova medaglia e un grugnito del cinghiale quando le ultime flessioni si fanno dure. La modalità silenziosa li spegne entrambi."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een korte fanfare. In de stille modus trilt de iPhone alleen."
+            "value": "Een korte fanfare bij een nieuwe medaille, en geknor van het zwijntje als de laatste push-ups zwaar worden. In de stille modus hoor je geen van beide."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Krótka fanfara. W trybie cichym iPhone tylko wibruje."
+            "value": "Krótka fanfara przy nowym medalu i chrumknięcie dzika, gdy ostatnie pompki robią się ciężkie. Tryb cichy wyłącza jedno i drugie."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma fanfarra curta. Em modo silencioso, o iPhone só vibra."
+            "value": "Uma fanfarra curta com uma nova medalha e um grunhido do javali quando as últimas flexões ficam difíceis. O modo silencioso desliga ambos."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Короткая фанфара. В бесшумном режиме iPhone только вибрирует."
+            "value": "Короткая фанфара с новой медалью и хрюканье кабанчика, когда последние отжимания даются тяжело. В бесшумном режиме не звучит ни то, ни другое."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коротка фанфара. У безшумному режимі iPhone лише вібрує."
+            "value": "Коротка фанфара з новою медаллю і рохкання кабанчика, коли останні віджимання даються важко. У безшумному режимі не звучить ні те, ні інше."
           }
         }
       }
@@ -8335,6 +8335,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дозволено"
+          }
+        }
+      }
+    },
+    "Almost there. You've got this.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gleich geschafft. Du packst das."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya casi está. Tú puedes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est presque fini. Vous allez y arriver."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci sei quasi. Ce la fai."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bijna klaar. Je kunt het."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Już prawie. Dasz radę."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está quase. Tu consegues."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось чуть-чуть. Всё получится."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лишилося трохи. Усе вийде."
           }
         }
       }
@@ -13559,6 +13617,64 @@
         }
       }
     },
+    "Last one. You've got this.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der letzte. Du packst das."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La última. Tú puedes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dernière. Vous allez y arriver."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ultima. Ce la fai."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De laatste. Je kunt het."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnia. Dasz radę."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A última. Tu consegues."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последнее. Всё получится."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останнє. Усе вийде."
+          }
+        }
+      }
+    },
     "Last week": {
       "localizations": {
         "de": {
@@ -18721,60 +18837,60 @@
         }
       }
     },
-    "Sound with a new medal": {
+    "Sounds with medals and in a set": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ton bei einer neuen Medaille"
+            "value": "Töne bei Medaillen und im Satz"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sonido con una medalla nueva"
+            "value": "Sonidos con medallas y en la serie"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son à chaque nouvelle médaille"
+            "value": "Sons des médailles et pendant l’exercice"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suono per una nuova medaglia"
+            "value": "Suoni per le medaglie e durante l’esercizio"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geluid bij een nieuwe medaille"
+            "value": "Geluid bij medailles en tijdens een set"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dźwięk przy nowym medalu"
+            "value": "Dźwięki przy medalach i w trakcie ćwiczenia"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Som com uma nova medalha"
+            "value": "Sons com medalhas e durante a série"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Звук новой медали"
+            "value": "Звуки медалей и подхода"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Звук нової медалі"
+            "value": "Звуки медалей і підходу"
           }
         }
       }
@@ -20751,60 +20867,60 @@
         }
       }
     },
-    "The boar comes when a break is done, and sleeps on days without breaks. Off, you see a plain check mark instead.": {
+    "The boar comes when a break is done or a set gets hard, and sleeps on days without breaks. Off, you see a plain check mark instead.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Wildschwein kommt, wenn eine Pause geschafft ist, und schläft an Tagen ohne Pausen. Ausgeschaltet siehst du stattdessen einen einfachen Haken."
+            "value": "Das Wildschwein kommt, wenn eine Pause geschafft ist oder ein Satz schwer wird, und schläft an Tagen ohne Pausen. Ausgeschaltet siehst du stattdessen einen einfachen Haken."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El jabalí viene cuando terminas una pausa y duerme los días sin pausas. Si lo desactivas, verás una simple marca de verificación."
+            "value": "El jabalí viene cuando terminas una pausa o una serie se hace dura, y duerme los días sin pausas. Si lo desactivas, verás una simple marca de verificación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le sanglier arrive quand une pause est faite et dort les jours sans pause. Si vous désactivez l’option, une simple coche le remplace."
+            "value": "Le sanglier arrive quand une pause est faite ou qu’un exercice devient dur, et dort les jours sans pause. Si vous désactivez l’option, une simple coche le remplace."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il cinghiale arriva quando una pausa è fatta e dorme nei giorni senza pause. Se lo disattivi, al suo posto vedi un semplice segno di spunta."
+            "value": "Il cinghiale arriva quando una pausa è fatta o un esercizio si fa duro, e dorme nei giorni senza pause. Se lo disattivi, al suo posto vedi un semplice segno di spunta."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Het zwijntje komt als een pauze klaar is en slaapt op dagen zonder pauzes. Zet je dit uit, dan zie je alleen een vinkje."
+            "value": "Het zwijntje komt als een pauze klaar is of een set zwaar wordt, en slaapt op dagen zonder pauzes. Zet je dit uit, dan zie je alleen een vinkje."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dzik przybiega, gdy przerwa jest zrobiona, i śpi w dni bez przerw. Po wyłączeniu zobaczysz zamiast niego zwykły znacznik."
+            "value": "Dzik przybiega, gdy przerwa jest zrobiona albo ćwiczenie robi się ciężkie, i śpi w dni bez przerw. Po wyłączeniu zobaczysz zamiast niego zwykły znacznik."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O javali aparece quando uma pausa está feita e dorme nos dias sem pausas. Se o desativares, vês apenas um visto simples."
+            "value": "O javali aparece quando uma pausa está feita ou uma série fica difícil, e dorme nos dias sem pausas. Se o desativares, vês apenas um visto simples."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кабанчик прибегает, когда перерыв сделан, и спит в дни без перерывов. Если выключить, вместо него будет простая галочка."
+            "value": "Кабанчик прибегает, когда перерыв сделан или подход даётся тяжело, и спит в дни без перерывов. Если выключить, вместо него будет простая галочка."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кабанчик прибігає, коли перерву зроблено, і спить у дні без перерв. Якщо вимкнути, замість нього буде проста галочка."
+            "value": "Кабанчик прибігає, коли перерву зроблено або підхід дається важко, і спить у дні без перерв. Якщо вимкнути, замість нього буде проста галочка."
           }
         }
       }

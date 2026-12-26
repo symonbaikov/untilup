@@ -53,15 +53,15 @@ struct SettingsView: View {
                         Toggle(isOn: showsBoar) { Text("Show the boar").type(.bodyStrong) }
                             .tint(AppColor.success)
                             .frame(minHeight: Size.touch)
-                        Text("The boar comes when a break is done, and sleeps on days without breaks. Off, you see a plain check mark instead.")
+                        Text("The boar comes when a break is done or a set gets hard, and sleeps on days without breaks. Off, you see a plain check mark instead.")
                             .type(.bodySm).foregroundStyle(AppColor.textMuted)
                     }
                     .panel()
                     VStack(alignment: .leading, spacing: Space.xs) {
-                        Toggle(isOn: $medalSound) { Text("Sound with a new medal").type(.bodyStrong) }
+                        Toggle(isOn: $medalSound) { Text("Sounds with medals and in a set").type(.bodyStrong) }
                             .tint(AppColor.success)
                             .frame(minHeight: Size.touch)
-                        Text("A short fanfare. On silent, the iPhone only vibrates.")
+                        Text("A short fanfare with a new medal, and an oink from the boar when the last push-ups get hard. Silent mode turns both off.")
                             .type(.bodySm).foregroundStyle(AppColor.textMuted)
                     }
                     .panel()

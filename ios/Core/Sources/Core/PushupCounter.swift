@@ -33,6 +33,8 @@ struct PushupCounter: Sendable {
     /// How far the hands went down with the shoulders in the last rep. On the floor they stay, 0;
     /// in a squat they come along, 1. nil when they were not seen.
     private(set) var handsCameAlong: Double?
+    /// When the shoulders left the lowest point of a rep that is not over yet. nil: they are not on the way up.
+    var risingSince: Double? { descent.flatMap { $0.lowestAt < (smooth?.time ?? 0) ? $0.lowestAt : nil } }
 
     private struct Sample {
         var time: Double
@@ -48,6 +50,8 @@ struct PushupCounter: Sendable {
         var start: Double
         var top: Double
         var lowest: Double
+        /// When they were last down there, or nearly.
+        var lowestAt: Double
         var scale: Double
         var needed: Double
         /// Where the hand was at the top, and at the lowest point.
@@ -91,10 +95,10 @@ struct PushupCounter: Sendable {
         let topHand = window.min { $0.y < $1.y }?.hand
         let hand = topHand.flatMap { top in now.hand.map { (top: top, low: $0) } }
         if drop >= needed {
-            descent = Descent(start: now.time, top: top, lowest: now.y, scale: scale, needed: needed, hand: hand)
+            descent = Descent(start: now.time, top: top, lowest: now.y, lowestAt: now.time, scale: scale, needed: needed, hand: hand)
         } else if growth >= tuning.growth {
             descent = Descent(
-                start: now.time, top: top, lowest: now.y, scale: scale, needed: needed, hand: hand,
+                start: now.time, top: top, lowest: now.y, lowestAt: now.time, scale: scale, needed: needed, hand: hand,
                 width: (narrow!, now.width!))
         }
     }
@@ -103,6 +107,7 @@ struct PushupCounter: Sendable {
         guard var rep = descent else { return }
         if now.y > rep.lowest, let hand = now.hand { rep.hand?.low = hand }
         rep.lowest = max(rep.lowest, now.y)
+        if rep.lowest - now.y < 0.05 * rep.scale { rep.lowestAt = now.time }
         let full = (rep.lowest - rep.top) / rep.scale
         let up = (rep.lowest - now.y) / rep.scale
         // Capped, so getting down onto the floor first does not spoil the first rep.

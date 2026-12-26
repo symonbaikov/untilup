@@ -152,7 +152,7 @@ private struct Rays: View {
 @MainActor
 final class MedalSound {
     /// Kept by this phone, not in the history.
-    static let key = "medalSound"
+    nonisolated static let key = "medalSound"
     static var isOn: Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
 
     /// In the file the medal comes to rest after so many seconds.
@@ -183,6 +183,26 @@ final class MedalSound {
             try? await Task.sleep(for: .seconds(Motion.base))
             old.forEach { $0.stop() }
         }
+    }
+}
+
+/// An oink during a set, by the same rules. Away from the main thread: opening the sound takes a quarter of a second, and the camera counts on.
+actor SetSound {
+    private var players: [AVAudioPlayer] = []
+
+    func play(_ name: String) {
+        guard UserDefaults.standard.object(forKey: MedalSound.key) as? Bool ?? true,
+            let file = Bundle.main.url(forResource: name, withExtension: "caf")
+        else { return }
+        try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        guard let player = try? AVAudioPlayer(contentsOf: file) else { return }
+        players.removeAll { !$0.isPlaying }
+        players.append(player)
+        player.play()
+    }
+
+    func stop() {
+        players.forEach { $0.setVolume(0, fadeDuration: 0.2) }
     }
 }
 
