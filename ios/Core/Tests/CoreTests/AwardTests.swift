@@ -9,8 +9,8 @@ import Testing
     let good = DayTally(slots: 4, completed: 2, busySkips: 0)
     let bad = DayTally(slots: 4, completed: 1, busySkips: 0, lost: 3)
 
-    func done(_ day: Int, squats: Int = 10, steps: Int = 0) -> DoneBreak {
-        DoneBreak(day: day, endedAt: Date(timeIntervalSince1970: Double(day) * 86400), squats: squats, steps: steps)
+    func done(_ day: Int, squats: Int = 10, pushups: Int = 0, steps: Int = 0) -> DoneBreak {
+        DoneBreak(day: day, endedAt: Date(timeIntervalSince1970: Double(day) * 86400), squats: squats, pushups: pushups, steps: steps)
     }
 
     /// `count` breaks on each day, and nothing known of the days.
@@ -45,7 +45,7 @@ import Testing
 
     @Test func codesReadBack() {
         let all: [Award] = Award.repSteps.map { .reps($0) } + Award.breakSteps.map { .breaks($0) }
-            + Award.Climb.allCases.map { .climb($0) } + Award.Walk.allCases.map { .walk($0) }
+            + Award.Climb.allCases.map { .climb($0) } + Award.Walk.allCases.map { .walk($0) } + Award.Lift.allCases.map { .lift($0) }
             + [.month(Month(year: 2026, number: 12)), .cleanWeek, .fourWeeks, .bestDay(20_810), .bestWeek(20_808),
                .backAgain, .afterMeeting, .firstRing, .ahead]
         #expect(Set(all.map(\.code)).count == all.count)
@@ -53,7 +53,28 @@ import Testing
         // As on phones since the first version
         #expect(Award(code: "reps_100") == .reps(100))
         #expect(Award(code: "perfect_week") == .cleanWeek && Award(code: "four_weeks") == .fourWeeks)
-        for code in ["", "reps_", "reps_x", "month_2026", "climb_k2", "something"] { #expect(Award(code: code) == nil) }
+        for code in ["", "reps_", "reps_x", "month_2026", "climb_k2", "lift_ant", "something"] { #expect(Award(code: code) == nil) }
+    }
+
+    @Test func weights() {
+        #expect(Award.Lift.allCases.map(\.pushups) == [50, 150, 875, 3000])
+        #expect(Award.Lift.allCases.map(\.kilograms) == [2000, 6000, 35_000, 120_000])
+    }
+
+    /// Ten push-ups a break: the car comes with the fifth, and only push-ups are weighed.
+    @Test func pushupsAddUpToACar() {
+        func lifts(_ count: Int, squats: Int = 0) -> [Award] {
+            History(breaks: (0..<count).map { done(first + $0, squats: squats, pushups: 10) }, days: [:], workDays: workDays, today: first + 20)
+                .earned().map(\.award).filter { if case .lift = $0 { true } else { false } }
+        }
+        #expect(lifts(4, squats: 10) == [])
+        #expect(lifts(5) == [.lift(.car)])
+        #expect(lifts(15) == [.lift(.car), .lift(.elephant)])
+        let some = History(breaks: [done(first, squats: 0, pushups: 10)], days: [:], workDays: workDays, today: first)
+        #expect(some.next(given: [], moves: [.walk]).contains(.init(.lift(.car), done: 10, total: 50)))
+        #expect(some.next(given: [.lift(.car)], moves: [.pushups]).contains(.init(.lift(.elephant), done: 10, total: 150)))
+        // Nobody who only squats is asked for push-ups.
+        #expect(!history([4]).next(given: [], moves: [.squats]).contains { $0.award == .lift(.car) })
     }
 
     @Test func heightsAndDistances() {
@@ -167,6 +188,7 @@ import Testing
         #expect(Award.largest(of: [.bestDay(5), .bestWeek(3)]) == .bestWeek(3))
         #expect(Award.largest(of: [.bestDay(5), .breaks(1)]) == .breaks(1))
         #expect(Award.largest(of: [.reps(10_000), .climb(.everest)]) == .climb(.everest))
+        #expect(Award.largest(of: [.cleanWeek, .lift(.car), .walk(.tenKilometres)]) == .lift(.car))
         // The first of equals.
         #expect(Award.largest(of: [.ahead, .firstRing]) == .ahead)
     }

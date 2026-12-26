@@ -368,7 +368,7 @@ final class ScreenAuditTests: XCTestCase {
             try app.audit("medal sheet \(open)")
         }
         // In the second one the name stands on the foot of a mountain.
-        for demo in ["medal", "climb", "distance"] {
+        for demo in ["medal", "climb", "distance", "longneck"] {
             app.launchArguments = ["-demo", demo]
             app.launch()
             XCTAssert(app.staticTexts[demo == "distance" ? "Walk finished" : "Set finished"].waitForExistence(timeout: 45))

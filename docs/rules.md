@@ -48,6 +48,7 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | rep medals | 100, 500, 1,000, 2,500, 5,000, 10,000 lifetime reps |
 | break medals | 1, 10, 50, 100, 250, 500, 1,000, 2,500 breaks done: sets, walks and extra ones, also counted by hand or ended with "I have walked" |
 | height | squats the camera counted, 40 cm each: Eiffel Tower 330 m, Burj Khalifa 828 m, Mont Blanc 4,806 m, Everest 8,849 m. No push-ups. |
+| weight | push-ups the camera counted, 40 kg each (a guess: about two thirds of a body are on the arms): a car 2 t, an elephant 6 t, a dinosaur (brachiosaurus) 35 t, a blue whale 120 t |
 | distance | steps in finished walks, 70 cm each: 10 km, half marathon |
 | medal of the month | half of the month's work days count, in any order. Time off is not left out: half is little enough. Days before the first break and days to come are taken from today's schedule |
 | best day, best week | more breaks in a day than on any day before, after at least 5 days with a break; more camera reps in a Monday-Sunday week than in any before, after at least 2 weeks with reps. One medal per record day or week, given at the moment it is beaten; its number grows if the day gets better |
@@ -55,7 +56,7 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | After the meeting | a break that was held and done at or after its new time |
 | First ring | ten breaks whose alarm was answered exactly once. Those started early do not count |
 | Ahead | five breaks of the schedule finished before their time |
-| medals still to come | the next one of each kind, the nearest first. No reps or height for who only walks, no distance for who never does |
+| medals still to come | the next one of each kind, the nearest first. No reps or height for who only walks, no distance for who never does, no weight without push-ups |
 
 Half of the breaks, five minutes and the grid of slots are choices. Ignoring an alarm and skipping it weigh the same for streaks.
 

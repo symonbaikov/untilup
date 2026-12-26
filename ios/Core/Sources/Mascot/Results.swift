@@ -876,7 +876,7 @@ extension Story {
 
     /// The medal is over him: he stands like a hero, his mane is the cape, and at the end he says something.
     /// All of it on top of standing still, for every scene that ends so.
-    private static func hero(_ s: inout Script, lit: Double) {
+    static func hero(_ s: inout Script, lit: Double) {
         let says = lit + 1.72
         s.move(.flame, [(lit - 0.05, 0), (lit + 0.14, 0.95), (lit + 0.5, 0.6), (lit + 1.1, 0.75), (says, 0.55), (says + 0.7, 0)])
         s.move(.wind, [(lit, 0), (lit + 0.2, -44), (lit + 0.7, -34), (lit + 1.2, -42), (says, -32), (says + 0.6, 0)])
@@ -896,7 +896,7 @@ extension Story {
     }
 
     /// Sparks around the medal and out of his mane.
-    private static func cheer(at lit: Double, now t: Double) -> [Prop] {
+    static func cheer(at lit: Double, now t: Double) -> [Prop] {
         burst(.ember, 12, at: lit + 0.02, from: CGPoint(x: 116, y: 60), now: t, speed: 420, up: 1.1, lasts: 1, size: 1, area: CGSize(width: 40, height: 34), isBehind: true, salt: 31)
             + burst(.spark, 22, at: lit, from: CGPoint(x: 118, y: -190), now: t, speed: 420, up: 0.5, fall: 330, lasts: 1.5, size: 1.35, area: CGSize(width: 70, height: 60), spread: 1.25, isBehind: true, salt: 41)
             + burst(.spark, 12, at: lit + 0.72, from: CGPoint(x: 118, y: -190), now: t, speed: 330, up: 0.7, fall: 300, lasts: 1.4, size: 1.1, area: CGSize(width: 90, height: 80), spread: 1.3, isBehind: true, salt: 51)

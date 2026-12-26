@@ -75,6 +75,14 @@ final class BoarTests: XCTestCase {
         seesStory("done-peak")
     }
 
+    func testAMedalForWeightSitsOnHisBack() {
+        for (demo, name) in [("car", "car"), ("elephant", "elephant"), ("longneck", "dinosaur"), ("whale", "blue whale")] {
+            launch(demo)
+            seesStory("done-" + demo)
+            XCTAssert(app.staticTexts["New medal: " + name].waitForExistence(timeout: 10))
+        }
+    }
+
     func testAMedalForDistanceIsOnTheRoad() {
         launch("distance")
         seesStory("done-road")
@@ -111,7 +119,7 @@ final class BoarTests: XCTestCase {
         if start.waitForExistence(timeout: 3) { start.tap() }
         let title = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'done'")).firstMatch
         XCTAssert(title.waitForExistence(timeout: 45), "no end")
-        let forSets = ["squat", "upright", "log", "planes", "pump", "pushup", "clap", "onefoot", "stack", "quake", "lift", "meteor", "rock", "peak", "record", "town", "bar"]
+        let forSets = ["squat", "upright", "log", "planes", "pump", "pushup", "clap", "onefoot", "stack", "quake", "lift", "meteor", "rock", "peak", "record", "town", "car", "elephant", "longneck", "whale", "bar"]
         XCTAssertFalse(forSets.map { "done-" + $0 }.contains(title.identifier), title.identifier)
         XCTAssert(title.identifier.hasPrefix("done-"), "no boar")
     }

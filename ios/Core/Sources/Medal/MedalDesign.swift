@@ -63,6 +63,15 @@ public struct MedalDesign: @unchecked Sendable {
             outline = Shape.box(0, 0, 1.76, 1.76, corner: 0.5)
             marks = [Self.number(walk == .tenKilometres ? 10 : 21, 0.52, width: 1, y: 0.3)]
                 + Shape.steps(-0.38).map { Layer(path: $0, rise: 0.08, edge: .round(0.05)) }
+        case .lift(let lift):
+            // An iron weight, as on old scales: wider below.
+            outline = Shape.polygon([Shape.p(-0.66, 0.92), Shape.p(0.66, 0.92), Shape.p(0.96, -0.9), Shape.p(-0.96, -0.9)], corner: 0.24)
+            marks = switch lift {
+            case .car: Shape.car
+            case .elephant: Shape.elephant
+            case .brachiosaurus: Shape.brachiosaurus
+            case .blueWhale: Shape.whale
+            }
         case .month(let given):
             month = given.number
             outline = Shape.wavy(12, radius: 0.99, depth: 0.035)
@@ -120,9 +129,9 @@ public struct MedalDesign: @unchecked Sendable {
         switch award {
         case .reps(let count): count < 1000 ? .bronze : count < 5000 ? .silver : .gold
         case .breaks(let count): count < 100 ? .bronze : count < 1000 ? .silver : .gold
-        case .climb(.eiffelTower), .walk(.tenKilometres), .backAgain, .afterMeeting: .bronze
-        case .climb(.burjKhalifa), .climb(.montBlanc), .walk(.halfMarathon), .cleanWeek, .firstRing, .ahead, .bestDay: .silver
-        case .climb(.everest), .fourWeeks, .bestWeek, .month: .gold
+        case .climb(.eiffelTower), .walk(.tenKilometres), .lift(.car), .backAgain, .afterMeeting: .bronze
+        case .climb(.burjKhalifa), .climb(.montBlanc), .walk(.halfMarathon), .lift(.elephant), .lift(.brachiosaurus), .cleanWeek, .firstRing, .ahead, .bestDay: .silver
+        case .climb(.everest), .lift(.blueWhale), .fourWeeks, .bestWeek, .month: .gold
         }
     }
 
@@ -179,6 +188,7 @@ extension Award {
     /// One of each look.
     public static let looks: [Award] =
         repSteps.map(Award.reps) + breakSteps.map(Award.breaks) + Climb.allCases.map(Award.climb) + Walk.allCases.map(Award.walk)
+        + Lift.allCases.map(Award.lift)
         + [.cleanWeek, .fourWeeks, .bestDay(0), .bestWeek(0), .backAgain, .afterMeeting, .firstRing, .ahead]
         + (1...12).map { .month(Month(year: 2026, number: $0)) }
 }

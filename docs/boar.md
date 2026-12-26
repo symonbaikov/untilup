@@ -7,6 +7,7 @@ He is glad about a break when it is done. A hundred small stories of two to four
 | --- | --- | --- |
 | a new medal for reps | `rock` | runs into a rock, and it stands. He steps back, scrapes the ground, and runs again in his own fire: it breaks, and the medal was inside. See [below](#a-new-medal) |
 | a new medal for height | `peak` | runs up a mountain, through the clouds, and leaps to the top. A spark of his mane lights a large fire there, the medal flies out of it, and far mountains answer with fires of their own. See [below](#a-new-medal) |
+| a new medal for the weight of all push-ups | `car`, `elephant`, `longneck`, `whale` | looks up, and there it falls: a car, an elephant, a dinosaur or a whale, on his back. Flat, half way up, down again; then his mane blazes, he presses it up and throws it, and the medal flies out. It turns over itself, lands beside him and is glad with him. See [below](#a-new-medal) |
 | a new medal for distance | `road` | races along a road at night, faster than his own fire, and brakes with all four hooves in front of a golden stone. The fire comes after him, runs under him into the stone, and the medal flies out. See [below](#a-new-medal) |
 | a new medal for a week, four weeks or a month | `town` | on a roof over a town that sleeps. He stamps, and windows light up; once more, and with all four hooves: rockets go up from the roofs, and the medal comes out of the largest one. See [below](#a-new-medal) |
 | any other new medal | `meteor` | falls from the sky with fire behind him; the medal flies out of the hole, and his mane blows like a cape. See [below](#a-new-medal) |
@@ -34,7 +35,7 @@ He is glad about a break when it is done. A hundred small stories of two to four
 
 It is rare, so it is loud: night, a blow, light, the medal of metal over him, a fanfare, and at the end he oinks. `ios/App/Design/MedalScene.swift`.
 
-- It happens on the page with the result, which has its button all the time. No page of its own, no tap more, and it ends by itself after less than five seconds, those for height and distance after a little more.
+- It happens on the page with the result, which has its button all the time. No page of its own, no tap more, and it ends by itself after less than five seconds, those for height, distance and weight after a little more.
 - After a meeting pass a medal stands in the panel, without a scene and without a sound.
 - Of several medals one is large (`Award.largest`), the others stand below it. The large one decides which scene it is.
 - One clock for the boar, the medal, both sounds and the knock in the hand. It starts when the medal is ready to be drawn.

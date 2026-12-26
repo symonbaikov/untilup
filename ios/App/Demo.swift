@@ -14,6 +14,8 @@ enum Demo: String {
     /// The very first start. `setup` and the next two begin after the welcome.
     case welcome
     case setup, setupDenied, permissions, today, noneLeft, rest, denied, lost, streak, history
+    /// Push-ups, and with these ten their weight is that of a car, and so on.
+    case car, elephant, longneck, whale
     /// Ten push-ups, the last four of them slow.
     case tired
     case ringing, ring, mission, both, pushupsFirst, passed, noPass, early, medal, climb, resume
@@ -87,7 +89,7 @@ enum Demo: String {
 
     /// A break is on, or its alarm rings.
     private var rings: Bool {
-        [.ringing, .ring, .tired, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .record, .week, .abandoned,
+        [.ringing, .ring, .tired, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .car, .elephant, .longneck, .whale, .record, .week, .abandoned,
          .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown].contains(self)
     }
 
@@ -159,7 +161,7 @@ enum Demo: String {
         let schedule = [.bolt, .week].contains(self) ? Schedule(workDays: self == .week ? WorkDays(mask: 1 << today)! : .everyDay, startMinute: max(20, minute), endMinute: max(21, minute + 1), interval: 20) : Schedule(
             workDays: self == .rest ? WorkDays(mask: 127 & ~(1 << today))! : .everyDay,
             startMinute: first, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1440, interval: 20,
-            mission: self == .tired ? .pushups : [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
+            mission: [.tired, .car, .elephant, .longneck, .whale].contains(self) ? .pushups : [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
             squatReps: self == .five ? 5 : 10, pushupReps: self == .turns ? 5 : 10)
 
         switch self {
@@ -179,6 +181,11 @@ enum Demo: String {
         case .record: try fill(days: 12, breaks: 1, schedule, store, calendar)
         case .distance: try fill(days: 71, breaks: 2, schedule, store, calendar)  // 14,200 steps, ten kilometres have 14,286
         case .climb: try fill(days: 41, breaks: 2, schedule, store, calendar)  // 820 squats, the Eiffel Tower has 825
+        // 40, 140, 870 and 2,990 push-ups; the medals are at 50, 150, 875 and 3,000.
+        case .car: try fill(days: 2, breaks: 2, schedule, store, calendar)
+        case .elephant: try fill(days: 7, breaks: 2, schedule, store, calendar)
+        case .longneck: try fill(days: 29, breaks: 3, schedule, store, calendar)
+        case .whale: try fill(days: 23, breaks: 13, schedule, store, calendar)
         // Two clean weeks and this one so far.
         case .history, .timeOff: try fill(days: 14 + today, breaks: 4, schedule, store, calendar)
         case .medals:
@@ -276,7 +283,7 @@ enum Demo: String {
                     .addingTimeInterval(Double(alarm.minute * 60 + 5))
                 if case .ringing(let id, _) = try store.recordContact(alarmID: alarm.id, now: time) {
                     _ = schedule.mission == .walk
-                        ? try store.saveSteps(id, steps: 100, now: time) : try store.saveReps(id, .squats, done: 10, now: time)
+                        ? try store.saveSteps(id, steps: 100, now: time) : try store.saveReps(id, schedule.mission == .pushups ? .pushups : .squats, done: 10, now: time)
                 }
             }
         }
@@ -551,6 +558,10 @@ private struct MedalBench: View {
                 AppButton("road", fill: true) { play(.road) }
                 AppButton("record", fill: true) { play(.record) }
                 AppButton("town", fill: true) { play(.town) }
+                AppButton("car", fill: true) { play(.car) }
+                AppButton("elephant", fill: true) { play(.elephant) }
+                AppButton("longneck", fill: true) { play(.longneck) }
+                AppButton("whale", fill: true) { play(.whale) }
                 AppButton("rekindle", kind: .secondary, fill: true) { play(.rekindle) }
             }
             .padding(Space.lg)

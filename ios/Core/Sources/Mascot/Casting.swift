@@ -4,7 +4,10 @@ import Foundation
 public struct Moment: Equatable, Sendable {
     public enum Kind: Sendable { case squats, pushups, both, walk }
 
-    public enum Prize: Sendable { case reps, climb, walk, weeks, other }
+    /// What all his push-ups weigh together.
+    public enum Load: Sendable { case car, elephant, longneck, whale }
+
+    public enum Prize: Equatable, Sendable { case reps, climb, walk, weeks, other, lift(Load) }
 
     public var kind: Kind
     /// On top of the schedule.
@@ -35,6 +38,10 @@ extension Story {
             case .climb: .peak
             case .walk: .road
             case .weeks: .town
+            case .lift(.car): .car
+            case .lift(.elephant): .elephant
+            case .lift(.longneck): .longneck
+            case .lift(.whale): .whale
             case .other: .meteor
             }
         }

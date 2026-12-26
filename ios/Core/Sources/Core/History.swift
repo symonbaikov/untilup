@@ -85,6 +85,7 @@ public struct History: Sendable {
         all += Self.reach(Award.repSteps.map { ($0, .reps($0)) }, breaks, \.reps)
         all += Self.reach(Award.Climb.allCases.map { ($0.squats, .climb($0)) }, breaks, \.squats)
         all += Self.reach(Award.Walk.allCases.map { ($0.steps, .walk($0)) }, breaks, \.steps)
+        all += Self.reach(Award.Lift.allCases.map { ($0.pushups, .lift($0)) }, breaks, \.pushups)
         all += Self.reach([(1, .afterMeeting)], breaks) { $0.waited ? 1 : 0 }
         all += Self.reach([(Award.firstRings, .firstRing)], breaks) { $0.rings == 1 ? 1 : 0 }
         all += Self.reach([(Award.aheads, .ahead)], breaks) { $0.isEarly ? 1 : 0 }
@@ -110,7 +111,7 @@ public struct History: Sendable {
     /// The next one of each kind, the nearest first. `moves` keeps out what this user never does.
     public func next(given: Set<Award>, moves: Set<Move>) -> [Goal] {
         let reps = breaks.reduce(0) { $0 + $1.reps }, squats = breaks.reduce(0) { $0 + $1.squats }
-        let steps = breaks.reduce(0) { $0 + $1.steps }
+        let steps = breaks.reduce(0) { $0 + $1.steps }, pushups = breaks.reduce(0) { $0 + $1.pushups }
         var goals: [Goal?] = [
             Award.breakSteps.first { !given.contains(.breaks($0)) }.map { Goal(.breaks($0), done: breaks.count, total: $0) }
         ]
@@ -120,6 +121,10 @@ public struct History: Sendable {
         if moves.contains(.squats) || squats > 0 {
             goals.append(Award.Climb.allCases.first { !given.contains(.climb($0)) }
                 .map { Goal(.climb($0), done: squats, total: $0.squats) })
+        }
+        if moves.contains(.pushups) || pushups > 0 {
+            goals.append(Award.Lift.allCases.first { !given.contains(.lift($0)) }
+                .map { Goal(.lift($0), done: pushups, total: $0.pushups) })
         }
         if moves.contains(.walk) || steps > 0 {
             goals.append(Award.Walk.allCases.first { !given.contains(.walk($0)) }

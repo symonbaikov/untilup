@@ -9,7 +9,7 @@ extension GraphicsContext {
         var c = self
         c.opacity *= prop.opacity
         c.translateBy(x: prop.at.x, y: prop.at.y)
-        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater, .rock, .peak, .blaze, .road, .hills, .town, .bloom].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
+        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater, .rock, .peak, .blaze, .road, .hills, .town, .bloom, .car, .elephant, .longneck, .whale].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
         c.scaleBy(x: prop.size * prop.width, y: prop.size)
         switch prop.kind {
         case .dust:
@@ -162,6 +162,8 @@ extension GraphicsContext {
             inside.fill(Path(CGRect(x: -88, y: -8, width: 163, height: 4)), with: .color(BoarColor.tusk.opacity(0.35)))
         case .rails:
             rails(c)
+        case .car, .elephant, .longneck, .whale:
+            load(c, prop)
         case .town:
             town(c, lit: prop.turn)
         case .roof:

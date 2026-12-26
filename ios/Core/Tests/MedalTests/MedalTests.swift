@@ -50,7 +50,7 @@ import Testing
     }
 
     @Test func aHigherStepIsNeverABaserMetal() {
-        for ladder in [Award.repSteps.map(Award.reps), Award.breakSteps.map(Award.breaks), Award.Climb.allCases.map(Award.climb)] {
+        for ladder in [Award.repSteps.map(Award.reps), Award.breakSteps.map(Award.breaks), Award.Climb.allCases.map(Award.climb), Award.Lift.allCases.map(Award.lift)] {
             let order = ladder.map { [MedalDesign.Tier.bronze, .silver, .gold].firstIndex(of: MedalDesign($0).tier)! }
             #expect(order == order.sorted())
             #expect(order.first == 0 && order.last == 2)

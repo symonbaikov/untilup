@@ -68,6 +68,11 @@ enum BoarColor {
     static let rock = Color(light: 0x75685E, dark: 0x75685E)
     static let rockLight = Color(light: 0x978A7E, dark: 0x978A7E)
     static let rockDark = Color(light: 0x51473F, dark: 0x51473F)
+    /// An elephant, and a whale.
+    static let hide = Color(light: 0x98A0B0, dark: 0x98A0B0)
+    static let hideLight = Color(light: 0xB9C0CD, dark: 0xB9C0CD)
+    static let hideDark = Color(light: 0x6F7889, dark: 0x6F7889)
+    static let deep = Color(light: 0x2F74A8, dark: 0x2F74A8)
     static let grass = Color(light: 0x7FA650, dark: 0x7FA650)
     static let leafDark = Color(light: 0x5F8339, dark: 0x5F8339)
     static let water = Color(light: 0x4F9FD6, dark: 0x4F9FD6)

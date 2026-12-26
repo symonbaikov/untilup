@@ -159,7 +159,7 @@ extension Award {
         case .fourWeeks: 4.formatted()
         case .month(let month): month.date.formatted(Date.gmt.month(.wide)).startingBig
         case .bestDay, .bestWeek: (value ?? 0).formatted()
-        case .climb, .walk, .backAgain, .afterMeeting, .firstRing, .ahead: title().startingBig
+        case .climb, .walk, .lift, .backAgain, .afterMeeting, .firstRing, .ahead: title().startingBig
         }
     }
 
@@ -172,6 +172,7 @@ extension Award {
         case .climb(let climb): Self.length(Double(climb.metres), .meters)
         case .walk(.tenKilometres): String(localized: "on foot")
         case .walk(.halfMarathon): Self.length(21.1, .kilometers)
+        case .lift(let lift): Self.mass(lift.kilograms)
         case .month(let month): month.date.formatted(Date.gmt.year())
         case .cleanWeek: String(localized: "clean week")
         case .fourWeeks: String(localized: "week run")
@@ -189,6 +190,10 @@ extension Award {
         case .climb(.montBlanc): String(localized: "Mont Blanc")
         case .climb(.everest): String(localized: "Everest")
         case .walk(.halfMarathon): String(localized: "half marathon")
+        case .lift(.car): String(localized: "car")
+        case .lift(.elephant): String(localized: "elephant")
+        case .lift(.brachiosaurus): String(localized: "dinosaur")
+        case .lift(.blueWhale): String(localized: "blue whale")
         case .month(let month): month.date.formatted(Date.gmt.month(.wide).year())
         case .bestDay: String(localized: "best day, \(value ?? 0) breaks")
         case .bestWeek: String(localized: "best week, \(value ?? 0) reps")
@@ -206,6 +211,7 @@ extension Award {
         case .breaks: "All breaks you have done: sets, walks and extra ones."
         case .climb: "All your squats added up, at about 40 cm each. Only those the camera counted."
         case .walk: "All your steps in breaks added up, at about 70 cm each."
+        case .lift: "All your push-ups added up, at about 40 kg each. Only those the camera counted."
         case .month: "At least half of the month's work days, in any order."
         case .cleanWeek: "Every break of a week done or passed. Time off is left out, up to half of the week."
         case .fourWeeks: "Four weeks in a row with at least half of each day's breaks. Time off is left out."
@@ -223,6 +229,13 @@ extension Award {
         Measurement(value: value, unit: unit).formatted(
             .measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...1))))
     }
+
+    /// In tonnes from the first one on.
+    static func mass(_ kilograms: Int) -> String {
+        let large = kilograms >= 1000
+        return Measurement(value: large ? Double(kilograms) / 1000 : Double(kilograms), unit: large ? UnitMass.metricTons : .kilograms).formatted(
+            .measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...1))))
+    }
 }
 
 extension History.Goal {
@@ -231,6 +244,7 @@ extension History.Goal {
         case .reps: String(localized: "\(left) reps to go")
         case .climb: String(localized: "About \(Award.length(Double(left * Award.Climb.centimetresASquat / 100), .meters)) to go")
         case .walk: String(localized: "About \(Award.length(Double(left * Award.Walk.centimetresAStep) / 100_000, .kilometers)) to go")
+        case .lift: String(localized: "About \(Award.mass(left * Award.Lift.kilogramsAPushup)) to go")
         case .month: String(localized: "\(left) days to go")
         case .cleanWeek, .fourWeeks: String(localized: "\(left) weeks to go")
         case .breaks, .bestDay, .bestWeek, .backAgain, .afterMeeting, .firstRing, .ahead:

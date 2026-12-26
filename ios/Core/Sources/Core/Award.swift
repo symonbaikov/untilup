@@ -6,6 +6,7 @@ public enum Award: Hashable, Sendable {
     case breaks(Int)
     case climb(Climb)
     case walk(Walk)
+    case lift(Lift)
     case month(Month)
     case cleanWeek
     case fourWeeks
@@ -61,12 +62,35 @@ public enum Award: Hashable, Sendable {
         public var steps: Int { (metres * 100 + Self.centimetresAStep - 1) / Self.centimetresAStep }
     }
 
+    /// Push-ups added up as weight.
+    public enum Lift: String, CaseIterable, Sendable {
+        case car
+        case elephant
+        case brachiosaurus
+        case blueWhale = "blue_whale"
+
+        /// What one of them weighs, about. For the third there are only estimates, from 28 to 47 tonnes.
+        public var kilograms: Int {
+            switch self {
+            case .car: 2000
+            case .elephant: 6000
+            case .brachiosaurus: 35_000
+            case .blueWhale: 120_000
+            }
+        }
+
+        /// A guess: what the arms carry in one push-up, about two thirds of the body.
+        public static let kilogramsAPushup = 40
+        public var pushups: Int { (kilograms + Self.kilogramsAPushup - 1) / Self.kilogramsAPushup }
+    }
+
     public var code: String {
         switch self {
         case .reps(let count): "reps_\(count)"
         case .breaks(let count): "breaks_\(count)"
         case .climb(let climb): "climb_\(climb.rawValue)"
         case .walk(let walk): "walk_\(walk.rawValue)"
+        case .lift(let lift): "lift_\(lift.rawValue)"
         case .month(let month): "month_\(month.year)-\(month.number)"
         case .cleanWeek: "perfect_week"
         case .fourWeeks: "four_weeks"
@@ -92,6 +116,8 @@ public enum Award: Hashable, Sendable {
             self = .climb(climb)
         } else if let walk = rest("walk_").flatMap(Walk.init) {
             self = .walk(walk)
+        } else if let lift = rest("lift_").flatMap(Lift.init) {
+            self = .lift(lift)
         } else if let parts = rest("month_")?.split(separator: "-").compactMap({ Int($0) }), parts.count == 2 {
             self = .month(Month(year: parts[0], number: parts[1]))
         } else if let day = rest("best_day_").flatMap(Int.init) {
@@ -112,7 +138,8 @@ extension Award {
 
     private var weight: Int {
         switch self {
-        case .climb: 9
+        case .climb: 10
+        case .lift: 9
         case .walk: 8
         case .month: 7
         case .reps: 6

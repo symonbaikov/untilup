@@ -172,6 +172,104 @@ enum Shape {
         return sole(-0.17, y - 0.06, 0.16) + sole(0.17, y + 0.06, -0.16)
     }
 
+    /// Through all points, without a corner.
+    static func soft(_ points: [P]) -> CGPath {
+        let path = CGMutablePath(), n = points.count
+        path.move(to: points[0])
+        for i in 0..<n {
+            let a = points[(i + n - 1) % n], b = points[i], c = points[(i + 1) % n], d = points[(i + 2) % n]
+            path.addCurve(
+                to: c, control1: p(b.x + (c.x - a.x) / 6, b.y + (c.y - a.y) / 6), control2: p(c.x - (d.x - b.x) / 6, c.y - (d.y - b.y) / 6))
+        }
+        path.closeSubpath()
+        return path
+    }
+
+    /// All of it, away from the rim.
+    private static func smaller(_ layers: [Layer], _ scale: Double, _ x: Double, _ y: Double) -> [Layer] {
+        layers.map { Layer(path: moved($0.path, x, y, scale: scale), rise: $0.rise, edge: $0.edge) }
+    }
+
+    /// What they stand on.
+    private static func scale(_ y: Double) -> Layer { Layer(path: box(0, y, 1.3, 0.04, corner: 0.02), rise: 0.06, edge: .round(0.015)) }
+
+    static var car: [Layer] {
+        let low = -0.42
+        let body = polygon([p(-0.68, low + 0.1), p(-0.66, 0.0), p(-0.44, 0.06), p(-0.26, 0.36), p(0.2, 0.36), p(0.4, 0.05), p(0.66, -0.02), p(0.7, low + 0.1)], corner: 0.06)
+        let back = polygon([p(-0.32, 0.07), p(-0.2, 0.28), p(-0.03, 0.28), p(-0.03, 0.07)], corner: 0.025)
+        let front = polygon([p(0.04, 0.07), p(0.04, 0.28), p(0.16, 0.28), p(0.29, 0.07)], corner: 0.025)
+        let arches = circle(-0.38, low + 0.09, 0.2).union(circle(0.38, low + 0.09, 0.2))
+        return [Layer(path: body.subtracting(back).subtracting(front).subtracting(arches), rise: 0.12, edge: .ridge(0.12))]
+            + [-0.38, 0.38].flatMap { x in
+                [
+                    Layer(path: circle(x, low + 0.09, 0.155).subtracting(circle(x, low + 0.09, 0.075)), rise: 0.12, edge: .round(0.04)),
+                    Layer(path: circle(x, low + 0.09, 0.04), rise: 0.1, edge: .round(0.03)),
+                ]
+            } + [scale(low - 0.1)]
+    }
+
+    static var elephant: [Layer] {
+        let low = -0.5
+        let legs = union([box(-0.44, low + 0.2, 0.2, 0.44, corner: 0.05), box(-0.14, low + 0.2, 0.19, 0.44, corner: 0.05), box(0.14, low + 0.2, 0.2, 0.44, corner: 0.05)])
+        let body = soft([p(-0.62, 0.0), p(-0.48, 0.28), p(-0.12, 0.36), p(0.2, 0.3), p(0.3, 0.0), p(0.16, -0.2), p(-0.2, -0.2), p(-0.52, -0.2)])
+        let head = soft([p(0.12, 0.36), p(0.32, 0.5), p(0.54, 0.4), p(0.6, 0.16), p(0.46, 0.02), p(0.2, 0.02)])
+        // The trunk goes up: he greets.
+        let trunk = CGMutablePath()
+        trunk.move(to: p(0.5, 0.2))
+        trunk.addCurve(to: p(0.74, 0.78), control1: p(0.84, -0.06), control2: p(0.92, 0.4))
+        let tail = line([p(-0.6, 0.06), p(-0.7, -0.1), p(-0.69, -0.2)], width: 0.045)
+        // Smaller, so that the trunk is not under the rim.
+        func small(_ path: CGPath) -> CGPath { moved(path, -0.09, -0.08, scale: 0.84) }
+        return [
+            Layer(path: small(legs.union(body).union(tail).union(trunk.copy(strokingWithWidth: 0.13, lineCap: .round, lineJoin: .round, miterLimit: 4)).union(head)), rise: 0.11, edge: .ridge(0.16)),
+            Layer(path: small(soft([p(0.24, 0.42), p(0.08, 0.44), p(-0.08, 0.28), p(-0.06, 0.02), p(0.1, -0.08), p(0.24, 0.1)])), rise: 0.17, edge: .ridge(0.07)),
+            Layer(path: small(circle(0.42, 0.28, 0.04)), rise: -0.05, edge: .round(0.02)),
+            scale(-0.56),
+        ]
+    }
+
+    static var brachiosaurus: [Layer] {
+        let low = -0.56
+        let legs = union([
+            box(-0.3, low + 0.17, 0.14, 0.38, corner: 0.04), box(-0.12, low + 0.17, 0.12, 0.38, corner: 0.04),
+            box(0.12, low + 0.2, 0.14, 0.44, corner: 0.04), box(0.29, low + 0.2, 0.12, 0.44, corner: 0.04),
+        ])
+        // From the end of the tail, over the back, to the nose, and below back again.
+        let body = soft([
+            p(-0.76, -0.36), p(-0.52, -0.1), p(-0.24, 0.06), p(0.08, 0.12), p(0.24, 0.3), p(0.32, 0.6), p(0.42, 0.73), p(0.6, 0.68), p(0.62, 0.6),
+            p(0.48, 0.56), p(0.42, 0.3), p(0.38, 0.0), p(0.32, -0.2), p(0.0, -0.26), p(-0.3, -0.24), p(-0.52, -0.24),
+        ])
+        return smaller([
+            Layer(path: legs.union(body), rise: 0.12, edge: .ridge(0.12)),
+            Layer(path: circle(0.44, 0.665, 0.025), rise: -0.05, edge: .round(0.015)),
+        ], 0.9, 0.02, -0.06) + [scale(low - 0.06)]
+    }
+
+    static var whale: [Layer] {
+        let body = soft([
+            p(-0.5, 0.02), p(-0.2, 0.18), p(0.2, 0.2), p(0.54, 0.06), p(0.68, -0.14), p(0.56, -0.34), p(0.2, -0.42), p(-0.2, -0.3), p(-0.48, -0.1),
+        ])
+        let fluke = soft([p(-0.44, 0.02), p(-0.56, 0.16), p(-0.54, 0.36), p(-0.66, 0.2), p(-0.8, 0.22), p(-0.7, 0.08), p(-0.58, -0.02), p(-0.46, -0.1)])
+        func jet(_ side: Double) -> CGPath {
+            let path = CGMutablePath()
+            path.move(to: p(0.22, 0.27))
+            path.addCurve(to: p(0.22 + 0.24 * side, 0.46), control1: p(0.22, 0.66), control2: p(0.22 + 0.22 * side, 0.7))
+            return path.copy(strokingWithWidth: 0.07, lineCap: .round, lineJoin: .round, miterLimit: 4)
+        }
+        let grooves = (0..<4).map { i in
+            let y = -0.2 - 0.055 * Double(i)
+            return Layer(path: line([p(0.6 - 0.05 * Double(i), y), p(0.36, y - 0.02), p(0.1 + 0.05 * Double(i), y - 0.02)], width: 0.022), rise: -0.045, edge: .round(0.01))
+        }
+        return smaller([
+            Layer(path: body.union(fluke), rise: 0.13, edge: .ridge(0.2)),
+            Layer(path: jet(-1).union(jet(1)), rise: 0.09, edge: .round(0.03)),
+            Layer(path: soft([p(0.12, -0.24), p(0.0, -0.32), p(-0.18, -0.52), p(-0.02, -0.48), p(0.2, -0.36)]), rise: 0.18, edge: .ridge(0.05)),
+            Layer(path: circle(0.46, -0.1, 0.03), rise: -0.05, edge: .round(0.02)),
+            // The sea.
+            Layer(path: line((0...24).map { p(-0.72 + 0.06 * Double($0), -0.66 + 0.025 * sin(Double($0) * 1.05)) }, width: 0.045), rise: 0.06, edge: .round(0.02)),
+        ] + grooves, 0.9, 0.02, -0.03)
+    }
+
     static var bell: [Layer] {
         let body = CGMutablePath()
         body.move(to: p(-0.46, -0.3))

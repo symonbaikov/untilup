@@ -50,6 +50,8 @@ public struct Prop: Equatable, Sendable {
         case roof
         /// A firework that opens. The whole part of `turn` is its colour, the rest how far it is, from 0 to 1.
         case bloom
+        /// Who sits on his back. They stand on `at` and look to the right. See `bend` and `flap`.
+        case car, elephant, longneck, whale
     }
 
     public var kind: Kind
@@ -61,6 +63,11 @@ public struct Prop: Equatable, Sendable {
     public var width = 1.0
     public var opacity = 1.0
     public var isBehind = false
+    /// What a large one moves by itself. The car: its lights, 0 to 1. The elephant: the trunk, 0 down and 1 up. The
+    /// dinosaur: the neck, -1 back and 1 forward. The whale: the tail, 0 to 1.
+    public var bend = 0.0
+    /// The ears of the elephant, 0 to 1; how high the whale blows; the wheels of the car, in turns; 1: the dinosaur is startled.
+    public var flap = 0.0
 }
 
 /// What happens in a story, as numbers over time. All of it adds to standing still, so parts can be put together freely.
