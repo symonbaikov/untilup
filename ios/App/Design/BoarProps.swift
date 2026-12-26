@@ -9,7 +9,7 @@ extension GraphicsContext {
         var c = self
         c.opacity *= prop.opacity
         c.translateBy(x: prop.at.x, y: prop.at.y)
-        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater, .rock].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
+        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater, .rock, .peak, .blaze].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
         c.scaleBy(x: prop.size * prop.width, y: prop.size)
         switch prop.kind {
         case .dust:
@@ -99,6 +99,35 @@ extension GraphicsContext {
             c.fill(top, with: .color(BoarColor.rockLight))
         case .rock:
             rock(c, cracked: prop.turn)
+        case .peak:
+            peak(c, ends: prop.turn - prop.at.y)
+        case .range:
+            for (points, color) in [
+                ([(-420.0, 60.0), (-330, -40), (-280, -14), (-196, -92), (-110, 4), (-40, -58), (30, 20), (120, -34), (200, 10), (282, -118), (390, -30), (440, 60)], BoarColor.ridgeFar),
+                ([(-420, 60), (-360, 10), (-262, -52), (-150, -96), (-70, 10), (10, 40), (150, 34), (230, -20), (318, -60), (440, 60)], BoarColor.ridgeFar.opacity(0.6)),
+            ] {
+                var p = Path()
+                p.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })
+                p.closeSubpath()
+                c.fill(p, with: .linearGradient(Gradient(colors: [color, color.opacity(0)]), startPoint: CGPoint(x: 0, y: -60), endPoint: CGPoint(x: 0, y: 34)))
+            }
+        case .mist:
+            // One shape, or the circles are seen in it.
+            var cloud = Path()
+            for (x, y, r) in [(-15.0, 2.0, 7.0), (-7, -4, 9), (4, -6, 11), (14, -1, 8), (21, 4, 5)] { cloud.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)) }
+            cloud.addRoundedRect(in: CGRect(x: -21, y: 0, width: 46, height: 9), cornerSize: CGSize(width: 4.5, height: 4.5))
+            c.fill(cloud, with: .color(BoarColor.frost))
+        case .beacon:
+            for (x, y, turn) in [(-6.0, -8.0, 0.0), (10, -20, 14), (-10, -22, -16), (0, -34, 58), (4, -36, -56)] {
+                var log = c
+                log.translateBy(x: x, y: y)
+                log.rotate(by: .degrees(turn))
+                log.fill(Path(roundedRect: CGRect(x: -44, y: -8, width: 88, height: 16), cornerRadius: 7), with: .color(BoarColor.hoof))
+                log.fill(Path(roundedRect: CGRect(x: -40, y: -6, width: 70, height: 4), cornerRadius: 2), with: .color(BoarColor.shade.opacity(0.7)))
+                log.fill(Path(ellipseIn: CGRect(x: 34, y: -8, width: 11, height: 16)), with: .color(BoarColor.cream))
+            }
+        case .blaze:
+            blaze(c, turn: prop.turn)
         case .ice:
             ice(c, cracked: prop.turn)
         default:
@@ -131,6 +160,57 @@ extension GraphicsContext {
         c.stroke(p, with: .color(AppColor.ice), style: StrokeStyle(lineWidth: 5.4, lineCap: .round))
         c.stroke(p, with: .color(BoarColor.frost), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
     }
+
+    private func blaze(_ c: GraphicsContext, turn: Double) {
+        let t = turn / 360
+        c.fill(Path(ellipseIn: CGRect(x: -150, y: -250, width: 300, height: 300)), with: .radialGradient(
+            Gradient(colors: [BoarColor.ember.opacity(0.6), BoarColor.flame.opacity(0)]), center: CGPoint(x: 0, y: -100), startRadius: 20, endRadius: 150))
+        for (color, large, lift) in [(BoarColor.flame, 1.0, 6.0), (BoarColor.ember, 0.72, 4), (BoarColor.glow, 0.44, 2)] {
+            for (i, x, length, width) in [(0, -30.0, 92.0, 50.0), (1, 30, 104, 50), (2, -10, 138, 62), (3, 12, 158, 64)] {
+                let beat = sin(t * (11 + Double(i) * 2.3) + Double(i) * 1.9)
+                c.fill(
+                    .tongue(at: CGPoint(x: x * large, y: lift), length: length * large * (1 + 0.11 * beat), width: width * large, lean: x * 0.3 + 6 * sin(t * 7 + Double(i)), bend: 12 * beat),
+                    with: .color(color))
+            }
+        }
+    }
+
+    /// `at` is the middle of its flat top. It is gone at the height `ends`, however far away the top is.
+    private func peak(_ c: GraphicsContext, ends: Double) {
+        func shape(_ points: [(Double, Double)]) -> Path {
+            var p = Path()
+            p.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })
+            p.closeSubpath()
+            return p
+        }
+        // Down to the left it goes as steep as he runs: 28 degrees.
+        let steep = tan(28.0 * .pi / 180), left = -177.5, long = 2100.0, deep = long * steep
+        c.drawLayer { c in
+            let whole = shape([(left, 2), (left + 60, -3), (0, 1), (120, -2), (178, 3), (250, 46), (330, 80), (460, 190), (900, deep + 300), (left - long, deep + 300), (left - long, deep)])
+            c.fill(whole, with: .color(BoarColor.ridge))
+            var inside = c
+            inside.clip(to: whole)
+            // Dark sides of the rock, all the way down.
+            for i in 0..<14 {
+                let d = 60 + Double(i) * 150, x = left - d, y = d * steep, k = 0.8 + 0.5 * chance(i)
+                inside.fill(shape([(x + 70, y + 20), (x + 150 * k, y + 130 * k), (x + 40, y + 260 * k), (x - 50 * k, y + 150)]), with: .color(BoarColor.ridgeFar))
+            }
+            inside.fill(shape([(20, 26), (110, 60), (90, 160), (-30, 170), (-60, 70)]), with: .color(BoarColor.ridgeFar))
+            // Snow, thick where he runs, with teeth below.
+            var snow: [(Double, Double)] = [(left - long, deep - 6), (left - 6, -4), (left + 60, -9), (0, -5), (120, -8), (180, -1), (252, 42), (262, 62), (214, 44), (196, 62), (150, 26), (112, 44), (70, 22), (30, 48), (-20, 22), (-66, 40), (-110, 20), (left + 12, 44)]
+            for i in 0..<44 {
+                let d = 14 + Double(i) * 48
+                snow.append((left - d, d * steep + (i % 2 == 0 ? 20 : 46 + 22 * chance(i + 9))))
+            }
+            inside.fill(shape(snow), with: .color(BoarColor.frost))
+            // Lost in the dark below.
+            c.blendMode = .destinationOut
+            c.fill(Path(CGRect(x: -2600, y: ends - 62, width: 4000, height: 2600)), with: .linearGradient(
+                Gradient(colors: [.black.opacity(0), .black]), startPoint: CGPoint(x: 0, y: ends - 62), endPoint: CGPoint(x: 0, y: ends)))
+        }
+    }
+
+    private func chance(_ i: Int) -> Double { let x = sin(Double(i) * 78.233) * 43758.5453; return x - x.rounded(.down) }
 
     /// Higher than he is, with something bright inside. `at` is the middle of its foot.
     private func rock(_ c: GraphicsContext, cracked: Double) {

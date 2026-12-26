@@ -4,15 +4,15 @@ import Foundation
 public struct Moment: Equatable, Sendable {
     public enum Kind: Sendable { case squats, pushups, both, walk }
 
+    public enum Prize: Sendable { case reps, climb, other }
+
     public var kind: Kind
     /// On top of the schedule.
     public var isExtra = false
     /// The best day or week so far.
     public var isRecord = false
-    /// Any other new medal.
-    public var hasMedal = false
-    /// The largest of them is for reps.
-    public var isForReps = false
+    /// What the largest of the other new medals is for.
+    public var prize: Prize?
     /// The first day that counts after a pause.
     public var isBack = false
     public var hasFreeze = false
@@ -29,7 +29,13 @@ public struct Moment: Equatable, Sendable {
 extension Story {
     /// The rarest first. When nothing came of the break, they take turns.
     public init(after moment: Moment) {
-        self = if moment.hasMedal { moment.isForReps ? .rock : .meteor }
+        self = if let prize = moment.prize {
+            switch prize {
+            case .reps: .rock
+            case .climb: .peak
+            case .other: .meteor
+            }
+        }
         else if moment.isRecord { .bar }
         else if moment.isBack { .rekindle }
         else if moment.hasFreeze { .snow }

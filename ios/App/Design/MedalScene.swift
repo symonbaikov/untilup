@@ -20,6 +20,8 @@ struct MedalScene: View {
     @State private var act = Act.waits
     @State private var shake = 0
     @State private var isReady = false
+    /// What he will play with fades in while the medal is on its way.
+    @State private var isSet = false
     /// How bright the blow still is.
     @State private var blaze = 0.0
     @State private var sound = MedalSound()
@@ -45,13 +47,13 @@ struct MedalScene: View {
                 .offset(act == .waits ? hidden : CGSize(width: 0, height: act == .flies ? -Space.md : 0))
                 .opacity(act == .waits ? 0 : 1)
                 .background { Rays(side: side).scaleEffect(act == .lands ? 1 : 0.1).opacity(act == .lands ? 1 : 0) }
-            if let story, let start {
-                BoarStage(story: story, mane: mane, side: boar, headroom: 0, over: side + Space.xxl * 3, under: Space.xxl, startsAt: start)
+            if let story {
+                BoarStage(story: story, mane: mane, side: boar, headroom: 0, over: side + Space.xxl * 3, under: Space.xxl, startsAt: start ?? .infinity)
                     .padding(.horizontal, -Space.lg)
+                    .opacity(isSet ? 1 : 0)
                     .background(alignment: .bottom) { light }
                     .allowsHitTesting(false)
-            } else if story != nil {
-                Color.clear.frame(height: boar)
+                    .onAppear { withAnimation(.easeOut(duration: Motion.base)) { isSet = true } }
             }
         }
         .keyframeAnimator(initialValue: CGSize.zero, trigger: shake) { $0.offset($1) } keyframes: { _ in

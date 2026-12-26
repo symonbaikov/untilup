@@ -62,6 +62,9 @@ enum BoarColor {
     static let frost = Color(light: 0xE9F7FF, dark: 0xE9F7FF)
     static let iron = Color(light: 0x7F8187, dark: 0x7F8187)
     static let ironLight = Color(light: 0xAEB0B6, dark: 0xAEB0B6)
+    /// Mountains at night, near and far.
+    static let ridge = Color(light: 0x323A4D, dark: 0x323A4D)
+    static let ridgeFar = Color(light: 0x222838, dark: 0x222838)
     static let rock = Color(light: 0x75685E, dark: 0x75685E)
     static let rockLight = Color(light: 0x978A7E, dark: 0x978A7E)
     static let rockDark = Color(light: 0x51473F, dark: 0x51473F)

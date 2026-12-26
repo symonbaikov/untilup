@@ -79,7 +79,7 @@ final class AppModel {
             calendar = PretendBusyTimes()
             steps = PretendSteps()
             refresh()
-            if [.mission, .bolt, .both, .medal, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
+            if [.mission, .bolt, .both, .medal, .climb, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
             if demo == .early { Task { await beginEarly() } }
             if demo == .passed { useMeetingPass() }
             offersPractice = demo == .practice
@@ -473,10 +473,15 @@ final class AppModel {
             switch medal {
             case .bestDay, .bestWeek: moment.isRecord = true
             case .backAgain: moment.isBack = true
-            default: moment.hasMedal = true
+            default: moment.prize = .other
             }
         }
-        if case .reps = Award.largest(of: newAwards.map(\.award)) { moment.isForReps = true }
+        // The large one decides.
+        switch Award.largest(of: newAwards.map(\.award)) {
+        case .reps: moment.prize = .reps
+        case .climb: moment.prize = .climb
+        default: break
+        }
         guard !hidesStreaks else { return moment }
         moment.hasFreeze = gain == .freeze
         if now.streak.current > before.current {

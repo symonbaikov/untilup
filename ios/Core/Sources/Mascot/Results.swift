@@ -354,7 +354,7 @@ extension Story {
             if t < hit + 0.02 {
                 let at = CGPoint(x: 112 + pose[.edge] * reach, y: 140 - pose[.y])
                 let way = atan2(560.0, reach) * 180 / .pi
-                all.append(Prop(kind: .comet, at: at, size: 1 + 0.05 * sin(t * 70), turn: way, opacity: ramp(t, 0.05, sets + 0.1), isBehind: true))
+                all.append(Prop(kind: .comet, at: at, size: 1 + 0.05 * sin(t * 70), turn: way, opacity: 0.02 + 0.98 * ramp(t, 0.05, sets + 0.1), isBehind: true))
             }
             let path = Track([(0, 1), (sets, 1), (hit, 0)])
             all += (0..<46).compactMap { i in
@@ -424,7 +424,7 @@ extension Story {
         s.props = { t, pose, reach in
             var all: [Prop] = []
             if t < hit {
-                all.append(Prop(kind: .rock, at: CGPoint(x: stone + shiver.value(at: t) + (t > set ? 2.5 * sin(t * 95) * ramp(t, set, goes) : 0), y: floor + 3), turn: cracks.value(at: t), opacity: ramp(t, -0.12, 0.1), isBehind: true))
+                all.append(Prop(kind: .rock, at: CGPoint(x: stone + shiver.value(at: t) + (t > set ? 2.5 * sin(t * 95) * ramp(t, set, goes) : 0), y: floor + 3), turn: cracks.value(at: t), isBehind: true))
             }
             // Dizzy, for a moment.
             if t > knock + 0.06, t < back + 0.06 {
@@ -466,6 +466,98 @@ extension Story {
             all += burst(.ember, 16, at: hit, from: CGPoint(x: stone, y: 130), now: t, speed: 560, fall: 700, lasts: 0.9, size: 1.1, area: CGSize(width: 40, height: 60), spread: 1.2, isBehind: true, salt: 24)
             all += burst(.spark, 18, at: hit, from: CGPoint(x: stone, y: 110), now: t, speed: 620, fall: 500, lasts: 0.9, size: 1.3, area: CGSize(width: 40, height: 60), spread: 1.2, isBehind: true, salt: 34)
             for side in [-1.0, 1] { all += puffs(9, at: hit, over: 0.16, now: t, side: 3.2 * side, size: 1.9) { _ in CGPoint(x: stone + 55 * side, y: floor) } }
+            return all + cheer(at: lit, now: t)
+        }
+        return s
+    }
+
+    /// A medal for height: up through the clouds, and on top he lights a fire that is seen from the other mountains.
+    static func peak() -> Script {
+        var s = Script(length: 5.35, still: 3.3)
+        let blow = Story.peak.blow!, lands = blow.first!, hit = blow.time, lit = Story.peak.medalLands
+        let steep = 28.0, tilt = tan(steep * .pi / 180), leaps = 1.24, wood = 262.0, edge = -10.0
+        s.move(.edge, [(0, -1), (0.34, 0)], flying: false)
+        s.gallop(0, leaps + 0.02, beat: 4.6, strength: 1.15)
+        // Feet on the slope, wherever he is on it.
+        s.move(.x, [(0, -60), (leaps, -60), (lands, -20)])
+        s.move(.y, [(0, 43), (leaps, 43), (leaps + 0.13, 124), (lands, 0)])
+        s.move(.spin, [(0, -steep), (leaps, -steep), (lands - 0.04, 0)])
+        s.move(.nod, [(0, 8), (leaps, 8), (lands, 0)])
+        s.move(.wind, [(0, -16), (leaps, -16), (lands, 0)])
+        s.move(.squash, [(leaps - 0.08, 0), (leaps + 0.06, -0.1), (lands - 0.03, -0.05), (lands + 0.07, 0.2), (lands + 0.22, 0)])
+        s.move(.crouch, [(lands - 0.02, 0), (lands + 0.07, 13), (lands + 0.24, 0)])
+        for (i, x, y) in [(0, -16.0, 10.0), (1, 16, 16), (2, -18, 12), (3, 18, 18)] {
+            s.move(.footX(i), [(leaps, 0), (leaps + 0.14, x), (lands - 0.02, x * 0.3), (lands + 0.1, 0)])
+            s.move(.footY(i), [(leaps, 0), (leaps + 0.14, y), (lands - 0.03, 0)])
+        }
+        // His mane is what lights it.
+        s.move(.lookX, [(lands + 0.02, 0), (lands + 0.14, 7), (hit, 7), (hit + 0.3, 0)])
+        s.move(.nod, [(lands + 0.06, 0), (hit - 0.2, -20), (hit - 0.1, 22), (hit + 0.12, 0)])
+        s.move(.lean, [(lands + 0.06, 0), (hit - 0.2, -9), (hit - 0.1, 9), (hit + 0.12, -7), (hit + 0.4, 0)])
+        s.move(.wind, [(hit - 0.24, 0), (hit - 0.18, -34), (hit - 0.08, 46), (hit + 0.1, -30), (hit + 0.4, 0)])
+        s.move(.flame, [(lands, 0), (hit - 0.18, 0.55), (hit - 0.02, 0.2), (hit + 0.3, 0)])
+        // Oh, how large.
+        s.move(.eyes, [(hit, 0), (hit + 0.06, -1), (hit + 0.2, -1), (hit + 0.3, 0)])
+        s.move(.lookY, [(hit + 0.16, 0), (hit + 0.32, -8), (lit + 0.2, -8), (lit + 0.7, 0)])
+        s.move(.mouth, [(hit + 0.2, 0), (hit + 0.3, 0.6), (lit - 0.1, 0.4), (lit, 0)])
+        hero(&s, lit: lit)
+        // How far it still is.
+        let way = Track([(0, 1500), (leaps, 74), (lands, 0)], flying: true)
+        let fire = Track([(hit - 0.01, 0), (hit + 0.1, 1.5), (hit + 0.28, 0.95), (hit + 0.5, 1.12), (lit, 1)])
+        @Sendable func snowy(_ count: Int, at start: Double, over: Double, now: Double, side: Double, size: Double, place: (Double) -> CGPoint) -> [Prop] {
+            puffs(count, at: start, over: over, now: now, side: side, size: size, place: place).map { var one = $0; one.kind = .mist; return one }
+        }
+        s.props = { t, pose, reach in
+            let far = way.value(at: t), sink = pose[.edge] * reach * tilt
+            let over = CGPoint(x: far * cos(steep * .pi / 180), y: -far * sin(steep * .pi / 180) + sink)
+            var all: [Prop] = []
+            let ridge = CGPoint(x: 120 + over.x * 0.1, y: floor + 20 - over.y * 0.12)
+            all.append(Prop(kind: .range, at: ridge, opacity: 1 - 0.98 * ramp(far, 120, 620), isBehind: true))
+            // They answer, one after the other.
+            for (i, p) in [(-150.0, -96.0), (282, -118), (-262, -52)].enumerated() {
+                let from = hit + 0.34 + 0.2 * Double(i)
+                guard t > from else { continue }
+                all.append(Prop(kind: .blaze, at: CGPoint(x: ridge.x + p.0, y: ridge.y + p.1 + 3), size: (0.24 - 0.03 * Double(i)) * (1 + 0.8 * (1 - ramp(t, from, from + 0.35))) * ramp(t, from, from + 0.08), turn: (t + Double(i)) * 360, isBehind: true))
+            }
+            // Through the clouds.
+            func cloud(_ x: Double, _ at: Double, _ size: Double, _ pace: Double, behind: Bool) -> Prop? {
+                let y = 60 + (t - at) * pace
+                guard abs(y - 40) < 420, t < leaps + 0.5 else { return nil }
+                return Prop(kind: .mist, at: CGPoint(x: x - (t - at) * pace * 0.8, y: y), size: size * 6, opacity: (behind ? 0.3 : 0.72) * (1 - ramp(y, 150, 270)) * ramp(y, -330, -180), isBehind: behind)
+            }
+            all += [cloud(330, 0.42, 1.5, 620, behind: true), cloud(60, 0.66, 1.2, 560, behind: true), cloud(280, 0.95, 1.3, 600, behind: true)].compactMap { $0 }
+            all.append(Prop(kind: .peak, at: CGPoint(x: over.x + 0.5 * (edge + 345), y: floor + over.y), turn: floor + 46, isBehind: true))
+            let pile = CGPoint(x: wood + over.x, y: floor + 3 + over.y)
+            let burns = max(0.03, fire.value(at: t))
+            all.append(Prop(kind: .blaze, at: CGPoint(x: pile.x, y: pile.y - 26), size: burns, turn: t * 360, opacity: t < hit ? 0.02 : 1, isBehind: true))
+            all.append(Prop(kind: .beacon, at: pile, isBehind: true))
+            all += [cloud(190, 0.5, 1.7, 900, behind: false), cloud(330, 0.86, 1.4, 960, behind: false)].compactMap { $0 }
+            // Snow from under him.
+            if t < leaps + 0.4 {
+                all += snowy(16, at: 0.16, over: leaps - 0.16, now: t, side: -4.5, size: 0.95) { b in CGPoint(x: 30 + pose[.edge] * reach, y: 214 + 26 * chance(Int(b * 40), 5)) }
+                all += (0..<20).compactMap { i in
+                    let born = 0.2 + (leaps - 0.2) * Double(i) / 19, age = t - born, life = 0.34
+                    guard age > 0, age < life else { return nil }
+                    return Prop(kind: .flake, at: CGPoint(x: 40 - 420 * age, y: 190 + 40 * chance(i, 7) + (120 * chance(i, 8) - 130) * age + 500 * age * age), size: 0.5 * (0.5 + chance(i, 9)), turn: 500 * age, opacity: 1 - ramp(age, life * 0.4, life))
+                }
+            }
+            for side in [-1.0, 1] { all += snowy(6, at: lands, over: 0.08, now: t, side: 2.6 * side, size: 1.2) { _ in CGPoint(x: 86 + 56 * side, y: floor) } }
+            all += burst(.flake, 12, at: lands, from: CGPoint(x: 86, y: floor - 4), now: t, speed: 330, up: 0.9, fall: 900, lasts: 0.7, size: 0.55, area: CGSize(width: 40, height: 2), salt: 6)
+            // One spark of his mane, in a bow.
+            let off = hit - 0.13
+            if t > off, t < hit {
+                let u = (t - off) / (hit - off)
+                all.append(Prop(kind: .wisp, at: CGPoint(x: 150 + (wood - 150) * u, y: 40 + 130 * u - 90 * u * (1 - u) * 2), size: 1.7, turn: 90 * u))
+            }
+            all += burst(.ember, 22, at: hit, from: CGPoint(x: wood, y: 170), now: t, speed: 640, up: 1.25, fall: 640, lasts: 1.1, size: 1.2, area: CGSize(width: 26, height: 20), spread: 0.75, isBehind: true, salt: 14)
+            all += burst(.spark, 20, at: hit, from: CGPoint(x: wood, y: 150), now: t, speed: 620, up: 1.1, fall: 520, lasts: 1, size: 1.25, area: CGSize(width: 30, height: 30), spread: 0.9, isBehind: true, salt: 27)
+            // It burns on.
+            if t > hit + 0.4 {
+                all += (0..<9).map { i in
+                    let life = 1.1 + 0.5 * chance(i, 3), age = (t + 3 * chance(i, 4)).truncatingRemainder(dividingBy: life), u = age / life
+                    return Prop(kind: .ember, at: CGPoint(x: wood + 50 * (chance(i, 5) - 0.5) + 16 * sin(age * 5 + Double(i)), y: 120 - 190 * u), size: 0.6 * (1 - u) * ramp(t, hit + 0.4, hit + 0.8), opacity: ramp(u, 0, 0.15), isBehind: true)
+                }
+            }
             return all + cheer(at: lit, now: t)
         }
         return s

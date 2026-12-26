@@ -367,11 +367,14 @@ final class ScreenAuditTests: XCTestCase {
             XCTAssert(app.buttons["Got it"].waitForExistence(timeout: 20))
             try app.audit("medal sheet \(open)")
         }
-        app.launchArguments = ["-demo", "medal"]
-        app.launch()
-        XCTAssert(app.staticTexts["Set finished"].waitForExistence(timeout: 45))
-        app.waitForTheMedal()
-        try app.audit("medal")
+        // In the second one the name stands on the foot of a mountain.
+        for demo in ["medal", "climb"] {
+            app.launchArguments = ["-demo", demo]
+            app.launch()
+            XCTAssert(app.staticTexts["Set finished"].waitForExistence(timeout: 45))
+            app.waitForTheMedal()
+            try app.audit(demo)
+        }
     }
 
     func testPermissionsAndProgress() throws {

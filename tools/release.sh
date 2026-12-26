@@ -26,7 +26,7 @@ look() { # app
   [ -f "$app/PrivacyInfo.xcprivacy" ] || bad "no privacy manifest"
   # Sounds that are only tried out stay at home.
   local sounds; sounds="$(cd "$app" && find . -name '*.caf' -o -name '*.wav' -o -name '*.m4a' -o -name '*.mp3' | sort | tr '\n' ' ')"
-  [ "$sounds" = "./medal-fanfare.caf ./medal-meteor.caf ./medal-rock.caf ./oink-house.caf " ] || bad "sounds inside: $sounds"
+  [ "$sounds" = "./medal-fanfare.caf ./medal-meteor.caf ./medal-peak.caf ./medal-rock.caf ./oink-house.caf " ] || bad "sounds inside: $sounds"
   for bin in "$app/Breaks" "$ext/AlarmUI"; do
     # Into files: grep -q would end the pipe early, and pipefail calls that a mistake.
     nm -u "$bin" > "$tmp/needs"; strings - "$bin" > "$tmp/words"; otool -L "$bin" > "$tmp/links"

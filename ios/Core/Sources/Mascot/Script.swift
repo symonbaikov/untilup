@@ -23,6 +23,14 @@ public struct Prop: Equatable, Sendable {
         case ice, rock
         /// A piece of the rock.
         case chunk
+        /// The top of a mountain, with snow. `at` is its middle, `turn` the height where it is lost in the dark.
+        case peak
+        /// Snow in the air, small, or a cloud, large.
+        case mist
+        /// Mountains far away.
+        case range
+        /// Wood for a large fire, and the fire. `turn` is how it flickers.
+        case beacon, blaze
     }
 
     public var kind: Kind

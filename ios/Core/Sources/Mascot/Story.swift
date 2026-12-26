@@ -6,7 +6,7 @@ public enum Story: String, CaseIterable, Sendable {
     // Which goes with which exercise: Casting.swift.
     case dash, squat, pushup, chase
     // For something special, `trot` aside.
-    case trot, lift, rekindle, bolt, perfect, snow, rocket, bar, meteor, rock
+    case trot, lift, rekindle, bolt, perfect, snow, rocket, bar, meteor, rock, peak
     // The others.
     case header, balloon, butterfly, apple, bush, puddle, glass, afar, roll, backrub
     case tailchase, dance, skate, trampoline, circus, wake, papers, juggle, star, rope
@@ -31,6 +31,7 @@ public enum Story: String, CaseIterable, Sendable {
         switch self {
         case .meteor: 1.9
         case .rock: 2.28
+        case .peak: 2.75
         case .bar: 2.75
         case .rekindle: 1.86
         default: 0.8
@@ -42,7 +43,7 @@ public enum Story: String, CaseIterable, Sendable {
         public let time: Double
         /// From his feet, in heights of the boar: to the right, and up.
         public let x: Double, y: Double
-        /// One before it that did not do.
+        /// A smaller one before it.
         public var first: Double?
     }
 
@@ -51,6 +52,7 @@ public enum Story: String, CaseIterable, Sendable {
         switch self {
         case .meteor: Blow(time: 0.95, x: 0, y: 0)
         case .rock: Blow(time: 1.6, x: 0.69, y: 0.5, first: 0.5)
+        case .peak: Blow(time: 2.04, x: 0.59, y: 0.4, first: 1.55)
         default: nil
         }
     }
@@ -94,6 +96,7 @@ public enum Story: String, CaseIterable, Sendable {
         case .bar: Self.bar()
         case .meteor: Self.meteor()
         case .rock: Self.rock()
+        case .peak: Self.peak()
         case .header: Self.header()
         case .balloon: Self.balloon()
         case .butterfly: Self.butterfly()

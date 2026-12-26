@@ -17,9 +17,11 @@ struct BoarStage: View {
     /// He was seen already, and only stands there.
     var isOld = false
     /// On the clock of the screen, when something else goes with him. nil: as soon as he is there.
+    /// Infinity: not yet, but the first picture is there. Drawing it takes longest, so that is over then.
     var startsAt: Double?
 
     private enum Act { case story, idle, over }
+    private struct Cue: Equatable { let story: Story, startsAt: Double? }
 
     /// On the clock of the screen.
     @State private var start = Double.infinity
@@ -48,7 +50,7 @@ struct BoarStage: View {
         .padding(.bottom, -under)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .task(id: story) { await play() }
+        .task(id: Cue(story: story, startsAt: startsAt)) { await play() }
         .onChange(of: pace, initial: true) { clock.run(pace) }
         .onDisappear { clock.run(nil) }
         .onChange(of: phase) {
@@ -68,6 +70,7 @@ struct BoarStage: View {
         // The screen has to be there first.
         start = startsAt ?? CACurrentMediaTime() + (isOld ? -story.length : Motion.base)
         act = isOld || story.isLoop ? .idle : .story
+        guard start.isFinite else { return }
         // After another tab it stands still.
         clock.run(pace)
         if act == .story {

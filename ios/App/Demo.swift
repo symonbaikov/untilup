@@ -14,7 +14,7 @@ enum Demo: String {
     /// The very first start. `setup` and the next two begin after the welcome.
     case welcome
     case setup, setupDenied, permissions, today, noneLeft, rest, denied, lost, streak, history
-    case ringing, ring, mission, both, pushupsFirst, passed, noPass, early, medal, resume
+    case ringing, ring, mission, both, pushupsFirst, passed, noPass, early, medal, climb, resume
     // Things that go wrong, for the tests.
     case refused, broken, abandoned, noCamera, frozen, almost
     /// Nobody can be seen, or someone who does not move.
@@ -79,7 +79,7 @@ enum Demo: String {
 
     /// A break is on, or its alarm rings.
     private var rings: Bool {
-        [.ringing, .ring, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .abandoned,
+        [.ringing, .ring, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .abandoned,
          .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .walkUnknown].contains(self)
     }
 
@@ -163,6 +163,7 @@ enum Demo: String {
             let days = UserDefaults.standard.integer(forKey: "days")
             try fill(days: days == 0 ? 2 : days, breaks: 4, early, store, calendar)
         case .medal: try fill(days: 3, breaks: 3, schedule, store, calendar)  // 90 reps
+        case .climb: try fill(days: 41, breaks: 2, schedule, store, calendar)  // 820 squats, the Eiffel Tower has 825
         // Two clean weeks and this one so far.
         case .history, .timeOff: try fill(days: 14 + today, breaks: 4, schedule, store, calendar)
         case .medals:
@@ -522,6 +523,7 @@ private struct MedalBench: View {
                 MedalScene(medal: GivenAward(award: .breaks(100), at: .now), story: story, mane: 1.1).id(plays)
                 AppButton("meteor", fill: true) { play(.meteor) }
                 AppButton("rock", fill: true) { play(.rock) }
+                AppButton("peak", fill: true) { play(.peak) }
                 AppButton("bar", kind: .secondary, fill: true) { play(.bar) }
                 AppButton("rekindle", kind: .secondary, fill: true) { play(.rekindle) }
             }
