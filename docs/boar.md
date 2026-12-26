@@ -1,11 +1,12 @@
 # The boar
 
-He is glad about a break when it is done. A hundred small stories of two to four seconds. The best thing a break brought decides which one
+He is glad about a break when it is done. A hundred small stories of two to four seconds, and larger ones for medals. The best thing a break brought decides which one
 (`ios/Core/Sources/Mascot/Casting.swift`), in this order:
 
 | when | story | what happens |
 | --- | --- | --- |
-| a new medal | `meteor` | falls from the sky with fire behind him; the medal flies out of the hole, and his mane blows like a cape. See [below](#a-new-medal) |
+| a new medal for reps | `rock` | runs into a rock, and it stands. He steps back, scrapes the ground, and runs again in his own fire: it breaks, and the medal was inside. See [below](#a-new-medal) |
+| any other new medal | `meteor` | falls from the sky with fire behind him; the medal flies out of the hole, and his mane blows like a cape. See [below](#a-new-medal) |
 | nothing but a record, best day or week | `bar` | he clears a high bar, looks back, it stayed up |
 | nothing but back after a pause | `rekindle` | the flame is small; a deep breath, a shake, and it is up again. No reproach |
 | the tenth bolt made a freeze | `snow` | a snowflake sits down on his nose, he sneezes snow |
@@ -32,7 +33,7 @@ It is rare, so it is loud: night, a blow, light, the medal of metal over him, a 
 
 - It happens on the page with the result, which has its button all the time. No page of its own, no tap more, and it ends by itself after less than five seconds.
 - After a meeting pass a medal stands in the panel, without a scene and without a sound.
-- Of several medals one is large (`Award.largest`), the others stand below it. One scene for all.
+- Of several medals one is large (`Award.largest`), the others stand below it. The large one decides which scene it is.
 - One clock for the boar, the medal, both sounds and the knock in the hand. It starts when the medal is ready to be drawn.
 - The sound keeps to silent mode and lets other music play on. "Sound with a new medal" in Settings switches it off. The phone still vibrates.
 - With the boar hidden the medal comes alone. With Reduce Motion everything is there at once, with the fanfare only.

@@ -9,7 +9,7 @@ extension GraphicsContext {
         var c = self
         c.opacity *= prop.opacity
         c.translateBy(x: prop.at.x, y: prop.at.y)
-        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
+        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater, .rock].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
         c.scaleBy(x: prop.size * prop.width, y: prop.size)
         switch prop.kind {
         case .dust:
@@ -88,6 +88,17 @@ extension GraphicsContext {
             p.closeSubpath()
             c.fill(p, with: .color(BoarColor.ice))
             c.stroke(p, with: .color(BoarColor.frost), style: StrokeStyle(lineWidth: 1.6, lineJoin: .round))
+        case .chunk:
+            var p = Path()
+            p.addLines([CGPoint(x: -12, y: 5), CGPoint(x: -9, y: -7), CGPoint(x: 2, y: -11), CGPoint(x: 12, y: -3), CGPoint(x: 8, y: 9), CGPoint(x: -4, y: 11)])
+            p.closeSubpath()
+            c.fill(p, with: .color(BoarColor.rock))
+            var top = Path()
+            top.addLines([CGPoint(x: -9, y: -7), CGPoint(x: 2, y: -11), CGPoint(x: 12, y: -3), CGPoint(x: 0, y: -2)])
+            top.closeSubpath()
+            c.fill(top, with: .color(BoarColor.rockLight))
+        case .rock:
+            rock(c, cracked: prop.turn)
         case .ice:
             ice(c, cracked: prop.turn)
         default:
@@ -119,6 +130,47 @@ extension GraphicsContext {
         }
         c.stroke(p, with: .color(AppColor.ice), style: StrokeStyle(lineWidth: 5.4, lineCap: .round))
         c.stroke(p, with: .color(BoarColor.frost), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+    }
+
+    /// Higher than he is, with something bright inside. `at` is the middle of its foot.
+    private func rock(_ c: GraphicsContext, cracked: Double) {
+        func shape(_ points: [(Double, Double)]) -> Path {
+            var p = Path()
+            p.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })
+            p.closeSubpath()
+            return p
+        }
+        let whole = shape([(-98, 2), (-104, -62), (-84, -128), (-92, -176), (-46, -238), (18, -262), (66, -226), (84, -160), (106, -104), (100, 2)])
+        if cracked > 0 {
+            c.fill(Path(ellipseIn: CGRect(x: -210, y: -340, width: 420, height: 420)), with: .radialGradient(
+                Gradient(colors: [BoarColor.glow.opacity(0.55 * cracked), BoarColor.ember.opacity(0)]), center: CGPoint(x: 0, y: -130), startRadius: 40, endRadius: 210))
+        }
+        c.fill(whole, with: .color(BoarColor.rock))
+        var inside = c
+        inside.clip(to: whole)
+        for (points, color) in [
+            ([(-92.0, -176.0), (-46, -238), (18, -262), (6, -196), (-38, -160)], BoarColor.rockLight),
+            ([(-104, -62), (-84, -128), (-92, -176), (-38, -160), (-52, -84)], BoarColor.rockLight.opacity(0.45)),
+            ([(18, -262), (66, -226), (84, -160), (106, -104), (100, 2), (46, 2), (62, -90), (30, -150), (6, -196)], BoarColor.rockDark),
+            ([(-98, 2), (-104, -62), (-52, -84), (-30, 2)], BoarColor.rockDark.opacity(0.4)),
+        ] { inside.fill(shape(points), with: .color(color)) }
+        guard cracked > 0 else { return }
+        // From where he hits it.
+        for (points, late) in [
+            ([(-100.0, -96.0), (-66, -104), (-48, -78), (-14, -108), (6, -88), (44, -116), (70, -98), (104, -112)], 0.0),
+            ([(-48, -78), (-40, -40), (-62, -22), (-50, 4)], 0.15), ([(-14, -108), (-26, -152), (0, -184), (-12, -222), (10, -260)], 0.2),
+            ([(6, -88), (22, -52), (10, -26), (26, 4)], 0.4), ([(44, -116), (52, -160), (40, -196), (62, -226)], 0.5),
+            ([(-26, -152), (-58, -164), (-90, -160)], 0.55),
+        ] {
+            let grown = min(1, max(0, (cracked - late) / 0.45))
+            guard grown > 0 else { continue }
+            var line = Path()
+            line.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })
+            let seen = line.trimmedPath(from: 0, to: grown), wide = 3 + 6 * cracked
+            inside.stroke(seen, with: .color(BoarColor.ember), style: StrokeStyle(lineWidth: wide + 5, lineCap: .round, lineJoin: .miter))
+            inside.stroke(seen, with: .color(BoarColor.glow), style: StrokeStyle(lineWidth: wide, lineCap: .round, lineJoin: .miter))
+            inside.stroke(seen, with: .color(BoarColor.tusk), style: StrokeStyle(lineWidth: wide * 0.4, lineCap: .round, lineJoin: .miter))
+        }
     }
 
     /// A block around the whole boar. `at` is the middle of its foot.

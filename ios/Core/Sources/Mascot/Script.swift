@@ -20,7 +20,9 @@ public struct Prop: Equatable, Sendable {
         /// `turn` is how hot it still is, from 0 to 1.
         case crater
         /// `turn` is how cracked it is, from 0 to 1.
-        case ice
+        case ice, rock
+        /// A piece of the rock.
+        case chunk
     }
 
     public var kind: Kind

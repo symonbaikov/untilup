@@ -321,7 +321,7 @@ extension Story {
     /// A medal: he falls from the sky like a star, lands as heroes do, and his mane is the cape.
     static func meteor() -> Script {
         var s = Script(length: 4.6, still: 2.5)
-        let sets = 0.3, hit = Story.meteorHits, looks = 1.42, lit = Story.meteor.medalLands, says = lit + 1.72
+        let sets = 0.3, hit = Story.meteor.blow!.time, looks = 1.42, lit = Story.meteor.medalLands, says = lit + 1.72
         // Front hooves first, and nearer all the time.
         s.move(.edge, [(0, -1), (sets, -1), (hit, 0)])
         s.move(.y, [(0, 560), (sets, 560), (hit, 0)], flying: false)
@@ -379,11 +379,123 @@ extension Story {
             all += burst(.stone, 9, at: hit, from: CGPoint(x: 104, y: floor - 4), now: t, speed: 520, up: 1.15, fall: 1150, lasts: 0.95, size: 0.9, spread: 1.05, salt: 14)
             all += burst(.ember, 16, at: hit, from: CGPoint(x: 104, y: floor - 10), now: t, speed: 540, up: 1, fall: 800, lasts: 0.9, size: 1.1, spread: 1.15, isBehind: true, salt: 24)
             // Everything lights up with the medal.
-            all += burst(.ember, 12, at: lit + 0.02, from: CGPoint(x: 116, y: 60), now: t, speed: 420, up: 1.1, lasts: 1, size: 1, area: CGSize(width: 40, height: 34), isBehind: true, salt: 31)
-            all += burst(.spark, 22, at: lit, from: CGPoint(x: 118, y: -190), now: t, speed: 420, up: 0.5, fall: 330, lasts: 1.5, size: 1.35, area: CGSize(width: 70, height: 60), spread: 1.25, isBehind: true, salt: 41)
-            all += burst(.spark, 12, at: lit + 0.72, from: CGPoint(x: 118, y: -190), now: t, speed: 330, up: 0.7, fall: 300, lasts: 1.4, size: 1.1, area: CGSize(width: 90, height: 80), spread: 1.3, isBehind: true, salt: 51)
-            return all
+            return all + cheer(at: lit, now: t)
         }
         return s
+    }
+
+    /// A medal for reps: it is in a rock. Once is not enough, twice is.
+    static func rock() -> Script {
+        var s = Script(length: 4.9, still: 2.85)
+        let blow = Story.rock.blow!, knock = blow.first!, hit = blow.time, lit = Story.rock.medalLands
+        let back = 0.78, set = 1.12, goes = 1.4, stone = 285.0
+        // At full speed, and it stands.
+        s.move(.edge, [(0, -1), (knock, 0)])
+        s.gallop(0, knock + 0.04, beat: 4.4, strength: 1.2)
+        s.move(.x, [(0, -10), (knock, -10), (knock + 0.16, -46), (back, -46), (set, -170), (goes, -182), (hit, -10), (hit + 0.22, 20)])
+        s.move(.y, [(knock, 0), (knock + 0.1, 26), (knock + 0.22, 0)])
+        s.move(.squash, [(knock - 0.03, 0), (knock + 0.04, -0.22), (knock + 0.2, 0.16), (knock + 0.36, 0)])
+        s.move(.nod, [(0, 0), (knock - 0.1, 12), (knock, 14), (knock + 0.12, -20), (back - 0.04, -4), (back + 0.1, 0)])
+        s.move(.lean, [(knock - 0.05, 0), (knock + 0.1, -12), (back - 0.05, 0)])
+        s.move(.eyes, [(knock - 0.02, 0), (knock + 0.05, -1), (back - 0.08, -1), (back + 0.02, 0)])
+        s.move(.mood, [(knock - 0.02, 0), (knock + 0.02, -0.7), (back, -0.7), (back + 0.08, 0)])
+        s.shake(.headX, by: 6, beat: 5, knock + 0.12, back)
+        // Now for real: some steps back, a hoof scrapes the ground, and the fire grows.
+        s.trot(back, set + 0.05, beat: 3.8, strength: 0.9)
+        s.move(.crouch, [(set - 0.06, 0), (goes - 0.05, 12), (goes + 0.06, 3), (hit, 3), (hit + 0.3, 0)])
+        s.move(.nod, [(set - 0.1, 0), (goes - 0.05, 13), (hit, 16), (hit + 0.14, -6), (hit + 0.34, 0)])
+        s.move(.lean, [(set, 0), (goes - 0.04, -6), (goes + 0.08, 9), (hit, 9), (hit + 0.3, 0)])
+        s.move(.lookY, [(back, 0), (set, 4), (hit, 3), (hit + 0.2, -8), (lit + 0.2, -8), (lit + 0.7, 0)])
+        for beat in [set + 0.02, set + 0.15] {
+            s.move(.footX(3), [(beat, 0), (beat + 0.05, 16), (beat + 0.11, -14), (beat + 0.13, 0)])
+            s.move(.footY(3), [(beat, 0), (beat + 0.04, 13), (beat + 0.08, 0)])
+        }
+        s.move(.flame, [(back, 0), (goes, 0.6), (hit, 0.7), (hit + 0.3, 0)])
+        s.move(.glow, [(back + 0.1, 0), (goes, 0.9), (hit, 1), (hit + 0.45, 0.2), (lit - 0.05, 0.2), (lit + 0.05, 0)])
+        s.move(.wind, [(goes, 0), (hit - 0.03, -30), (hit + 0.2, 0)])
+        s.gallop(goes - 0.02, hit + 0.12, beat: 5, strength: 1.2)
+        // Through it.
+        s.move(.squash, [(goes, 0), (goes + 0.06, 0.12), (hit - 0.02, 0.08), (hit + 0.05, -0.16), (hit + 0.2, 0.09), (hit + 0.36, 0)])
+        s.move(.eyes, [(hit - 0.04, 0), (hit + 0.04, -1), (hit + 0.2, -1), (hit + 0.3, 0)])
+        hero(&s, lit: lit)
+        let shiver = Track([(knock, 0), (knock + 0.03, 13), (knock + 0.08, -9), (knock + 0.13, 6), (knock + 0.19, -3), (knock + 0.25, 0)])
+        // A little light from the start. It also gets the drawing of it over with before anything moves.
+        let cracks = Track([(0, 0.05), (knock - 0.01, 0.05), (knock + 0.07, 0.42), (back, 0.46), (goes, 0.72), (hit, 1)])
+        s.props = { t, pose, reach in
+            var all: [Prop] = []
+            if t < hit {
+                all.append(Prop(kind: .rock, at: CGPoint(x: stone + shiver.value(at: t) + (t > set ? 2.5 * sin(t * 95) * ramp(t, set, goes) : 0), y: floor + 3), turn: cracks.value(at: t), opacity: ramp(t, -0.12, 0.1), isBehind: true))
+            }
+            // Dizzy, for a moment.
+            if t > knock + 0.06, t < back + 0.06 {
+                let head = pose.onHead(CGPoint(x: 141, y: 22), reach: reach)
+                all += (0..<4).map { i in
+                    let a = 2 * .pi * (Double(i) / 4 + 1.9 * (t - knock))
+                    return Prop(kind: .spark, at: CGPoint(x: head.x + 74 * cos(a), y: head.y + 17 * sin(a)), size: 1.25 * ramp(t, knock + 0.06, knock + 0.16) * (1 - ramp(t, back - 0.06, back + 0.06)), isBehind: sin(a) < 0)
+                }
+            }
+            all += burst(.chunk, 7, at: knock, from: CGPoint(x: stone - 86, y: 120), now: t, speed: 300, up: 0.7, fall: 1100, lasts: 0.6, size: 0.55, area: CGSize(width: 10, height: 50), side: -0.7, salt: 3)
+            all += burst(.spark, 8, at: knock, from: CGPoint(x: stone - 86, y: 120), now: t, speed: 330, up: 0.8, lasts: 0.5, size: 0.9, side: -0.5, salt: 9)
+            // The hoof.
+            all += puffs(6, at: set + 0.06, over: 0.24, now: t, side: -2.2, size: 0.95) { _ in CGPoint(x: -40, y: floor) }
+            all += burst(.dirt, 7, at: set + 0.09, from: CGPoint(x: -40, y: floor - 4), now: t, speed: 300, up: 0.8, fall: 1000, lasts: 0.5, size: 0.9, side: -1.1, salt: 17)
+            all += burst(.ember, 10, at: set + 0.05, from: CGPoint(x: -52, y: 60), now: t, speed: 230, up: 1.3, fall: 300, lasts: 0.6, size: 0.9, area: CGSize(width: 40, height: 26), isBehind: true, salt: 19)
+            // Like a comet, along the ground.
+            if t > goes, t < hit + 0.16 {
+                all.append(Prop(kind: .comet, at: CGPoint(x: 112 + pose[.x], y: 142), size: 0.95 + 0.05 * sin(t * 70), turn: 0, opacity: ramp(t, goes, goes + 0.08) * (1 - ramp(t, hit, hit + 0.16)), isBehind: true))
+            }
+            if t > hit, t < hit + 0.6 {
+                let u = (t - hit) / 0.6
+                all.append(Prop(kind: .shock, at: CGPoint(x: stone, y: floor), size: 0.4 + 5 * (1 - (1 - u) * (1 - u)), opacity: (1 - u) * 0.9, isBehind: true))
+            }
+            // Large pieces fly, fall, and stay until he is done.
+            let pieces: [(x: Double, y: Double, vx: Double, up: Double, size: Double, turn: Double)] = [
+                (-50, 60, -470, 560, 2.3, -300), (40, 40, 60, 760, 2.6, 260), (-20, 150, -150, 800, 2.1, -200), (60, 140, 160, 600, 2.4, 340),
+                (-70, 190, -330, 420, 1.7, -420), (20, 200, 20, 520, 1.9, 150), (80, 210, 90, 330, 2.2, 90),
+            ]
+            if t > hit {
+                for (i, p) in pieces.enumerated() {
+                    let rest = floor - 9 * p.size, lands = (p.up + (p.up * p.up + 2 * 1500 * (rest - p.y)).squareRoot()) / 1500, now = min(t - hit, lands)
+                    all.append(Prop(
+                        kind: .chunk, at: CGPoint(x: stone + p.x + p.vx * now, y: p.y - p.up * now + 750 * now * now), size: p.size, turn: p.turn * now,
+                        opacity: 1 - ramp(t, lit + 1.5 + 0.08 * Double(i), lit + 2.1 + 0.08 * Double(i)), isBehind: i % 3 != 0))
+                    all += puffs(2, at: hit + lands, over: 0.03, now: t, side: i % 2 == 0 ? 1 : -1, size: 0.7) { _ in CGPoint(x: stone + p.x + p.vx * lands, y: floor) }
+                }
+            }
+            all += burst(.chunk, 24, at: hit, from: CGPoint(x: stone, y: 130), now: t, speed: 640, up: 0.95, fall: 1250, lasts: 0.95, size: 0.85, area: CGSize(width: 70, height: 80), spread: 1.1, salt: 4)
+            all += burst(.ember, 16, at: hit, from: CGPoint(x: stone, y: 130), now: t, speed: 560, fall: 700, lasts: 0.9, size: 1.1, area: CGSize(width: 40, height: 60), spread: 1.2, isBehind: true, salt: 24)
+            all += burst(.spark, 18, at: hit, from: CGPoint(x: stone, y: 110), now: t, speed: 620, fall: 500, lasts: 0.9, size: 1.3, area: CGSize(width: 40, height: 60), spread: 1.2, isBehind: true, salt: 34)
+            for side in [-1.0, 1] { all += puffs(9, at: hit, over: 0.16, now: t, side: 3.2 * side, size: 1.9) { _ in CGPoint(x: stone + 55 * side, y: floor) } }
+            return all + cheer(at: lit, now: t)
+        }
+        return s
+    }
+
+    /// The medal is over him: he stands like a hero, his mane is the cape, and at the end he says something.
+    /// All of it on top of standing still, for every scene that ends so.
+    private static func hero(_ s: inout Script, lit: Double) {
+        let says = lit + 1.72
+        s.move(.flame, [(lit - 0.05, 0), (lit + 0.14, 0.95), (lit + 0.5, 0.6), (lit + 1.1, 0.75), (says, 0.55), (says + 0.7, 0)])
+        s.move(.wind, [(lit, 0), (lit + 0.2, -44), (lit + 0.7, -34), (lit + 1.2, -42), (says, -32), (says + 0.6, 0)])
+        s.shake(.wind, by: 7, beat: 3.1, lit + 0.2, says + 0.2)
+        s.move(.glow, [(lit - 0.05, 0), (lit + 0.1, 1), (says, 0.55), (says + 0.8, 0)])
+        s.move(.squash, [(lit - 0.22, 0), (lit - 0.05, 0.12), (lit + 0.12, -0.1), (lit + 0.32, 0.02), (lit + 0.5, 0)])
+        s.move(.crouch, [(lit - 0.22, 0), (lit - 0.05, 9), (lit + 0.14, -7), (lit + 0.4, -3), (says, -3), (says + 0.3, 0)])
+        s.move(.nod, [(lit - 0.1, 0), (lit + 0.12, -15), (lit + 0.5, -10), (says - 0.1, -9), (says, -2), (says + 0.12, -14), (says + 0.24, -4), (says + 0.4, -15), (says + 0.7, 0)])
+        s.move(.lean, [(lit - 0.05, 0), (lit + 0.12, -8), (lit + 0.6, -6), (says + 0.3, -5), (says + 0.6, 0)])
+        for (i, x) in [(0, -10.0), (1, 9), (2, -10), (3, 9)] {
+            s.move(.footX(i), [(lit - 0.05, 0), (lit + 0.12, x), (says + 0.3, x), (says + 0.55, 0)])
+            s.move(.footY(i), [(lit - 0.05, 0), (lit + 0.04, 5), (lit + 0.12, 0)])
+        }
+        s.move(.mouth, [(says, 0), (says + 0.08, 0.8), (says + 0.2, 0.15), (says + 0.32, 0.9), (says + 0.62, 0.7), (says + 0.8, 0)])
+        s.move(.eyes, [(says + 0.24, 0), (says + 0.34, -1), (says + 0.74, -1), (says + 0.88, 0)])
+        s.shake(.tail, by: 16, beat: 4, lit + 0.3, says + 0.78)
+    }
+
+    /// Sparks around the medal and out of his mane.
+    private static func cheer(at lit: Double, now t: Double) -> [Prop] {
+        burst(.ember, 12, at: lit + 0.02, from: CGPoint(x: 116, y: 60), now: t, speed: 420, up: 1.1, lasts: 1, size: 1, area: CGSize(width: 40, height: 34), isBehind: true, salt: 31)
+            + burst(.spark, 22, at: lit, from: CGPoint(x: 118, y: -190), now: t, speed: 420, up: 0.5, fall: 330, lasts: 1.5, size: 1.35, area: CGSize(width: 70, height: 60), spread: 1.25, isBehind: true, salt: 41)
+            + burst(.spark, 12, at: lit + 0.72, from: CGPoint(x: 118, y: -190), now: t, speed: 330, up: 0.7, fall: 300, lasts: 1.4, size: 1.1, area: CGSize(width: 90, height: 80), spread: 1.3, isBehind: true, salt: 51)
     }
 }

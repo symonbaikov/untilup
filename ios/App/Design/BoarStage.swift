@@ -39,7 +39,7 @@ struct BoarStage: View {
                 let time = min(story.end, max(0, clock.now - start))
                 boar(story.frame(at: time, reach: reach, mane: mane), time: time)
                 #if DEBUG
-                    .onChange(of: clock.now) { FrameMeter.note(clock.now, story, isPlaying: time > 0 && act == .story) }
+                    .onChange(of: clock.now) { FrameMeter.note(clock.now, story, at: time, isPlaying: time > 0 && act == .story) }
                 #endif
             }
         }
@@ -124,20 +124,25 @@ private enum FrameMeter {
     /// Only this one: another may be asleep further down.
     static var story: Story?
     static var gaps: [Double] = []
+    static var worst = (gap: 0.0, at: 0.0)
 
-    static func note(_ now: Double, _ story: Story, isPlaying: Bool) {
+    static func note(_ now: Double, _ story: Story, at time: Double, isPlaying: Bool) {
         if isPlaying {
-            if Self.story != story { (Self.story, last, gaps) = (story, nil, []) }
-            if let last { gaps.append(now - last) }
+            if Self.story != story { (Self.story, last, gaps, worst) = (story, nil, [], (0, 0)) }
+            if let last {
+                gaps.append(now - last)
+                if now - last > worst.gap { worst = (now - last, time) }
+            }
             last = now
         } else if Self.story == story, gaps.count > 30 {
             let sorted = gaps.sorted(), usual = sorted[sorted.count / 2]
             let line = "boar \(story.rawValue): \(gaps.count) frames, \(Int((1 / usual).rounded())) a second, "
-                + "late \(gaps.count { $0 > usual * 1.6 }), longest \(Int(sorted.last! * 1000)) ms, "
+                + "late \(gaps.count { $0 > usual * 1.6 }), longest \(Int(worst.gap * 1000)) ms before \(worst.at.formatted(.number.precision(.fractionLength(2)))) s, "
                 + "low power \(ProcessInfo.processInfo.isLowPowerModeEnabled), heat \(ProcessInfo.processInfo.thermalState.rawValue)"
             Logger(subsystem: "boar", category: "frames").notice("\(line, privacy: .public)")
             print(line)
             gaps = []
+            worst = (0, 0)
             last = nil
         }
     }

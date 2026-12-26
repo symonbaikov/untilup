@@ -30,15 +30,19 @@ struct MedalScene: View {
     private var side: CGFloat { isSmall ? Size.medalSceneSmall : Size.medalScene }
     private var boar: CGFloat { isSmall ? Size.boarSmall : Size.boar }
     private var lands: Double { story?.medalLands ?? 0.8 }
-    /// Out of the hole, or from above.
-    private var isFromBelow: Bool { story == .meteor }
+    /// Out of what he broke. nil: from above.
+    private var blow: Story.Blow? { story?.blow }
+    private var hidden: CGSize {
+        guard let blow else { return CGSize(width: 0, height: -side * 2) }
+        return CGSize(width: blow.x * boar, height: side / 2 + Space.xs + (1 - blow.y) * boar)
+    }
 
     var body: some View {
         VStack(spacing: Space.xs) {
             TurningMedal(
                 award: medal.award, engraving: medal.at.formatted(date: .numeric, time: .omitted), side: side, turns: 4, isOn: act != .waits || reduceMotion, onReady: { isReady = true })
                 .scaleEffect(act == .waits ? 0.08 : act == .flies ? 1.18 : 1)
-                .offset(y: act == .waits ? (isFromBelow ? side * 1.35 : -side * 2) : act == .flies ? -Space.md : 0)
+                .offset(act == .waits ? hidden : CGSize(width: 0, height: act == .flies ? -Space.md : 0))
                 .opacity(act == .waits ? 0 : 1)
                 .background { Rays(side: side).scaleEffect(act == .lands ? 1 : 0.1).opacity(act == .lands ? 1 : 0) }
             if let story, let start {
@@ -65,7 +69,7 @@ struct MedalScene: View {
     private var light: some View {
         RadialGradient(colors: [BoarColor.cream, BoarColor.ember.opacity(0.5), BoarColor.flame.opacity(0)], center: .center, startRadius: 0, endRadius: side * 1.5)
             .frame(width: side * 3, height: side * 3)
-            .offset(y: side * 1.1)
+            .offset(x: (blow?.x ?? 0) * boar, y: side * 1.1 - (blow?.y ?? 0) * boar)
             .opacity(blaze)
     }
 
@@ -77,24 +81,28 @@ struct MedalScene: View {
         while !isReady, CACurrentMediaTime() < patience, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(15)) }
         guard !Task.isCancelled else { return }
         let start = CACurrentMediaTime() + Motion.base
-        sound.play(crash: isFromBelow && !reduceMotion ? start : nil, landing: reduceMotion ? start + 0.3 : start + lands)
+        sound.play(crash: !reduceMotion && blow != nil ? story.map { ("medal-\($0.rawValue)", start) } : nil, landing: reduceMotion ? start + 0.3 : start + lands)
         self.start = start
         if reduceMotion {
             act = .lands
             onLanding()
             return UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
-        let blow = UIImpactFeedbackGenerator(style: .heavy)
-        blow.prepare()
-        if isFromBelow {
-            guard await reach(start + Story.meteorHits) else { return }
-            blow.impactOccurred()
+        let fist = UIImpactFeedbackGenerator(style: .heavy)
+        fist.prepare()
+        if let blow {
+            if let first = blow.first {
+                guard await reach(start + first) else { return }
+                fist.impactOccurred(intensity: 0.6)
+            }
+            guard await reach(start + blow.time) else { return }
+            fist.impactOccurred()
             shake += 1
             // Once, and soft at the edge: nothing here flickers.
             blaze = 0.8
             withAnimation(.easeOut(duration: 0.55)) { blaze = 0 }
         }
-        let flight = isFromBelow ? lands - Story.meteorHits - 0.06 : 0.45
+        let flight = blow.map { lands - $0.time - 0.06 } ?? 0.45
         guard await reach(start + lands - flight) else { return }
         withAnimation(.timingCurve(0.12, 0.75, 0.35, 1, duration: flight)) { act = .flies }
         guard await reach(start + lands) else { return }
@@ -150,11 +158,11 @@ final class MedalSound {
     private var players: [AVAudioPlayer] = []
 
     /// Both on the clock of the screen.
-    func play(crash: Double?, landing: Double) {
+    func play(crash: (name: String, start: Double)?, landing: Double) {
         guard Self.isOn else { return }
         // Each time: listening to an alarm sound in Settings leaves the louder kind behind.
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
-        if let crash { add("medal-meteor", at: crash) }
+        if let crash { add(crash.name, at: crash.start) }
         add("medal-fanfare", at: landing - Self.lead)
     }
 

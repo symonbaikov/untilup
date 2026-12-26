@@ -8,8 +8,16 @@ struct StoryTests {
     /// Half the width of a phone, in his units, and out of sight.
     static let reach = 460.0
 
-    @Test("there are a hundred of them")
-    func hundred() { #expect(Story.allCases.count == 100) }
+    @Test("there are a hundred of them, and more for medals")
+    func hundred() { #expect(Story.allCases.count >= 100) }
+
+    @Test("the medal comes after the blow, and before he is done", arguments: Story.allCases)
+    func medal(story: Story) {
+        #expect(story.isLoop || story.medalLands < story.length)
+        guard let blow = story.blow else { return }
+        #expect(blow.time + 0.4 < story.medalLands)
+        #expect((blow.first ?? 0) < blow.time)
+    }
 
     @Test("nothing jumps from one picture to the next", arguments: Story.allCases)
     func smooth(story: Story) {
@@ -68,8 +76,8 @@ struct StoryTests {
         for part in BoarPose.Part.allCases { #expect(abs(a.pose[part] - b.pose[part]) < 0.05, "\(part)") }
     }
 
-    @Test("nothing takes longer than a little over four seconds", arguments: Story.allCases.filter { !$0.isLoop })
-    func short(story: Story) { #expect(story.length <= (story == .meteor ? 4.6 : 4.2)) }
+    @Test("nothing takes longer than a little over four seconds, and a medal less than five", arguments: Story.allCases.filter { !$0.isLoop })
+    func short(story: Story) { #expect(story.length <= (story.blow == nil ? 4.2 : 4.9)) }
 
     @Test("the still picture has him in it, eyes and all", arguments: Story.allCases)
     func picture(story: Story) {

@@ -8,7 +8,7 @@ The GNU General Public License for this code gives no right to these:
 - the pictures of the widgets: `ios/AlarmUI/Art.xcassets`, and what draws them, `tools/widget-art`
 - the pictures in `docs/pictures` and `site/pictures`
 - the alarm sound with the oinking pigs: `ios/App/Sounds/oink-house.caf`
-- the sounds of a new medal: `ios/App/Sounds/medal-meteor.caf` and `medal-fanfare.caf`
+- the sounds of a new medal: the files that begin with `medal-` in `ios/App/Sounds`
 
 The drawings, pictures and the sounds are copyright © 2026 Symon Baikov, all rights reserved. The bolt on the medals (`ios/Core/Sources/Medal`) is code like any other.
 

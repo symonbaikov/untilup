@@ -476,6 +476,7 @@ final class AppModel {
             default: moment.hasMedal = true
             }
         }
+        if case .reps = Award.largest(of: newAwards.map(\.award)) { moment.isForReps = true }
         guard !hidesStreaks else { return moment }
         moment.hasFreeze = gain == .freeze
         if now.streak.current > before.current {

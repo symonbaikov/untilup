@@ -11,6 +11,8 @@ public struct Moment: Equatable, Sendable {
     public var isRecord = false
     /// Any other new medal.
     public var hasMedal = false
+    /// The largest of them is for reps.
+    public var isForReps = false
     /// The first day that counts after a pause.
     public var isBack = false
     public var hasFreeze = false
@@ -27,7 +29,7 @@ public struct Moment: Equatable, Sendable {
 extension Story {
     /// The rarest first. When nothing came of the break, they take turns.
     public init(after moment: Moment) {
-        self = if moment.hasMedal { .meteor }
+        self = if moment.hasMedal { moment.isForReps ? .rock : .meteor }
         else if moment.isRecord { .bar }
         else if moment.isBack { .rekindle }
         else if moment.hasFreeze { .snow }

@@ -521,6 +521,7 @@ private struct MedalBench: View {
             VStack(spacing: Space.md) {
                 MedalScene(medal: GivenAward(award: .breaks(100), at: .now), story: story, mane: 1.1).id(plays)
                 AppButton("meteor", fill: true) { play(.meteor) }
+                AppButton("rock", fill: true) { play(.rock) }
                 AppButton("bar", kind: .secondary, fill: true) { play(.bar) }
                 AppButton("rekindle", kind: .secondary, fill: true) { play(.rekindle) }
             }
