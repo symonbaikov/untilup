@@ -37,8 +37,6 @@ final class AwardTests: XCTestCase {
     /// Half a turn shows the back, another one the front again. Both come to rest, and down is still the way out.
     func testAMedalTurnsUnderTheFinger() throws {
         app.launchArguments = ["-demo", "medals", "-tab", "awards", "-open", "best_day"]
-        app.launch()
-        see("Earned on ", within: 20)
         let front = atRestAfterItsTurn()
         turn()
         let back = atRest()
@@ -70,16 +68,17 @@ final class AwardTests: XCTestCase {
         point(0.2, 0.25).press(forDuration: 0, thenDragTo: point(0.85, 0.25), withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
-    /// The still picture rests too, until the model is there and goes once around.
+    /// The still picture rests too, until the model is there and goes once around. On a busy Mac that can be over before
+    /// the first look at it, so there are three chances to see it (2026-12-26).
     private func atRestAfterItsTurn() -> [UInt8] {
-        let still = medal()
-        let end = Date(timeIntervalSinceNow: 20)
-        while difference(still, medal()) < 0.02 {
-            guard end > .now else {
-                XCTFail("the medal never turned by itself")
-                break
-            }
+        for _ in 0..<3 {
+            app.launch()
+            see("Earned on ", within: 20)
+            let still = medal()
+            let end = Date(timeIntervalSinceNow: 12)
+            while end > .now { if difference(still, medal()) >= 0.02 { return atRest() } }
         }
+        XCTFail("the medal never turned by itself")
         return atRest()
     }
 

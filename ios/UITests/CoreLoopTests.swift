@@ -374,6 +374,9 @@ final class ScreenAuditTests: XCTestCase {
             XCTAssert(app.staticTexts["Set finished"].waitForExistence(timeout: 45))
             app.waitForTheMedal()
             try app.audit(demo)
+            // And what the button cut off before.
+            app.swipeUp()
+            try app.audit("\(demo), scrolled")
         }
     }
 
