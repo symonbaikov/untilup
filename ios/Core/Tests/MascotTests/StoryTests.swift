@@ -77,7 +77,7 @@ struct StoryTests {
     }
 
     @Test("nothing takes longer than a little over four seconds, and a medal less than five. Only the rarest take longer", arguments: Story.allCases.filter { !$0.isLoop })
-    func short(story: Story) { #expect(story.length <= (story == .peak ? 5.4 : story.blow == nil ? 4.2 : 4.9)) }
+    func short(story: Story) { #expect(story.length <= ([.peak, .road].contains(story) ? 5.4 : story.blow == nil ? 4.2 : 4.9)) }
 
     @Test("the still picture has him in it, eyes and all", arguments: Story.allCases)
     func picture(story: Story) {

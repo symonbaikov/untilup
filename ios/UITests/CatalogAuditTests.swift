@@ -56,7 +56,7 @@ extension XCUIApplication {
             // On the smallest phone the button at the bottom cuts the words under the numbers in half, and one of the two is
             // reported without its name. Scrolled up they pass, and the test looks at them there too (2026-12-26).
             let way = self.buttons["Back to Today"]
-            if issue.auditType == .contrast, ["medal", "climb"].contains(name), way.exists,
+            if issue.auditType == .contrast, ["medal", "climb", "distance"].contains(name), way.exists,
                 issue.element.map({ $0.elementType == .staticText && $0.frame.maxY > way.frame.minY - 24 }) ?? true { return true }
             // A square of the calendar and the ring do not grow without end. The whole day is spoken, and
             // written in full below the calendar and next to the ring. Of the days without breaks a few

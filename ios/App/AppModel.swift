@@ -480,6 +480,7 @@ final class AppModel {
         switch Award.largest(of: newAwards.map(\.award)) {
         case .reps: moment.prize = .reps
         case .climb: moment.prize = .climb
+        case .walk: moment.prize = .walk
         default: break
         }
         guard !hidesStreaks else { return moment }

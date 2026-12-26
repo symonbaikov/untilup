@@ -9,7 +9,7 @@ extension GraphicsContext {
         var c = self
         c.opacity *= prop.opacity
         c.translateBy(x: prop.at.x, y: prop.at.y)
-        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater, .rock, .peak, .blaze].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
+        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater, .rock, .peak, .blaze, .road, .hills].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
         c.scaleBy(x: prop.size * prop.width, y: prop.size)
         switch prop.kind {
         case .dust:
@@ -128,6 +128,23 @@ extension GraphicsContext {
             }
         case .blaze:
             blaze(c, turn: prop.turn)
+        case .moon:
+            c.fill(Path(ellipseIn: CGRect(x: -110, y: -110, width: 220, height: 220)), with: .radialGradient(
+                Gradient(colors: [BoarColor.cream.opacity(0.3), BoarColor.cream.opacity(0)]), center: .zero, startRadius: 24, endRadius: 110))
+            c.disc(0, 0, 32, BoarColor.cream)
+            for (x, y, r) in [(-11.0, -8.0, 7.0), (10, 6, 9), (6, -16, 4), (-9, 15, 5)] { c.disc(x, y, r, BoarColor.dust.opacity(0.6)) }
+        case .hills:
+            hills(c, gone: prop.turn)
+        case .road:
+            road(c, gone: prop.turn)
+        case .milestone, .goal:
+            milestone(c, isGold: prop.kind == .goal)
+        case .skid:
+            c.fill(Path(CGRect(x: -100, y: -3, width: 100, height: 6)), with: .linearGradient(
+                Gradient(colors: [BoarColor.flame.opacity(0.35), BoarColor.flame, BoarColor.glow]), startPoint: CGPoint(x: -100, y: 0), endPoint: .zero))
+        case .streak:
+            c.fill(Path(roundedRect: CGRect(x: -90, y: -2, width: 180, height: 4), cornerRadius: 2), with: .linearGradient(
+                Gradient(colors: [BoarColor.cream, BoarColor.cream.opacity(0)]), startPoint: CGPoint(x: -90, y: 0), endPoint: CGPoint(x: 90, y: 0)))
         case .ice:
             ice(c, cracked: prop.turn)
         default:
@@ -207,6 +224,54 @@ extension GraphicsContext {
             c.blendMode = .destinationOut
             c.fill(Path(CGRect(x: -2600, y: ends - 62, width: 4000, height: 2600)), with: .linearGradient(
                 Gradient(colors: [.black.opacity(0), .black]), startPoint: CGPoint(x: 0, y: ends - 62), endPoint: CGPoint(x: 0, y: ends)))
+        }
+    }
+
+    private func hills(_ c: GraphicsContext, gone: Double) {
+        for (far, high, beat, color) in [(0.6, 74.0, 0.011, BoarColor.ridgeFar.opacity(0.7)), (1.0, 42.0, 0.017, BoarColor.ridgeFar)] {
+            var p = Path()
+            p.move(to: CGPoint(x: -700, y: 20))
+            for x in stride(from: -700.0, through: 700, by: 20) {
+                let at = x + gone * far
+                p.addLine(to: CGPoint(x: x, y: -high * (0.62 + 0.38 * sin(at * beat)) - 0.3 * high * sin(at * beat * 2.3 + 1)))
+            }
+            p.addLine(to: CGPoint(x: 700, y: 20))
+            p.closeSubpath()
+            c.fill(p, with: .color(color))
+        }
+    }
+
+    /// `at` is under his hooves. Below, it is lost in the dark.
+    private func road(_ c: GraphicsContext, gone: Double) {
+        let top = -16.0, low = 46.0, dash = 150.0
+        c.fill(Path(CGRect(x: -700, y: top, width: 1400, height: low - top)), with: .linearGradient(
+            Gradient(stops: [.init(color: BoarColor.ridge, location: 0), .init(color: BoarColor.ridge, location: 0.5), .init(color: BoarColor.ridge.opacity(0), location: 1)]),
+            startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: low)))
+        c.fill(Path(CGRect(x: -700, y: top, width: 1400, height: 3)), with: .color(BoarColor.dust.opacity(0.7)))
+        var lines = Path()
+        let first = -gone.truncatingRemainder(dividingBy: dash)
+        for x in stride(from: first - 750, through: 700, by: dash) {
+            lines.addLines([CGPoint(x: x + 5, y: 16), CGPoint(x: x + 85, y: 16), CGPoint(x: x + 80, y: 23), CGPoint(x: x, y: 23)])
+            lines.closeSubpath()
+        }
+        c.fill(lines, with: .color(BoarColor.cream.opacity(0.75)))
+    }
+
+    private func milestone(_ c: GraphicsContext, isGold: Bool) {
+        let body = Path(roundedRect: CGRect(x: -26, y: -84, width: 52, height: 86), cornerRadii: RectangleCornerRadii(topLeading: 25, bottomLeading: 3, bottomTrailing: 3, topTrailing: 25))
+        if isGold {
+            c.fill(Path(ellipseIn: CGRect(x: -90, y: -132, width: 180, height: 180)), with: .radialGradient(
+                Gradient(colors: [BoarColor.glow.opacity(0.5), BoarColor.glow.opacity(0)]), center: CGPoint(x: 0, y: -42), startRadius: 20, endRadius: 90))
+        }
+        c.fill(body, with: .color(isGold ? BoarColor.ember : BoarColor.rock))
+        var inside = c
+        inside.clip(to: body)
+        inside.fill(Path(CGRect(x: -26, y: -84, width: 34, height: 90)), with: .color(isGold ? BoarColor.glow : BoarColor.rockLight))
+        inside.fill(Path(CGRect(x: -26, y: -84, width: 52, height: 30)), with: .color(isGold ? BoarColor.flame : BoarColor.rockDark))
+        if isGold {
+            var star = inside
+            star.translateBy(x: -2, y: -28)
+            star.fill(.star(points: 5, outer: 14, inner: 6), with: .color(BoarColor.tusk))
         }
     }
 

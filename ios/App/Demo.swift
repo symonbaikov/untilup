@@ -23,6 +23,8 @@ enum Demo: String {
     case walkRing, walk, walked
     /// The phone counts only a few steps, may not count, or was locked the whole time.
     case walkStill, walkDenied, walkAway
+    /// The same, and with this walk it is ten kilometres.
+    case distance
     /// As the last one, and the phone does not say how many steps there were.
     case walkUnknown
     /// Squats, push-ups and a walk take turns. Which is next depends on the time of day.
@@ -75,12 +77,12 @@ enum Demo: String {
         }
     }
 
-    private var walks: Bool { [.walkRing, .walk, .walked, .walkStill, .walkDenied, .walkAway, .walkUnknown].contains(self) }
+    private var walks: Bool { [.walkRing, .walk, .walked, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown].contains(self) }
 
     /// A break is on, or its alarm rings.
     private var rings: Bool {
         [.ringing, .ring, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .abandoned,
-         .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .walkUnknown].contains(self)
+         .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown].contains(self)
     }
 
     /// How long ago the alarm was answered.
@@ -88,7 +90,7 @@ enum Demo: String {
         switch self {
         // Its alarm came back almost five minutes ago.
         case .abandoned: 382
-        case .walkAway, .walkUnknown: 600
+        case .walkAway, .distance, .walkUnknown: 600
         case .walkStill, .walkDenied: 45
         default: 0
         }
@@ -163,6 +165,7 @@ enum Demo: String {
             let days = UserDefaults.standard.integer(forKey: "days")
             try fill(days: days == 0 ? 2 : days, breaks: 4, early, store, calendar)
         case .medal: try fill(days: 3, breaks: 3, schedule, store, calendar)  // 90 reps
+        case .distance: try fill(days: 71, breaks: 2, schedule, store, calendar)  // 14,200 steps, ten kilometres have 14,286
         case .climb: try fill(days: 41, breaks: 2, schedule, store, calendar)  // 820 squats, the Eiffel Tower has 825
         // Two clean weeks and this one so far.
         case .history, .timeOff: try fill(days: 14 + today, breaks: 4, schedule, store, calendar)
@@ -260,7 +263,8 @@ enum Demo: String {
                 let time = calendar.date(byAdding: .day, value: day, to: start)!
                     .addingTimeInterval(Double(alarm.minute * 60 + 5))
                 if case .ringing(let id, _) = try store.recordContact(alarmID: alarm.id, now: time) {
-                    _ = try store.saveReps(id, .squats, done: 10, now: time)
+                    _ = schedule.mission == .walk
+                        ? try store.saveSteps(id, steps: 100, now: time) : try store.saveReps(id, .squats, done: 10, now: time)
                 }
             }
         }
@@ -524,6 +528,7 @@ private struct MedalBench: View {
                 AppButton("meteor", fill: true) { play(.meteor) }
                 AppButton("rock", fill: true) { play(.rock) }
                 AppButton("peak", fill: true) { play(.peak) }
+                AppButton("road", fill: true) { play(.road) }
                 AppButton("bar", kind: .secondary, fill: true) { play(.bar) }
                 AppButton("rekindle", kind: .secondary, fill: true) { play(.rekindle) }
             }

@@ -31,6 +31,13 @@ public struct Prop: Equatable, Sendable {
         case range
         /// Wood for a large fire, and the fire. `turn` is how it flickers.
         case beacon, blaze
+        /// A road at night and the hills behind it. `turn` is how far it has gone by.
+        case road, hills
+        /// By the road: a stone, and the one that counts. Both stand on `at`.
+        case milestone, goal
+        /// Hot lines on the road, 100 units to the left of `at`, times `width`.
+        case skid
+        case streak, moon
     }
 
     public var kind: Kind

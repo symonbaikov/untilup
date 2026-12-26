@@ -47,6 +47,12 @@ final class BoarTests: XCTestCase {
         seesStory("done-peak")
     }
 
+    func testAMedalForDistanceIsOnTheRoad() {
+        launch("distance")
+        seesStory("done-road")
+        XCTAssert(app.staticTexts["New medal: 10 km on foot"].waitForExistence(timeout: 10))
+    }
+
     func testWithoutTheBoarTheMedalComesAlone() throws {
         launch("walkAway", "-noboar", "YES")
         seesStory("done")

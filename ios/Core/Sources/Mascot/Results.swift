@@ -563,6 +563,131 @@ extension Story {
         return s
     }
 
+    /// A medal for distance: a road at night, and he is faster than his own fire. He stops, and it does not.
+    static func road() -> Script {
+        var s = Script(length: 5.35, still: 3.3)
+        let blow = Story.road.blow!, stops = blow.first!, hit = blow.time, lit = Story.road.medalLands
+        let brakes = 1.05, fast = 1500.0, skid = fast * (stops - brakes) / 2, goal = 232.0
+        // How far he has come. Then slower, evenly, until he stands.
+        @Sendable func way(_ t: Double) -> Double {
+            guard t > brakes else { return fast * t }
+            let u = min(1, (t - brakes) / (stops - brakes))
+            return fast * brakes + skid * (2 * u - u * u)
+        }
+        s.move(.edge, [(0, -1), (0.36, 0)], flying: false)
+        s.gallop(0, brakes + 0.08, beat: 5, strength: 1.2)
+        s.move(.x, [(0, -64), (brakes, -64), (stops, 0), (stops + 0.05, 5), (stops + 0.26, -20)])
+        s.move(.nod, [(0, 7), (brakes - 0.04, 7), (brakes + 0.12, -13), (stops - 0.06, -13), (stops + 0.06, 12), (stops + 0.26, 0)])
+        s.move(.wind, [(0, -20), (brakes, -20), (brakes + 0.14, 16), (stops - 0.05, 12), (stops + 0.1, 34), (stops + 0.32, 0)])
+        s.move(.glow, [(0, 0.8), (brakes, 0.8), (stops, 0)])
+        // All four hooves in front of him, and his seat nearly on the road.
+        s.move(.spin, [(brakes, 0), (brakes + 0.13, -17), (stops - 0.08, -13), (stops + 0.07, 11), (stops + 0.24, 0)])
+        s.move(.y, [(stops - 0.06, 0), (stops + 0.07, 13), (stops + 0.21, 0)])
+        s.move(.crouch, [(brakes, 0), (brakes + 0.13, 12), (stops - 0.05, 9), (stops + 0.05, 0), (stops + 0.2, 0), (stops + 0.25, 8), (stops + 0.36, 0)])
+        s.move(.squash, [(brakes, 0), (brakes + 0.12, 0.09), (stops - 0.04, 0.06), (stops + 0.06, -0.08), (stops + 0.2, 0), (stops + 0.26, 0.12), (stops + 0.36, 0)])
+        for (i, x, y) in [(0, 17.0, 0.0), (1, 25, 9), (2, 14, 0), (3, 28, 5)] {
+            s.move(.footX(i), [(brakes, 0), (brakes + 0.12, x), (stops - 0.03, x), (stops + 0.16, 0)])
+            s.move(.footY(i), [(brakes, 0), (brakes + 0.12, y * 0.4), (stops - 0.03, 0), (stops + 0.07, i % 2 == 0 ? 9 : 0), (stops + 0.21, 0)])
+        }
+        s.shake(.sway, by: 2.4, beat: 14, brakes + 0.06, stops)
+        s.shake(.lean, by: 1.6, beat: 11, brakes + 0.06, stops)
+        s.move(.mouth, [(brakes, 0), (brakes + 0.08, 0.9), (stops - 0.05, 0.8), (stops + 0.08, 0)])
+        s.move(.mood, [(0, -0.5), (brakes, -0.5), (brakes + 0.08, 0)])
+        s.move(.eyes, [(stops - 0.04, 0), (stops + 0.03, -1), (stops + 0.15, -1), (stops + 0.21, 0)])
+        // Something is coming from behind.
+        s.move(.lookX, [(stops + 0.18, 0), (stops + 0.25, -8), (hit, -8), (hit + 0.1, 7), (hit + 0.4, 0)])
+        s.move(.earLeft, [(stops + 0.18, 0), (stops + 0.26, -16), (hit, 0)])
+        // It runs through under him, and pulls his mane along.
+        s.move(.wind, [(hit - 0.14, 0), (hit - 0.02, 52), (hit + 0.14, -24), (hit + 0.4, 0)])
+        s.move(.flame, [(hit - 0.16, 0), (hit, 0.6), (hit + 0.3, 0)])
+        s.move(.y, [(hit - 0.12, 0), (hit + 0.02, 24), (hit + 0.18, 0)])
+        s.move(.squash, [(hit - 0.12, 0), (hit, -0.12), (hit + 0.16, 0), (hit + 0.24, 0.12), (hit + 0.36, 0)])
+        s.move(.lean, [(hit - 0.06, 0), (hit + 0.08, -8), (hit + 0.36, 0)])
+        s.move(.lookY, [(hit + 0.16, 0), (hit + 0.32, -8), (lit + 0.2, -8), (lit + 0.7, 0)])
+        s.move(.mouth, [(hit + 0.14, 0), (hit + 0.26, 0.6), (lit - 0.1, 0.4), (lit, 0)])
+        hero(&s, lit: lit)
+        s.props = { t, pose, reach in
+            let gone = way(t), pace = t < brakes ? 1 : 1 - ramp(t, brakes, stops), him = 120 + pose[.x] + pose[.edge] * reach
+            var all: [Prop] = [
+                Prop(kind: .moon, at: CGPoint(x: -122, y: -46), isBehind: true),
+                Prop(kind: .hills, at: CGPoint(x: 120, y: floor - 14), turn: gone * 0.07, isBehind: true),
+                Prop(kind: .road, at: CGPoint(x: 120, y: floor), turn: gone, isBehind: true),
+            ]
+            // Stones by the road, and one of them is gold.
+            let end = way(stops)
+            for i in 0..<5 {
+                let x = goal + end - 330 - 470 * Double(i) - gone
+                if x > -640, x < 880 { all.append(Prop(kind: .milestone, at: CGPoint(x: x, y: floor - 9), size: 0.9, isBehind: true)) }
+            }
+            let bumped = t > stops ? 7 * exp(-9 * (t - stops)) * sin((t - stops) * 34) : 0
+            let lifted = t > hit ? 12 * exp(-7 * (t - hit)) * sin((t - hit) * 30) : 0
+            let stone = goal + end - gone
+            // It has to be drawn once before it counts.
+            all.append(Prop(kind: .goal, at: CGPoint(x: stone > 880 ? goal : stone, y: floor + 2), size: 1 + 0.012 * lifted, turn: bumped + 0.5 * lifted, opacity: stone > 880 ? 0.02 : 1, isBehind: true))
+            // The air.
+            all += (0..<11).map { i in
+                let long = 900.0, x = 560 - (t * (2300 + 900 * chance(i, 3)) + long * 5 * chance(i, 4)).truncatingRemainder(dividingBy: long)
+                return Prop(kind: .streak, at: CGPoint(x: x, y: -70 + 270 * chance(i, 5)), size: 0.6 + 0.7 * chance(i, 6), opacity: max(t < 1 ? 0.02 : 0, 0.5 * ramp(t, 0.02, 0.2) * pace * pace), isBehind: true)
+            }
+            // The fire he pulls behind him. It cannot brake as he can.
+            let lost = ramp(t, brakes, brakes + 0.3)
+            if lost < 1 {
+                all.append(Prop(kind: .comet, at: CGPoint(x: him - 26 - 190 * lost, y: 150 - pose[.y] * 0.6), size: 0.78 + 0.04 * sin(t * 70), opacity: 0.02 + 0.98 * ramp(t, 0.02, 0.2) * (1 - lost), isBehind: true))
+                all += (0..<26).compactMap { i in
+                    let life = 0.26 + 0.16 * chance(i, 2), age = (t + chance(i, 7)).truncatingRemainder(dividingBy: life), born = t - age
+                    guard born > 0.12, born < brakes else { return nil }
+                    return Prop(kind: i % 4 == 0 ? .spark : .ember, at: CGPoint(x: him - 30 - 1250 * age, y: 80 + 130 * chance(i, 3) - 90 * age), size: (0.7 + 0.9 * chance(i, 5)) * (1 - ramp(age, life * 0.3, life)), turn: -80, isBehind: true)
+                }
+            }
+            // Four hooves, two lines.
+            let long = max(1, gone - way(brakes)), cold = 1 - ramp(t, lit + 0.5, 4.7)
+            let from = him + 44
+            for (i, y) in [floor - 3, floor + 9].enumerated() {
+                all.append(Prop(kind: .skid, at: CGPoint(x: (t < stops ? from : 120 + 44) + 14 * Double(i), y: y), width: long / 100, opacity: t < brakes ? 0.02 : 0.9 * cold, isBehind: true))
+            }
+            // The road burns where he braked.
+            all += (0..<22).compactMap { i in
+                let at = skid * (Double(i) + 0.5) / 22, born = brakes + (stops - brakes) * (1 - (1 - at / skid).squareRoot())
+                guard t > born else { return nil }
+                let x = 120 + 44 - skid + at + (end - gone) + 6 * chance(i, 8)
+                let dies = lit + 0.3 + 1.5 * chance(i, 9), grown = ramp(t, born, born + 0.1) * (1 - ramp(t, dies, dies + 0.4))
+                guard x > -640, grown > 0.01 else { return nil }
+                return Prop(kind: .ember, at: CGPoint(x: x, y: (i % 2 == 0 ? floor - 8 : floor + 4)), size: grown * (0.8 + 0.6 * chance(i, 10)) * (1 + 0.16 * sin(t * 21 + Double(i) * 2)), turn: 7 * sin(t * 13 + Double(i)) - 26 * pace, isBehind: i % 2 == 0)
+            }
+            if t > brakes, t < stops + 0.5 {
+                all += puffs(20, at: brakes + 0.03, over: stops - brakes - 0.05, now: t, side: -4.6, size: 1.5) { _ in CGPoint(x: 128, y: floor) }
+                all += (0..<34).compactMap { i in
+                    let born = brakes + 0.04 + (stops - brakes - 0.08) * Double(i) / 33, age = t - born, life = 0.3 + 0.2 * chance(i, 12)
+                    guard age > 0, age < life else { return nil }
+                    let v = 260 + 420 * chance(i, 13), high = 160 + 330 * chance(i, 14)
+                    return Prop(kind: .spark, at: CGPoint(x: 172 + (i % 2 == 0 ? 0 : -84) - v * age, y: floor - 3 - high * age + 620 * age * age), size: (0.5 + 0.8 * chance(i, 15)) * (1 - ramp(age, life * 0.4, life)), turn: 400 * age)
+                }
+            }
+            // Here it comes.
+            let runs = hit - 0.32
+            let head = -520 + (goal + 520) * ramp(t, runs, hit)
+            if t < hit + 0.24 {
+                let seen = t < runs ? 0.02 : 1 - ramp(t, hit, hit + 0.24)
+                all.append(Prop(kind: .comet, at: CGPoint(x: head - 20, y: floor - 30), size: 0.62, opacity: seen, isBehind: true))
+                for i in 0..<4 {
+                    all.append(Prop(kind: .blaze, at: CGPoint(x: head - 74 * Double(i), y: floor + 4), size: 0.52 - 0.07 * Double(i), turn: (t + Double(i)) * 540, opacity: seen, isBehind: true))
+                }
+            }
+            // Out of the gold stone.
+            let fire = Track([(hit - 0.01, 0), (hit + 0.08, 1.15), (hit + 0.34, 0.5), (lit + 0.2, 0.34), (lit + 1.4, 0)])
+            let burns = fire.value(at: t)
+            if t < 1 || burns > 0.01 { all.append(Prop(kind: .blaze, at: CGPoint(x: stone > 880 ? goal : stone, y: floor - 4), size: max(0.03, burns), turn: t * 360, opacity: t < hit - 0.02 ? 0.02 : 1, isBehind: true)) }
+            if t > hit, t < hit + 0.6 {
+                let u = (t - hit) / 0.6
+                all.append(Prop(kind: .shock, at: CGPoint(x: goal, y: floor), size: 0.3 + 4.2 * (1 - (1 - u) * (1 - u)), opacity: (1 - u) * 0.9, isBehind: true))
+            }
+            all += burst(.ember, 22, at: hit, from: CGPoint(x: goal, y: 170), now: t, speed: 620, up: 1.25, fall: 640, lasts: 1.1, size: 1.2, area: CGSize(width: 24, height: 20), spread: 0.8, isBehind: true, salt: 14)
+            all += burst(.spark, 22, at: hit, from: CGPoint(x: goal, y: 150), now: t, speed: 620, up: 1.1, fall: 520, lasts: 1, size: 1.25, area: CGSize(width: 30, height: 30), spread: 0.95, isBehind: true, salt: 27)
+            return all + cheer(at: lit, now: t)
+        }
+        return s
+    }
+
     /// The medal is over him: he stands like a hero, his mane is the cape, and at the end he says something.
     /// All of it on top of standing still, for every scene that ends so.
     private static func hero(_ s: inout Script, lit: Double) {
