@@ -5,6 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     let model: AppModel
     @Environment(\.openURL) private var openURL
+    @AppStorage(MedalSound.key) private var medalSound = true
 
     var body: some View {
         NavigationStack {
@@ -53,6 +54,14 @@ struct SettingsView: View {
                             .tint(AppColor.success)
                             .frame(minHeight: Size.touch)
                         Text("The boar comes when a break is done, and sleeps on days without breaks. Off, you see a plain check mark instead.")
+                            .type(.bodySm).foregroundStyle(AppColor.textMuted)
+                    }
+                    .panel()
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Toggle(isOn: $medalSound) { Text("Sound with a new medal").type(.bodyStrong) }
+                            .tint(AppColor.success)
+                            .frame(minHeight: Size.touch)
+                        Text("A short fanfare. On silent, the iPhone only vibrates.")
                             .type(.bodySm).foregroundStyle(AppColor.textMuted)
                     }
                     .panel()

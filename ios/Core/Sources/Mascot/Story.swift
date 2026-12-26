@@ -6,7 +6,7 @@ public enum Story: String, CaseIterable, Sendable {
     // Which goes with which exercise: Casting.swift.
     case dash, squat, pushup, chase
     // For something special, `trot` aside.
-    case trot, lift, rekindle, bolt, perfect, snow, rocket, bar, medal
+    case trot, lift, rekindle, bolt, perfect, snow, rocket, bar, meteor
     // The others.
     case header, balloon, butterfly, apple, bush, puddle, glass, afar, roll, backrub
     case tailchase, dance, skate, trampoline, circus, wake, papers, juggle, star, rope
@@ -25,6 +25,19 @@ public enum Story: String, CaseIterable, Sendable {
     /// Then he only stands there and breathes.
     public var length: Double { script.length }
     public var isLoop: Bool { script.isLoop }
+
+    /// When the new medal comes to rest over him. It goes with what he does, and the fanfare with it.
+    public var medalLands: Double {
+        switch self {
+        case .meteor: 1.9
+        case .bar: 2.75
+        case .rekindle: 1.86
+        default: 0.8
+        }
+    }
+
+    /// The ground shakes, and the medal flies out of the hole.
+    public static let meteorHits = 0.95
 
     /// Seconds he goes on breathing. After that nothing moves, and nothing costs power.
     public static let idle = 24.0
@@ -63,7 +76,7 @@ public enum Story: String, CaseIterable, Sendable {
         case .snow: Self.snow()
         case .rocket: Self.rocket()
         case .bar: Self.bar()
-        case .medal: Self.medal()
+        case .meteor: Self.meteor()
         case .header: Self.header()
         case .balloon: Self.balloon()
         case .butterfly: Self.butterfly()

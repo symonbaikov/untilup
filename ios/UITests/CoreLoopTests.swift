@@ -370,6 +370,7 @@ final class ScreenAuditTests: XCTestCase {
         app.launchArguments = ["-demo", "medal"]
         app.launch()
         XCTAssert(app.staticTexts["Set finished"].waitForExistence(timeout: 45))
+        app.waitForTheMedal()
         try app.audit("medal")
     }
 

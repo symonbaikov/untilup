@@ -11,6 +11,8 @@ struct Boar: View {
     var time = 0.0
     /// Points from his hooves to the top of his mane. nil: as large as the space.
     var side: CGFloat?
+    /// Points of room below him, for what goes deeper than his shadow.
+    var under: CGFloat = 0
 
     /// He is drawn on a square of so many units, looking to the right.
     static let square: CGFloat = 240
@@ -23,7 +25,7 @@ struct Boar: View {
     var body: some View {
         Canvas { context, size in
             let scale = (side ?? min(size.width, size.height)) / Self.square
-            context.translateBy(x: size.width / 2, y: size.height - Self.sole * scale)
+            context.translateBy(x: size.width / 2, y: size.height - under - Self.sole * scale)
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: -BoarPose.middle, y: -BoarPose.ground)
             for prop in props where prop.isBehind { context.draw(prop) }

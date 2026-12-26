@@ -318,46 +318,70 @@ extension Story {
         return s
     }
 
-    /// Any other new medal: he smells it, digs it out, and bites it to be sure.
-    static func medal() -> Script {
-        var s = Script(length: 3.9, still: 2.95)
-        let digs = 0.42, pulls = 1.32, toss = 1.72, catches = 2.36, bites = 2.62
-        s.move(.nod, [(0, 5), (0.2, 10), (digs, 7), (pulls - 0.1, 10), (pulls + 0.16, -10), (toss - 0.1, 7), (toss + 0.08, -14), (catches - 0.05, -10), (catches + 0.1, 5), (catches + 0.3, 0)])
-        s.move(.headY, [(0, 5), (0.2, 11), (digs, 5), (pulls - 0.12, 9), (pulls + 0.14, -4), (pulls + 0.3, 0)])
-        s.move(.headX, [(0, 3), (digs, 5), (pulls - 0.1, 7), (pulls + 0.16, 0)])
-        s.move(.lean, [(0, 5), (digs, 8), (pulls - 0.1, 10), (pulls + 0.15, -7), (pulls + 0.4, 0)])
-        s.move(.crouch, [(0, 4), (digs, 9), (pulls - 0.1, 13), (pulls + 0.14, -5), (toss - 0.18, 0), (toss - 0.04, 10), (toss + 0.1, -4), (toss + 0.28, 0)])
-        s.move(.lookY, [(0, 3), (digs, 5), (pulls, 5), (pulls + 0.2, 0), (toss, 0), (toss + 0.12, -7), (catches - 0.06, -6), (catches + 0.06, 0)])
-        s.shake(.headX, by: 2.4, beat: 6, 0.02, digs)
-        // Both front feet, one after the other.
-        for (i, phase) in [(1, 0.0), (3, 0.5)] {
-            s.shake(.footX(i), by: 15, beat: 5.5, digs, pulls - 0.12, phase: phase)
-            s.shake(.footY(i), by: 7, beat: 5.5, digs, pulls - 0.12, phase: phase + 0.25)
-            s.move(.footY(i), [(digs, 0), (digs + 0.1, 7), (pulls - 0.22, 7), (pulls - 0.12, 0)])
+    /// A medal: he falls from the sky like a star, lands as heroes do, and his mane is the cape.
+    static func meteor() -> Script {
+        var s = Script(length: 4.6, still: 2.5)
+        let sets = 0.3, hit = Story.meteorHits, looks = 1.42, lit = Story.meteor.medalLands, says = lit + 1.72
+        // Front hooves first, and nearer all the time.
+        s.move(.edge, [(0, -1), (sets, -1), (hit, 0)])
+        s.move(.y, [(0, 560), (sets, 560), (hit, 0)], flying: false)
+        s.move(.spin, [(0, 34), (hit - 0.1, 34), (hit, 6), (hit + 0.06, 0)])
+        for (i, x, y) in [(0, -34.0, 14.0), (1, 34, 26), (2, -38, 10), (3, 36, 20)] {
+            s.move(.footX(i), [(0, x), (hit - 0.05, x), (hit + 0.03, i % 2 == 1 ? 16 : -16), (looks, i % 2 == 1 ? 14 : -13), (lit - 0.1, i % 2 == 1 ? 12 : -11), (lit + 0.12, i % 2 == 1 ? 9 : -10), (says + 0.3, i % 2 == 1 ? 9 : -10), (says + 0.55, 0)])
+            s.move(.footY(i), [(0, y), (hit - 0.08, y), (hit, 0)])
         }
-        s.shake(.sway, by: 2.5, beat: 5.5, digs, pulls - 0.1)
-        s.shake(.tail, by: 18, beat: 4, digs, pulls)
-        s.move(.mouth, [(toss, 0), (toss + 0.1, 0.5), (catches - 0.06, 1), (catches + 0.05, 0.1), (bites + 0.6, 0.1), (3.7, 0)])
-        s.jump(at: catches - 0.2, height: 26, air: 0.34, windup: 0.12)
-        // Real gold.
-        s.shake(.nod, by: 4.5, beat: 6, bites, bites + 0.4)
-        s.move(.eyes, [(bites, 0), (bites + 0.08, -1), (3.6, -1), (3.74, 0)])
-        s.move(.glow, [(bites + 0.3, 0), (bites + 0.45, 0.7), (3.8, 0)])
-        let up = Track([(toss, 0), (toss + 0.32, 185), (catches, 0)]), spin = Track([(toss, 0), (catches, 3)])
+        s.shake(.sway, by: 2.2, beat: 13, sets, hit)
+        s.move(.glow, [(0, 1), (hit, 1), (hit + 0.5, 0.35), (lit - 0.06, 0.25), (lit + 0.1, 1), (says, 0.55), (says + 0.8, 0)])
+        s.move(.wind, [(0, -46), (hit - 0.05, -52), (hit + 0.16, 10), (hit + 0.4, 0), (lit, 0), (lit + 0.2, -44), (lit + 0.7, -34), (lit + 1.2, -42), (says, -32), (says + 0.6, 0)])
+        s.move(.flame, [(0, 0.55), (hit - 0.04, 0.6), (hit + 0.1, -0.42), (looks, -0.3), (lit - 0.05, -0.42), (lit + 0.14, 0.95), (lit + 0.5, 0.6), (lit + 1.1, 0.75), (says, 0.55), (says + 0.7, 0)])
+        s.shake(.wind, by: 7, beat: 3.1, lit + 0.2, says + 0.2)
+        // Down on the ground, the head low. Then he looks up.
+        s.move(.squash, [(hit - 0.05, -0.08), (hit + 0.06, 0.3), (hit + 0.22, 0.1), (looks, 0.1), (lit - 0.05, 0.13), (lit + 0.12, -0.1), (lit + 0.32, 0.02), (lit + 0.5, 0)])
+        s.move(.crouch, [(hit - 0.02, 0), (hit + 0.07, 18), (looks, 15), (lit - 0.05, 18), (lit + 0.14, -7), (lit + 0.4, -3), (says, -3), (says + 0.3, 0)])
+        s.move(.nod, [(0, -16), (hit - 0.05, -14), (hit + 0.08, 20), (looks, 18), (lit - 0.12, 3), (lit + 0.12, -15), (lit + 0.5, -10), (says - 0.1, -9), (says, -2), (says + 0.12, -14), (says + 0.24, -4), (says + 0.4, -15), (says + 0.7, 0)])
+        s.move(.lean, [(hit, 0), (hit + 0.08, 6), (looks, 5), (lit + 0.12, -8), (lit + 0.6, -6), (says + 0.3, -5), (says + 0.6, 0)])
+        s.move(.headY, [(hit, 0), (hit + 0.08, 8), (looks, 7), (lit, 0)])
+        s.move(.eyes, [(hit - 0.02, 0), (hit + 0.08, -1), (looks, -1), (looks + 0.09, 0)])
+        s.move(.mood, [(hit - 0.02, -0.7), (looks, -0.7), (looks + 0.1, 0)])
+        s.move(.lookY, [(looks, 0), (looks + 0.14, -8), (lit + 0.2, -8), (lit + 0.7, 0)])
+        // "Oink, oink."
+        s.move(.mouth, [(0, 0.6), (hit - 0.04, 0.6), (hit + 0.05, 0), (says, 0), (says + 0.08, 0.8), (says + 0.2, 0.15), (says + 0.32, 0.9), (says + 0.62, 0.7), (says + 0.8, 0)])
+        s.move(.eyes, [(says + 0.24, 0), (says + 0.34, -1), (4.36, -1), (4.5, 0)])
+        s.shake(.tail, by: 16, beat: 4, lit + 0.3, 4.4)
         s.props = { t, pose, reach in
-            // No heap behind him: it looks like something else.
             var all: [Prop] = []
-            for i in 0..<8 {
-                all += burst(.dirt, 3, at: digs + 0.09 + 0.09 * Double(i), from: CGPoint(x: 158, y: floor - 6), now: t, speed: 240, up: 0.95, lasts: 0.6, spread: 0.22, side: -1.05, isBehind: i % 4 != 0, salt: 20 + i)
+            // The fire he rides in, and what it loses on the way.
+            if t < hit + 0.02 {
+                let at = CGPoint(x: 112 + pose[.edge] * reach, y: 140 - pose[.y])
+                let way = atan2(560.0, reach) * 180 / .pi
+                all.append(Prop(kind: .comet, at: at, size: 1 + 0.05 * sin(t * 70), turn: way, opacity: ramp(t, 0.05, sets + 0.1), isBehind: true))
             }
-            if t > pulls - 0.06 {
-                let mouth = pose.onHead(CGPoint(x: 151, y: 171), reach: reach)
-                all.append(Prop(
-                    kind: .medal, at: CGPoint(x: mouth.x, y: mouth.y - up.value(at: t)), size: 1.3 * ramp(t, pulls - 0.06, pulls + 0.05),
-                    turn: pose[.nod] * 0.6, width: cos(2 * .pi * spin.value(at: t))))
+            let path = Track([(0, 1), (sets, 1), (hit, 0)])
+            all += (0..<46).compactMap { i in
+                let born = sets + (hit - sets) * Double(i) / 45, age = t - born, life = 0.35 + 0.4 * chance(i, 2)
+                guard age > 0, age < life else { return nil }
+                let u = path.value(at: born)
+                return Prop(
+                    kind: i % 3 == 0 ? .spark : .ember, at: CGPoint(x: 112 - u * reach + 90 * (chance(i, 3) - 0.5) - 30 * age, y: 140 - u * 560 + 90 * (chance(i, 4) - 0.5) - 40 * age),
+                    size: (0.6 + 1.3 * chance(i, 5)) * (1 - ramp(age, life * 0.2, life)), turn: 125, isBehind: true)
             }
-            all += burst(.spark, 5, at: pulls + 0.02, from: CGPoint(x: 160, y: 180), now: t, speed: 190, lasts: 0.5, size: 0.8)
-            all += burst(.spark, 12, at: bites + 0.36, from: CGPoint(x: 151, y: 160), now: t, speed: 320, up: 0.9, fall: 520, lasts: 0.85, size: 1.05, spread: 1.2, isBehind: true, salt: 9)
+            // Where he fell.
+            all.append(Prop(kind: .crater, at: CGPoint(x: 104, y: floor + 2), size: ramp(t, hit - 0.01, hit + 0.1), turn: 1 - ramp(t, hit + 0.2, 2.6), opacity: 1 - ramp(t, says, 4.5), isBehind: true))
+            if t > hit, t < hit + 0.7 {
+                let u = (t - hit) / 0.7
+                all.append(Prop(kind: .shock, at: CGPoint(x: 104, y: floor), size: 0.3 + 5.2 * (1 - (1 - u) * (1 - u)), opacity: (1 - u) * 0.9, isBehind: true))
+            }
+            for side in [-1.0, 1] {
+                all += puffs(9, at: hit, over: 0.16, now: t, side: 3.4 * side, size: 1.9) { _ in CGPoint(x: 104 + 62 * side, y: floor) }
+                all += puffs(5, at: lit, over: 0.08, now: t, side: 2.6 * side, size: 1.1) { _ in CGPoint(x: 104 + 60 * side, y: floor) }
+            }
+            all += burst(.dirt, 22, at: hit, from: CGPoint(x: 104, y: floor - 4), now: t, speed: 620, up: 1.2, fall: 1150, lasts: 1, size: 1.5, spread: 0.95, salt: 4)
+            all += burst(.stone, 9, at: hit, from: CGPoint(x: 104, y: floor - 4), now: t, speed: 520, up: 1.15, fall: 1150, lasts: 0.95, size: 0.9, spread: 1.05, salt: 14)
+            all += burst(.ember, 16, at: hit, from: CGPoint(x: 104, y: floor - 10), now: t, speed: 540, up: 1, fall: 800, lasts: 0.9, size: 1.1, spread: 1.15, isBehind: true, salt: 24)
+            // Everything lights up with the medal.
+            all += burst(.ember, 12, at: lit + 0.02, from: CGPoint(x: 116, y: 60), now: t, speed: 420, up: 1.1, lasts: 1, size: 1, area: CGSize(width: 40, height: 34), isBehind: true, salt: 31)
+            all += burst(.spark, 22, at: lit, from: CGPoint(x: 118, y: -190), now: t, speed: 420, up: 0.5, fall: 330, lasts: 1.5, size: 1.35, area: CGSize(width: 70, height: 60), spread: 1.25, isBehind: true, salt: 41)
+            all += burst(.spark, 12, at: lit + 0.72, from: CGPoint(x: 118, y: -190), now: t, speed: 330, up: 0.7, fall: 300, lasts: 1.4, size: 1.1, area: CGSize(width: 90, height: 80), spread: 1.3, isBehind: true, salt: 51)
             return all
         }
         return s

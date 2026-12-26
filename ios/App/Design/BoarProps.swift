@@ -9,7 +9,7 @@ extension GraphicsContext {
         var c = self
         c.opacity *= prop.opacity
         c.translateBy(x: prop.at.x, y: prop.at.y)
-        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
+        if ![.ice, .trampoline, .rope, .stalk, .rainbow, .marshmallow, .curtain, .block, .crater].contains(prop.kind) { c.rotate(by: .degrees(prop.turn)) }
         c.scaleBy(x: prop.size * prop.width, y: prop.size)
         switch prop.kind {
         case .dust:
@@ -35,11 +35,25 @@ extension GraphicsContext {
             c.stroke(.bolt, with: .color(BoarColor.tusk), style: StrokeStyle(lineWidth: 9, lineJoin: .round))
             c.stroke(.bolt, with: .color(BoarColor.flame), style: StrokeStyle(lineWidth: 4, lineJoin: .round))
             c.fill(.bolt, with: .color(BoarColor.glow))
-        case .medal:
-            c.disc(0, 0, 19, BoarColor.ember)
-            c.disc(0, 0, 15.5, BoarColor.glow)
-            c.scaleBy(x: 0.42, y: 0.42)
-            c.fill(.bolt, with: .color(BoarColor.flame))
+        case .comet:
+            // Drawn as if it went to the right.
+            let hot: [(Double, Double, Color, Double)] = [(520, 190, BoarColor.flame, 0.5), (400, 156, BoarColor.ember, 0.75), (270, 120, BoarColor.glow, 0.85)]
+            for (length, wide, color, seen) in hot {
+                var p = Path()
+                p.move(to: CGPoint(x: -length, y: 0))
+                p.addCurve(to: CGPoint(x: 30, y: -wide / 2), control1: CGPoint(x: -length * 0.6, y: -wide * 0.16), control2: CGPoint(x: -length * 0.25, y: -wide / 2))
+                p.addArc(center: CGPoint(x: 30, y: 0), radius: wide / 2, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
+                p.addCurve(to: CGPoint(x: -length, y: 0), control1: CGPoint(x: -length * 0.25, y: wide / 2), control2: CGPoint(x: -length * 0.6, y: wide * 0.16))
+                c.fill(p, with: .linearGradient(Gradient(colors: [color.opacity(0), color.opacity(seen)]), startPoint: CGPoint(x: -length, y: 0), endPoint: CGPoint(x: 20, y: 0)))
+            }
+        case .shock:
+            c.stroke(Path(ellipseIn: CGRect(x: -60, y: -9, width: 120, height: 18)), with: .color(BoarColor.glow), lineWidth: 5)
+        case .crater:
+            c.fill(Path(ellipseIn: CGRect(x: -112, y: -15, width: 224, height: 30)), with: .color(BoarColor.hoof))
+            c.fill(Path(ellipseIn: CGRect(x: -96, y: -10, width: 192, height: 23)), with: .color(BoarColor.ink))
+            c.opacity *= prop.turn
+            c.fill(Path(ellipseIn: CGRect(x: -96, y: -10, width: 192, height: 23)), with: .radialGradient(
+                Gradient(colors: [BoarColor.glow, BoarColor.flame, BoarColor.flame.opacity(0)]), center: .zero, startRadius: 4, endRadius: 92))
         case .kettlebell:
             c.stroke(
                 Path(roundedRect: CGRect(x: -14, y: -50, width: 28, height: 28), cornerRadius: 11), with: .color(BoarColor.iron), lineWidth: 7)

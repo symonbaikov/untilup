@@ -27,9 +27,9 @@ public struct Moment: Equatable, Sendable {
 extension Story {
     /// The rarest first. When nothing came of the break, they take turns.
     public init(after moment: Moment) {
-        self = if moment.isRecord { .bar }
+        self = if moment.hasMedal { .meteor }
+        else if moment.isRecord { .bar }
         else if moment.isBack { .rekindle }
-        else if moment.hasMedal { .medal }
         else if moment.hasFreeze { .snow }
         else if let days = moment.newStreak, Self.isRound(days) { .rocket }
         else if moment.isPerfect { .perfect }

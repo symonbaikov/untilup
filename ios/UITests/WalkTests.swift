@@ -165,6 +165,8 @@ final class WalkTests: XCTestCase {
         for (demo, seen) in [("walkRing", "Up you get"), ("walk", "Take a walk"), ("walkAway", "Walk finished")] {
             launch(demo)
             see(seen, within: 10)
+            // The first walk brings a medal. Its name fades in, and halfway there it is pale.
+            if demo == "walkAway" { app.waitForTheMedal() }
             try app.audit(demo)
         }
         for tab in ["today", "progress"] {

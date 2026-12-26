@@ -6801,6 +6801,64 @@
         }
       }
     },
+    "A short fanfare. On silent, the iPhone only vibrates.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine kurze Fanfare. Im Stummmodus vibriert das iPhone nur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una fanfarria corta. En modo silencio, el iPhone solo vibra."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une courte fanfare. En mode Silence, l’iPhone vibre seulement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una breve fanfara. In modalità silenziosa l’iPhone vibra soltanto."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een korte fanfare. In de stille modus trilt de iPhone alleen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krótka fanfara. W trybie cichym iPhone tylko wibruje."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma fanfarra curta. Em modo silencioso, o iPhone só vibra."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Короткая фанфара. В бесшумном режиме iPhone только вибрирует."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коротка фанфара. У безшумному режимі iPhone лише вібрує."
+          }
+        }
+      }
+    },
     "A test alarm rings at %@. Lock the phone and wait. It asks for no exercise.": {
       "localizations": {
         "de": {
@@ -18659,6 +18717,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Щось пішло не так. Перерва могла не зберегтися."
+          }
+        }
+      }
+    },
+    "Sound with a new medal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton bei einer neuen Medaille"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido con una medalla nueva"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son à chaque nouvelle médaille"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suono per una nuova medaglia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geluid bij een nieuwe medaille"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dźwięk przy nowym medalu"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Som com uma nova medalha"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук новой медали"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук нової медалі"
           }
         }
       }

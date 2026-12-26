@@ -86,6 +86,8 @@ enum Size {
     static let boar: CGFloat = 144
     static let boarSmall: CGFloat = 96
     static let medalStage: CGFloat = 280
+    static let medalScene: CGFloat = 176
+    static let medalSceneSmall: CGFloat = 120
     static let medalColumn: CGFloat = 108
     static let day: CGFloat = 40
     static let ring: CGFloat = 104

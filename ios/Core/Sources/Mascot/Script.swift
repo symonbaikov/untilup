@@ -4,7 +4,7 @@ import Foundation
 /// A thing that plays along. In the units and the place of the boar's own drawing.
 public struct Prop: Equatable, Sendable {
     public enum Kind: Sendable {
-        case dust, spark, ember, wisp, flake, bolt, medal, kettlebell, dirt, tuft, stone, post, bar, bubble, drop, shard
+        case dust, spark, ember, wisp, flake, bolt, kettlebell, dirt, tuft, stone, post, bar, bubble, drop, shard
         case ball, balloon, butterfly, apple, core, bush, puddle, fog, board, note, paper, heap, star, log, leaf, pile, pad, scrap, lock, water
         case kite, plank, cannon, ringBack, ringFront, pin, drum, gift, giftOpen, snowball, sled, bigLeaf, rain, rainbow, cloud, dandelion, seed, mushroom, flower, bee
         case snail, frog, bird, kernel, popcorn, marshmallow, candle, firework, mound, turnip, pinwheel, wheel, nut, nutHalf, clock
@@ -15,6 +15,10 @@ public struct Prop: Equatable, Sendable {
         case stalk
         /// `turn` is where it is: 1 below his feet, -1 over his head.
         case rope
+        /// The fire of something that falls from the sky. `turn` is the way it goes.
+        case comet, shock
+        /// `turn` is how hot it still is, from 0 to 1.
+        case crater
         /// `turn` is how cracked it is, from 0 to 1.
         case ice
     }

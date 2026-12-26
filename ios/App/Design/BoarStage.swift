@@ -12,8 +12,12 @@ struct BoarStage: View {
     /// Room for his leaps, in parts of `side`. What is `over` reaches into the space above and takes none of its own.
     var headroom = 0.35
     var over: CGFloat = 0
+    /// The same below him.
+    var under: CGFloat = 0
     /// He was seen already, and only stands there.
     var isOld = false
+    /// On the clock of the screen, when something else goes with him. nil: as soon as he is there.
+    var startsAt: Double?
 
     private enum Act { case story, idle, over }
 
@@ -39,8 +43,9 @@ struct BoarStage: View {
                 #endif
             }
         }
-        .frame(height: side * (1 + headroom) + over)
+        .frame(height: side * (1 + headroom) + over + under)
         .padding(.top, -over)
+        .padding(.bottom, -under)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .task(id: story) { await play() }
@@ -53,7 +58,7 @@ struct BoarStage: View {
     }
 
     private func boar(_ frame: (pose: BoarPose, props: [Prop]), time: Double) -> some View {
-        Boar(pose: frame.pose, props: frame.props, time: time, side: side)
+        Boar(pose: frame.pose, props: frame.props, time: time, side: side, under: under)
     }
 
     /// Every picture the screen can show while he plays, 60 a second are enough for breathing. nil: nothing moves.
@@ -61,12 +66,12 @@ struct BoarStage: View {
 
     private func play() async {
         // The screen has to be there first.
-        start = CACurrentMediaTime() + (isOld ? -story.length : Motion.base)
+        start = startsAt ?? CACurrentMediaTime() + (isOld ? -story.length : Motion.base)
         act = isOld || story.isLoop ? .idle : .story
         // After another tab it stands still.
         clock.run(pace)
         if act == .story {
-            try? await Task.sleep(for: .seconds(story.length + Motion.base))
+            try? await Task.sleep(for: .seconds(max(0, start + story.length - CACurrentMediaTime())))
             if Task.isCancelled { return }
             act = .idle
         }

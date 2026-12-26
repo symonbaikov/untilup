@@ -19,6 +19,12 @@ final class CatalogAuditTests: XCTestCase {
 }
 
 extension XCUIApplication {
+    /// Until the scene of a new medal is over.
+    @MainActor func waitForTheMedal() {
+        XCTAssert(staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New medal: '")).firstMatch.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 6)
+    }
+
     @MainActor func audit(_ name: String) throws {
         let titles = ["When do you work?", "Two permissions", "Back to your meeting", "Set finished", "Time off", "Walk finished", "Take a walk",
             "An alarm for your breaks", "Your alarms are set"]
@@ -33,8 +39,9 @@ extension XCUIApplication {
             if name == "welcome", issue.auditType == .dynamicType, issue.element?.label == "Restore from a copy" { return true }
             // Titles that wrap are reported although they show in full at the largest size
             // (screenshots, 2026-12-23). Their line height is tighter than the font's own.
+            // The same for the name of a new medal (screenshots, 2026-12-26).
             // "Time off" does not wrap and shows in full too.
-            if issue.auditType == .textClipped, titles.contains(issue.element?.label ?? "") { return true }
+            if issue.auditType == .textClipped, let label = issue.element?.label, titles.contains(label) || label.hasPrefix("New medal: ") { return true }
             // Text scrolled behind the see-through tab bar. The bar's own items are buttons.
             let bar = self.tabBars.firstMatch
             if issue.auditType == .contrast, bar.exists, let text = issue.element,

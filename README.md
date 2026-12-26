@@ -93,7 +93,7 @@ Copyright © 2026 Symon Baikov.
 The code is free software under the [GNU General Public License, version 3 only](LICENSE): you may use, read, change and share it, and whoever shares
 a changed version has to share its code under the same licence. It comes without any warranty.
 
-**The name Untilup, the bolt icon, the drawing of the boar and the sound of the pigs are not part of that.** See [ARTWORK.md](ARTWORK.md).
+**The name Untilup, the bolt icon, the drawing of the boar, the sound of the pigs and the sounds of a new medal are not part of that.** See [ARTWORK.md](ARTWORK.md).
 
 Others' work in the app: [GRDB](https://github.com/groue/GRDB.swift) by Gwendal Roué (MIT) and the font
 [Manrope](https://fonts.google.com/specimen/Manrope) ([Open Font License](licenses/Manrope-OFL.txt)).

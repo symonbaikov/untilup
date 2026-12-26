@@ -23,6 +23,12 @@ struct TurningMedal: View {
     let award: Award
     /// On the back. nil for a medal still to come.
     var engraving: String?
+    var side = Size.medalStage
+    /// Turns before it rests, and whether they may begin.
+    var turns = 1
+    var isOn = true
+    /// It is drawn, or will never be. Building it takes a moment in which nothing else moves.
+    var onReady: () -> Void = {}
     @State private var model: MedalModel?
     @State private var drawn = false
     @State private var hand = Hand()
@@ -30,13 +36,18 @@ struct TurningMedal: View {
 
     var body: some View {
         ZStack {
-            if let model { MedalStage(model: model, spins: !reduceMotion, hand: hand) { drawn = true } }
+            if let model {
+                MedalStage(model: model, turns: reduceMotion ? 0 : turns, isOn: isOn, hand: hand) {
+                    drawn = true
+                    onReady()
+                }
+            }
             if !drawn {
                 // It stands just as the model will, so nothing jumps.
-                MedalPicture(award: award, side: Size.medalStage, earned: engraving != nil)
+                MedalPicture(award: award, side: side, earned: engraving != nil)
             }
         }
-        .frame(width: Size.medalStage, height: Size.medalStage)
+        .frame(width: side, height: side)
         .contentShape(.rect)
         .gesture(Sideways(hand: hand))
         .accessibilityHidden(true)
@@ -45,6 +56,7 @@ struct TurningMedal: View {
             let parts = await Task.detached(priority: .userInitiated) { design.parts(back: lines) }.value
             // Without a model the still picture simply stays.
             model = try? MedalModel(parts)
+            if model == nil { onReady() }
         }
     }
 }
@@ -77,17 +89,19 @@ private struct Sideways: UIGestureRecognizerRepresentable {
 
 private struct MedalStage: UIViewRepresentable {
     let model: MedalModel
-    let spins: Bool
+    let turns: Int
+    let isOn: Bool
     let hand: Hand
     let onFirst: () -> Void
 
     func makeUIView(context: Context) -> MedalLayerView {
-        let medal = MedalLayerView(model, spins: spins, onFirst: onFirst)
+        let medal = MedalLayerView(model, turns: turns, onFirst: onFirst)
         hand.medal = medal
+        if isOn { medal.begin() }
         return medal
     }
 
-    func updateUIView(_ view: MedalLayerView, context: Context) {}
+    func updateUIView(_ view: MedalLayerView, context: Context) { if isOn { view.begin() } }
     static func dismantleUIView(_ view: MedalLayerView, coordinator: ()) { view.stop() }
 }
 
@@ -105,10 +119,13 @@ final class MedalLayerView: UIView {
     private var yaw = Stage.yaw, pitch = Stage.pitch, speed: Float = 0, lean: Float = 0
     private var rest = Stage.yaw
     private var held = false
+    /// Still to come.
+    private var turns: Int
 
-    init(_ model: MedalModel, spins: Bool, onFirst: @escaping () -> Void) {
+    init(_ model: MedalModel, turns: Int, onFirst: @escaping () -> Void) {
         stage = try? Stage()
-        self.spins = spins
+        spins = turns > 0
+        self.turns = turns
         self.onFirst = onFirst
         super.init(frame: .zero)
         isOpaque = false
@@ -118,8 +135,6 @@ final class MedalLayerView: UIView {
         layer.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
         layer.isOpaque = false
         stage?.show(model)
-        // Once around, so the back and its date are seen without asking.
-        if spins { rest += 2 * .pi }
         isUserInteractionEnabled = false
     }
 
@@ -135,6 +150,14 @@ final class MedalLayerView: UIView {
     override func didMoveToWindow() {
         super.didMoveToWindow()
         window == nil ? stop() : start()
+    }
+
+    /// Once around or more, so the back and its date are seen without asking.
+    func begin() {
+        guard turns > 0 else { return }
+        rest += 2 * .pi * Float(turns)
+        turns = 0
+        start()
     }
 
     func stop() {

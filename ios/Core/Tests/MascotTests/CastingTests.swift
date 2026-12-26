@@ -34,9 +34,9 @@ struct CastingTests {
         #expect(now { $0.isPerfect = true } == .perfect)
         #expect(now { $0.newStreak = 5 } == .rocket)
         #expect(now { $0.hasFreeze = true } == .snow)
-        #expect(now { $0.hasMedal = true } == .medal)
         #expect(now { $0.isBack = true } == .rekindle)
         #expect(now { $0.isRecord = true } == .bar)
+        #expect(now { $0.hasMedal = true } == .meteor)
     }
 
     /// What ordinary breaks show one after the other.
@@ -74,7 +74,7 @@ struct CastingTests {
         // Each story has one place, and none is forgotten.
         let all = Story.legs + Story.arms + Story.way + Story.any
         #expect(Set(all).count == all.count)
-        #expect(Set(all).union([.lift, .rekindle, .bolt, .perfect, .snow, .rocket, .bar, .medal, .sleep, .thaw]) == Set(Story.allCases))
+        #expect(Set(all).union([.lift, .rekindle, .bolt, .perfect, .snow, .rocket, .bar, .meteor, .sleep, .thaw]) == Set(Story.allCases))
         #expect(all.count == 90)
         for (kind, not) in [(Moment.Kind.squats, arms.union(way)), (.pushups, legs.union(way)), (.both, way), (.walk, legs.union(arms))] {
             #expect(not.isDisjoint(with: ordinary(Array(repeating: kind, count: 100))))

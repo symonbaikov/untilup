@@ -2,6 +2,7 @@
 import AlarmKit
 import Core
 import Foundation
+import Mascot
 import Storage
 import SwiftUI
 
@@ -176,6 +177,8 @@ enum Demo: String {
         if self == .meeting { try store.setWaitsForEvents(true) }
         // `-hidden YES`: any state without streaks.
         if UserDefaults.standard.bool(forKey: "hidden") { try store.setHidesStreaks(true) }
+        // `-noboar YES`: any state without him.
+        if UserDefaults.standard.bool(forKey: "noboar") { try store.setHidesBoar(true) }
         // The ice is in the way of all other pictures.
         if self != .iced { try store.setFreezesShown(upTo: Date.now.dayNumber) }
         if self == .finished {
@@ -508,6 +511,32 @@ private struct LookBackBench: View {
 }
 
 /// At the bottom of Settings.
+/// A new medal without the work.
+private struct MedalBench: View {
+    @State private var story = Story.meteor
+    @State private var plays = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Space.md) {
+                MedalScene(medal: GivenAward(award: .breaks(100), at: .now), story: story, mane: 1.1).id(plays)
+                AppButton("meteor", fill: true) { play(.meteor) }
+                AppButton("bar", kind: .secondary, fill: true) { play(.bar) }
+                AppButton("rekindle", kind: .secondary, fill: true) { play(.rekindle) }
+            }
+            .padding(Space.lg)
+        }
+        .nightSky(true)
+        .screenStyle()
+        .preferredColorScheme(.dark)
+    }
+
+    private func play(_ one: Story) {
+        story = one
+        plays += 1
+    }
+}
+
 struct DebugSection: View {
     let model: AppModel
 
@@ -526,6 +555,7 @@ struct DebugSection: View {
             ForEach(Exercise.allCases, id: \.self) { exercise in
                 link("Count \(exercise.rawValue)") { CameraBench(exercise) }
             }
+            link("A new medal") { MedalBench() }
             link("Component catalog") { CatalogIndex() }
             link("Look back early") { LookBackBench(model: model) }
             if let url = AppFiles.log {

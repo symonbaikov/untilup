@@ -69,7 +69,7 @@ struct StoryTests {
     }
 
     @Test("nothing takes longer than a little over four seconds", arguments: Story.allCases.filter { !$0.isLoop })
-    func short(story: Story) { #expect(story.length <= 4.2) }
+    func short(story: Story) { #expect(story.length <= (story == .meteor ? 4.6 : 4.2)) }
 
     @Test("the still picture has him in it, eyes and all", arguments: Story.allCases)
     func picture(story: Story) {

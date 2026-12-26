@@ -1,4 +1,5 @@
 import Core
+import Storage
 import SwiftUI
 
 /// How the break ended.
@@ -13,11 +14,25 @@ struct DoneView: View {
     private var passed: Bool { record.status == .busySkip }
     /// Not after a pass: there is nothing to be glad about.
     private var hasBoar: Bool { !passed && !model.hidesBoar }
+    /// The new medal shown large. Not after a pass: no fanfare on the way into a meeting. It stands in the panel below then.
+    private var medal: GivenAward? {
+        guard !passed else { return nil }
+        let largest = Award.largest(of: model.newAwards.map(\.award))
+        return model.newAwards.first { $0.award == largest }
+    }
+    @State private var hasLanded = false
 
     var body: some View {
         ScrollView {
             VStack(spacing: Space.md) {
-                if hasBoar {
+                if let medal {
+                    MedalScene(medal: medal, story: hasBoar ? model.story : nil, mane: model.mane, isSmall: typeSize.isAccessibilitySize) { hasLanded = true }
+                    VStack(spacing: Space.xxs) {
+                        Text("New medal: \(medal.award.title(medal.value))").type(.title).accessibilityAddTraits(.isHeader)
+                        Text(medal.award.reason).foregroundStyle(AppColor.textMuted)
+                    }
+                    .opacity(hasLanded ? 1 : 0)
+                } else if hasBoar {
                     // From edge to edge, and up to the top: a leap must not hit a line.
                     BoarStage(story: model.story, mane: model.mane, side: typeSize.isAccessibilitySize ? Size.boarSmall : Size.boar, over: Space.xxl * 2)
                         .padding(.horizontal, -Space.lg)
@@ -27,7 +42,7 @@ struct DoneView: View {
                         .foregroundStyle(passed ? AppColor.textMuted : AppColor.success)
                         .accessibilityHidden(true)
                 }
-                Text(passed ? "Back to your meeting" : record.isWalk ? "Walk finished" : "Set finished").type(.title).accessibilityAddTraits(.isHeader)
+                Text(passed ? "Back to your meeting" : record.isWalk ? "Walk finished" : "Set finished").type(medal == nil ? .title : .titleSm).accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($titleFocused)
                     .accessibilityIdentifier(hasBoar ? "done-\(model.story.rawValue)" : "done")
                 if passed {
@@ -50,13 +65,19 @@ struct DoneView: View {
                             .type(.bodySm).foregroundStyle(AppColor.textMuted)
                     }
                 }
-                ForEach(model.newAwards, id: \.self) { medal in
-                    Label {
-                        Text("New medal: \(medal.award.title(medal.value))")
-                    } icon: {
-                        MedalPicture(award: medal.award, side: Size.medalRow)
+                let others = model.newAwards.filter { $0 != medal }
+                if !others.isEmpty {
+                    // Side by side they are seen without scrolling, unless the letters are large.
+                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.md)) : AnyLayout(HStackLayout(alignment: .top, spacing: Space.sm))
+                    layout {
+                        ForEach(others, id: \.self) { one in
+                            VStack(spacing: Space.xs) {
+                                MedalPicture(award: one.award, side: Size.medalRow)
+                                Text("New medal: \(one.award.title(one.value))").type(.bodySmStrong)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
                     }
-                    .type(.bodyStrong)
                     .foregroundStyle(AppColor.onStreakSoft)
                     .panel(AppColor.streakSoft, radius: Radius.md)
                 }
@@ -74,7 +95,7 @@ struct DoneView: View {
             }
             .multilineTextAlignment(.center)
             .padding(Space.lg)
-            .padding(.top, hasBoar ? 0 : Space.xxl)
+            .padding(.top, medal != nil || hasBoar ? 0 : Space.xxl)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) {
@@ -82,6 +103,7 @@ struct DoneView: View {
                 .padding(Space.lg)
                 .background(AppColor.bg)
         }
+        .nightSky(medal != nil)
         .screenStyle()
         .onAppear {
             titleFocused = true

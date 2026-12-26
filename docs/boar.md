@@ -5,9 +5,9 @@ He is glad about a break when it is done. A hundred small stories of two to four
 
 | when | story | what happens |
 | --- | --- | --- |
-| best day or week so far | `bar` | he clears a high bar, looks back, it stayed up |
-| back after a pause | `rekindle` | the flame is small; a deep breath, a shake, and it is up again. No reproach |
-| any other new medal | `medal` | digs it out, throws it up, catches it and bites it |
+| a new medal | `meteor` | falls from the sky with fire behind him; the medal flies out of the hole, and his mane blows like a cape. See [below](#a-new-medal) |
+| nothing but a record, best day or week | `bar` | he clears a high bar, looks back, it stayed up |
+| nothing but back after a pause | `rekindle` | the flame is small; a deep breath, a shake, and it is up again. No reproach |
 | the tenth bolt made a freeze | `snow` | a snowflake sits down on his nose, he sneezes snow |
 | 5, 10, 20, 30, 50, 75, 100 days, then every 50, and 365 | `rocket` | shakes, roars, off the screen and down again |
 | every break of the day done or passed | `perfect` | a lap with a burning trail, a somersault, sparks |
@@ -25,6 +25,18 @@ He is glad about a break when it is done. A hundred small stories of two to four
 - With streaks hidden: no `snow`, `rocket` and `bolt`, and `rekindle` only with its medal. His mane is higher with each day in a row, by a third at most.
 - With Reduce Motion he stands still. VoiceOver reads the title, not him.
 - Settings, "Show the boar", brings a plain check back.
+
+## A new medal
+
+It is rare, so it is loud: night, a blow, light, the medal of metal over him, a fanfare, and at the end he oinks. `ios/App/Design/MedalScene.swift`.
+
+- It happens on the page with the result, which has its button all the time. No page of its own, no tap more, and it ends by itself after less than five seconds.
+- After a meeting pass a medal stands in the panel, without a scene and without a sound.
+- Of several medals one is large (`Award.largest`), the others stand below it. One scene for all.
+- One clock for the boar, the medal, both sounds and the knock in the hand. It starts when the medal is ready to be drawn.
+- The sound keeps to silent mode and lets other music play on. "Sound with a new medal" in Settings switches it off. The phone still vibrates.
+- With the boar hidden the medal comes alone. With Reduce Motion everything is there at once, with the fanfare only.
+- He wears no cape and no mask. His mane does it.
 
 ## In the widgets
 

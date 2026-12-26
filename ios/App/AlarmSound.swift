@@ -21,7 +21,7 @@ struct AlarmSound: Hashable, Identifiable {
         // Whatever is tried out in the folder Trial.
         let others = (Bundle.main.urls(forResourcesWithExtension: "caf", subdirectory: nil) ?? [])
             .map { AlarmSound(name: $0.deletingPathExtension().lastPathComponent) }
-            .filter { $0 != .oinkHouse }.sorted { $0.name! < $1.name! }
+            .filter { $0 != .oinkHouse && !$0.name!.hasPrefix("medal-") }.sorted { $0.name! < $1.name! }
         return [.system, .oinkHouse] + others
         #else
         return [.system, .oinkHouse]

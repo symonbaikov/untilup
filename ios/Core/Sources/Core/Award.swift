@@ -103,3 +103,25 @@ public enum Award: Hashable, Sendable {
         }
     }
 }
+
+extension Award {
+    /// Of several that come at once the one shown large: what took longest. Records and firsts come by the way.
+    public static func largest(of awards: [Award]) -> Award? {
+        awards.enumerated().max { ($0.element.weight, -$0.offset) < ($1.element.weight, -$1.offset) }?.element
+    }
+
+    private var weight: Int {
+        switch self {
+        case .climb: 9
+        case .walk: 8
+        case .month: 7
+        case .reps: 6
+        case .breaks: 5
+        case .fourWeeks: 4
+        case .cleanWeek: 3
+        case .backAgain, .afterMeeting, .firstRing, .ahead: 2
+        case .bestWeek: 1
+        case .bestDay: 0
+        }
+    }
+}

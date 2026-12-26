@@ -159,4 +159,15 @@ import Testing
         let all = Set(Award.breakSteps.map { Award.breaks($0) })
         #expect(!history.next(given: all, moves: [.squats]).contains { if case .breaks = $0.award { true } else { false } })
     }
+
+    @Test("of several the one that took longest is shown large")
+    func largest() {
+        #expect(Award.largest(of: []) == nil)
+        #expect(Award.largest(of: [.firstRing, .reps(100), .breaks(10)]) == .reps(100))
+        #expect(Award.largest(of: [.bestDay(5), .bestWeek(3)]) == .bestWeek(3))
+        #expect(Award.largest(of: [.bestDay(5), .breaks(1)]) == .breaks(1))
+        #expect(Award.largest(of: [.reps(10_000), .climb(.everest)]) == .climb(.everest))
+        // The first of equals.
+        #expect(Award.largest(of: [.ahead, .firstRing]) == .ahead)
+    }
 }

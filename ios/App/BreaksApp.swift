@@ -86,7 +86,7 @@ struct RootView: View {
                 }
             }
         }
-        .preferredColorScheme(isMidBreak ? .dark : nil)
+        .preferredColorScheme(isMidBreak || hasNewMedal ? .dark : nil)
         .alert("That did not work", isPresented: showsError) {
             Button("OK") {}
         } message: {
@@ -122,6 +122,9 @@ struct RootView: View {
         .onAppear { tab = Demo.tab }
         #endif
     }
+
+    /// It is earned at night, whatever the phone is set to.
+    private var hasNewMedal: Bool { model.current != nil && model.step == .done && model.current?.status != .busySkip && !model.newAwards.isEmpty }
 
     private var isMidBreak: Bool { model.current != nil && model.step != .done }
 
