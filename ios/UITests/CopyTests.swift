@@ -30,7 +30,9 @@ final class CopyTests: XCTestCase {
 
     /// In the system's window for files.
     private func pick() {
-        let file = app.collectionViews["File View"].cells.matching(NSPredicate(format: "label BEGINSWITH 'Untilup 20'")).firstMatch
+        // Those of other days may still be there.
+        let today = Date.now.formatted(.iso8601.year().month().day())
+        let file = app.collectionViews["File View"].cells.matching(NSPredicate(format: "label BEGINSWITH %@", "Untilup \(today)")).firstMatch
         XCTAssert(file.waitForExistence(timeout: 15), "the copy is not among the files")
         file.tap()
         let open = app.buttons["Open"]
