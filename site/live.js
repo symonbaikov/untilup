@@ -262,6 +262,24 @@ async function start() {
     $('.hint', lift).classList.toggle('on', t > 4.6 && !asked)
   }
 
+  // The film. One button starts it; out of sight it is quiet.
+  for (const film of $$('.film')) {
+    let video = $('video', film)
+    // A new one each time: Safari leaves its own play sign on a film that has lost its controls.
+    const cover = () => {
+      const next = video.cloneNode(true)
+      next.removeAttribute('controls')
+      next.addEventListener('play', () => { film.classList.add('on'); next.controls = true })
+      next.addEventListener('ended', () => { if (document.fullscreenElement !== next && !next.webkitDisplayingFullscreen) cover() })
+      video.replaceWith(next)
+      video = next
+      film.classList.remove('on')
+    }
+    cover()
+    $('.play', film).addEventListener('click', () => { video.play(); video.focus() })
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting && document.pictureInPictureElement !== video) video.pause() }).observe(film)
+  }
+
   // The end: two rounds of push-ups for the way here.
   const last = new Actor($('#last'), stories, { side: c => Math.min(170, c.clientHeight * 0.72) }), far = $('#far')
   let way = 0, at = scrollY, came = false

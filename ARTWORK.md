@@ -10,7 +10,9 @@ The GNU General Public License for this code gives no right to these:
 - the alarm sound with the oinking pigs: `ios/App/Sounds/oink-house.caf`, and `site/alarm.m4a`
 - the sounds of a new medal and of a hard set: the files that begin with `medal-` and `set-` in `ios/App/Sounds`
 
-The drawings, pictures and the sounds are copyright © 2026 Symon Baikov, all rights reserved. The bolt on the medals (`ios/Core/Sources/Medal`) is code like any other.
+The drawings, pictures and the sounds are copyright © 2026 Symon Baikov, all rights reserved. Not ours: the person at the desk in the first seconds of `site/pictures/film.mp4` and `film-tall.mp4`. That is footage by [RDNE Stock project](https://www.pexels.com/@rdne/) from Pexels, cut and coloured for the film and used under the [Pexels licence](https://www.pexels.com/license/). The person has nothing to do with Untilup and does not recommend it. Please take the clips from Pexels, not from here.
+
+The bolt on the medals (`ios/Core/Sources/Medal`) is code like any other.
 
 You may look at them, build the app with them for yourself, and pass on unchanged copies of this repository with them in it.
 

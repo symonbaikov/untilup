@@ -90,7 +90,7 @@ html:not(.live) .live-only { display: none; }
 .stars { position: absolute; inset: 0; opacity: 0; background-image: radial-gradient(circle, #fff 1px, transparent 1.6px), radial-gradient(circle, #fff 1.4px, transparent 2px), radial-gradient(circle, #ffe9b0 1px, transparent 1.6px); background-size: 137px 149px, 211px 193px, 173px 251px; background-position: 20px 30px, 90px 110px, 60px 170px; }
 
 /* The Earth on his back. */
-.carry { background: radial-gradient(circle at 68% 30%, #2b2140, #111110 70%); color: #f5f4f0; border-radius: 2rem; overflow: hidden; display: grid; margin-bottom: 1rem; }
+.carry { background: radial-gradient(circle at 68% 30%, #2b2140, #111110 70%); color: #f5f4f0; border-radius: 2rem; overflow: hidden; display: grid; margin-bottom: 3rem; }
 .carry .words { padding: 2rem 2rem 0; }
 .carry h3 { font-size: clamp(1.5rem, 3.5vw, 2.25rem); }
 .carry .words p { max-width: 24rem; margin-bottom: 1.25rem; }
@@ -100,6 +100,14 @@ html:not(.live) .live-only { display: none; }
 .medal:active { cursor: grabbing !important; }
 .lift .hint { left: calc(50% + 6.5rem); top: 6rem; rotate: 6deg; opacity: 0; }
 .lift .hint.on { opacity: 1; }
+
+/* The way into the film. Without it, or once it runs, the video has its own controls. */
+.live .play { position: absolute; left: 2rem; bottom: 2rem; padding-left: 1.6rem; font-size: 1.125rem; box-shadow: 0 .75rem 2.5rem rgb(0 0 0 / .45); transition: scale .2s; }
+.live .play::before { content: ""; display: inline-block; width: .8em; height: .95em; margin-right: .7em; vertical-align: -.1em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.live .play:hover { scale: 1.05; }
+/* Over the button on the screen of the app. */
+.live .tall .play { left: 50%; bottom: 2rem; width: 16.5rem; translate: -50% 0; }
+.live .film.on .play { display: none; }
 
 .live .end canvas { display: block; width: min(100%, 30rem); height: 14rem; margin: 0 auto; }
 .live .end #far { margin: 1.5rem 0 0; min-height: 1.6em; }

@@ -55,6 +55,13 @@ section { padding: 3.5rem 0; }
 .contact { margin-top: 2rem; }
 .lead { background: var(--earned); color: var(--on-earned); }
 .price { font-size: 3.5rem; font-weight: 800; line-height: 1; margin-bottom: 1rem; }
+/* The film. Wider than the words where there is room, and upright on a phone. */
+.film { position: relative; }
+.film video { display: block; width: 100%; height: auto; }
+.film.wide { width: min(100vw - 3rem, 96rem, 160svh); left: 50%; translate: -50% 0; border-radius: 1.75rem; overflow: hidden; background: #0b0f2b; box-shadow: 0 0 0 1px var(--border), 0 2rem 5rem rgb(0 0 0 / .28); }
+.film.tall { display: none; }
+.after { max-width: 40rem; margin: 1.5rem auto 0; text-align: center; }
+@media (max-width: 40rem) { .film.wide { display: none; } .film.tall { display: block; } }
 details { border-top: 1px solid var(--border); padding: 1.1rem 0; }
 details:last-of-type { border-bottom: 1px solid var(--border); }
 summary { font-weight: 700; cursor: pointer; }
