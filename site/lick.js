@@ -1,7 +1,7 @@
 // He comes close, licks the glass, and leaves. Seldom, and only after a poke. The boar himself is not under the GPL: see ARTWORK.md.
 import { ramp } from './boar.js'
 
-const face = new Image(); face.src = new URL('pictures/close.avif', import.meta.url)
+const face = new Image(); face.src = new URL('pictures/close.webp', import.meta.url)
 export const ready = face.decode()
 
 const mix = (a, b, u) => a + (b - a) * u, part = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)))
@@ -70,10 +70,8 @@ export function lick() {
   box.className = 'lick'; glass.className = 'glass'; box.setAttribute('aria-hidden', 'true'); box.append(glass, canvas); document.body.append(box)
   const w = innerWidth, h = innerHeight, dpr = Math.min(2, devicePixelRatio || 1), k = Math.min(w * 0.84, h * 0.86, 760) / 230, start = performance.now(), trail = []
   canvas.width = w * dpr; canvas.height = h * dpr
-  const frame = () => {
-    const t = (performance.now() - start) / 1000
-    if (t > DRY[1]) return box.remove()
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h)
+  let mark = LICK[0]
+  const pose = t => {
     const come = back(part(t, ...COME)), go = part(t, ...GO) ** 2, there = come - go, s = ramp(t, ...LICK)
     // In the lower left corner, leaning in.
     const angle = mix(-0.9, 0.2, there) - 0.16 * s * (1 - ramp(t, BACK[0], BACK[1] + 0.2)), near = 1 + 0.05 * ramp(t, OUT[0], LICK[0]) - 0.05 * ramp(t, ...BACK)
@@ -81,8 +79,15 @@ export function lick() {
     const cos = Math.cos(angle) * k * near, sin = Math.sin(angle) * k * near
     const place = ([a, b]) => ({ x: x + cos * a - sin * b, y: y + sin * a + cos * b })
     const out = ramp(t, ...OUT) * (1 - ramp(t, ...BACK)), to = tip(s), end = [mix(MOUTH[0], to[0], out), mix(MOUTH[1] + 4, to[1], out)], wide = mix(8, 25, out)
-
-    if (t > LICK[0] && t < LICK[1]) { const p = place(end), o = trail.at(-1); if (!o || Math.hypot(p.x - o.x, p.y - o.y) > 5) trail.push({ ...p, w: wide * k * 0.96 }) }
+    return { x, y, cos, sin, place, end, out, wide }
+  }
+  const frame = () => {
+    const t = (performance.now() - start) / 1000
+    if (t > DRY[1]) return box.remove()
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h)
+    const { x, y, cos, sin, end, out, wide } = pose(t)
+    // By the clock and not by the frame, or a slow computer leaves corners in it.
+    for (; mark < Math.min(t, LICK[1]); mark += 0.01) { const p = pose(mark), at = p.place(p.end), o = trail.at(-1); if (!o || Math.hypot(at.x - o.x, at.y - o.y) > 5) trail.push({ ...at, w: p.wide * k * 0.96 }) }
     const dry = 1 - part(t, ...DRY)
     if (trail.length > 2) {
       const d = wet(trail, ramp(t, LICK[1] - 0.2, DRY[1] - 0.5)), shape = new Path2D(d)

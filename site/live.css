@@ -28,8 +28,8 @@ html:not(.live) .live-only { display: none; }
 .perch picture { display: block; position: relative; margin-top: -9.09%; transition: transform .12s ease-out; }
 .perch.hit picture { transform: translateY(9px) rotate(.4deg); }
 .peek, .paws { position: absolute; left: 36.8%; top: 11.5rem; width: 54.55%; transition: transform .16s ease-in; }
-.peek { aspect-ratio: 240 / 220; translate: 0 -76.36%; background: url(pictures/peek.avif) 0 0 / 400% 200%; animation: peek 3.4s ease-in-out infinite alternate; }
-.paws { aspect-ratio: 240 / 60; translate: 0 -36.67%; background: url(pictures/paws.avif) 0 0 / 100% 100%; pointer-events: none; }
+.peek { aspect-ratio: 240 / 220; translate: 0 -76.36%; background: url(pictures/peek.webp) 0 0 / 400% 200%; animation: peek 3.4s ease-in-out infinite alternate; }
+.paws { aspect-ratio: 240 / 60; translate: 0 -36.67%; background: url(pictures/paws.webp) 0 0 / 100% 100%; pointer-events: none; }
 @keyframes peek { 0%, 20% { top: 11.5rem; } 60%, 100% { top: calc(11.5rem + 9px); } }
 .perch:not(.hiding) .peek { transform: translateY(80%); visibility: hidden; transition: transform .16s ease-in, visibility 0s .16s; }
 .perch:not(.hiding) .paws { transform: translateY(100%); z-index: -1; visibility: hidden; transition: transform .16s ease-in, visibility 0s .16s; }
@@ -96,7 +96,7 @@ html:not(.live) .live-only { display: none; }
 .carry .words p { max-width: 24rem; margin-bottom: 1.25rem; }
 .lift { position: relative; height: 32rem; touch-action: pan-y; }
 .lift canvas { width: 100%; height: 100%; display: block; }
-.medal { position: absolute; left: 50%; top: 4.5rem; width: 12rem; height: 12rem; margin-left: -6rem; opacity: 0; background: url(pictures/medal-spin.avif) 0 0 / 600% 600%; touch-action: pan-y; cursor: grab !important; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.medal { position: absolute; left: 50%; top: 4.5rem; width: 12rem; height: 12rem; margin-left: -6rem; opacity: 0; background: url(pictures/medal-spin.webp) 0 0 / 600% 600%; touch-action: pan-y; cursor: grab !important; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
 .medal:active { cursor: grabbing !important; }
 .lift .hint { left: calc(50% + 6.5rem); top: 6rem; rotate: 6deg; opacity: 0; }
 .lift .hint.on { opacity: 1; }

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Draws a medal from all sides with the app's own 3D model, six by six on one sheet, for the site: site/pictures/medal-spin.avif.
+# Draws a medal from all sides with the app's own 3D model, six by six on one sheet, for the site: site/pictures/medal-spin.webp.
+# Needs cwebp (brew install webp). No AVIF: what macOS writes with transparency Firefox cannot show.
 # usage: tools/design/gen_spin.sh [medal]
 set -euo pipefail
 cd "$(dirname "$0")/../../ios/Core"
@@ -16,9 +17,10 @@ for i in 0..<36 {
     let one = NSBitmapImageRep(data: try! Data(contentsOf: URL(filePath: "\(a[1])/\(i)/\(a[4]).imageset/medal.png")))!.cgImage!
     c.draw(one, in: CGRect(x: i % 6 * side, y: (5 - i / 6) * side, width: side, height: side))
 }
-let to = CGImageDestinationCreateWithURL(URL(filePath: a[2]) as CFURL, UTType("public.avif")!.identifier as CFString, 1, nil)!
-CGImageDestinationAddImage(to, c.makeImage()!, [kCGImageDestinationLossyCompressionQuality: 0.6] as CFDictionary)
+let to = CGImageDestinationCreateWithURL(URL(filePath: a[2]) as CFURL, UTType.png.identifier as CFString, 1, nil)!
+CGImageDestinationAddImage(to, c.makeImage()!, nil)
 guard CGImageDestinationFinalize(to) else { fatalError("no sheet") }
 S
-swift "$work/sheet.swift" "$work" "$PWD/../../site/pictures/medal-spin.avif" $side "$medal"
-ls -l ../../site/pictures/medal-spin.avif | awk '{print $5, "bytes"}'
+swift "$work/sheet.swift" "$work" "$work/sheet.png" $side "$medal"
+cwebp -quiet -q 80 -m 6 "$work/sheet.png" -o ../../site/pictures/medal-spin.webp
+ls -l ../../site/pictures/medal-spin.webp | awk '{print $5, "bytes"}'
