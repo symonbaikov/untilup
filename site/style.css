@@ -161,8 +161,8 @@ article .phone { margin: 1.5rem auto 2rem; width: min(100%, 15rem); }
 .tale .sign { font-weight: 800; margin-top: 2rem; line-height: 1.4; }
 .boar { display: grid; gap: 2rem; align-items: center; }
 .boar img { display: block; width: min(100%, 15rem); height: auto; border-radius: 22%; }
-.boar p, section > p { max-width: 44rem; }
-section > p + p { margin-top: 1rem; }
+.boar p, .inside p { max-width: 44rem; }
+.inside p + p { margin-top: 1rem; }
 .table { margin: 1rem 0; }
 table { border-collapse: collapse; width: 100%; font-size: .9375rem; line-height: 1.45; }
 .one { white-space: nowrap; }
