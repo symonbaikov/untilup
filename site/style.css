@@ -44,9 +44,26 @@ section { padding: 3.5rem 0; }
 .widgets img { display: block; width: 100%; height: auto; border-radius: 18%; }
 .grid { display: grid; gap: 1rem; list-style: none; padding: 0; }
 .card { background: var(--surface); border-radius: 1.5rem; padding: 1.5rem; }
+/* A dark drawing on an orange tile, the same by day and by night. */
+.icon { display: block; width: 4.5rem; height: 4.5rem; margin-bottom: 1.25rem; border-radius: 1.25rem; background: var(--accent); fill: var(--on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.icon .line { fill: none; stroke: var(--on-accent); }
+.icon .fat { stroke-width: 4.5; }
+.icon .gap { fill: var(--accent); }
+.icon .cut path { fill: none; stroke: var(--accent); }
+.icon .cut circle { fill: var(--accent); }
 .steps { counter-reset: step; }
 .steps li { counter-increment: step; }
 .steps .card::before { content: counter(step); display: block; font-size: 1.75rem; font-weight: 800; color: var(--ink); line-height: 1.2; margin-bottom: .5rem; }
+/* What everybody has said at a desk, from morning to evening. Our own words, so no names and no faces. */
+.familiar { padding-bottom: 0; }
+.said p { position: relative; width: fit-content; max-width: 20rem; padding: 1rem 1.25rem 1.1rem; border-radius: 1.5rem; border-bottom-left-radius: .35rem; background: var(--hour); color: #1a1a18; font-size: 1.1875rem; font-weight: 700; line-height: 1.35; }
+.said span { display: block; font-weight: 600; margin-bottom: .25rem; }
+.said li:nth-child(1) { --hour: #ffe2a8; }
+.said li:nth-child(2) { --hour: #bfe3ff; }
+.said li:nth-child(3) { --hour: #ff9a5c; }
+.said li:nth-child(4) { --hour: #3b3491; }
+.said li:nth-child(4) p { color: #fff; }
+.said li:nth-child(even) p { margin-left: auto; border-bottom-left-radius: 1.5rem; border-bottom-right-radius: .35rem; }
 /* On a phone they go by sideways. */
 .phones { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; list-style: none; padding: 2px 1.5rem 1rem; margin: 3rem -1.5rem 0; }
 .phones li { flex: 0 0 min(72vw, 19rem); scroll-snap-align: center; }
@@ -88,6 +105,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
   .hero { grid-template-columns: 1.1fr 1fr; align-items: center; }
   .hero > div:first-child { padding-bottom: 3rem; }
   .widgets { grid-template-columns: repeat(4, 1fr); }
+  .said { grid-template-columns: repeat(4, 1fr); align-items: start; }
+  .said li:nth-child(n) p { margin-left: 0; border-radius: 1.5rem; border-bottom-left-radius: .35rem; }
+  .said li:nth-child(2) { margin-top: 1.5rem; }
+  .said li:nth-child(3) { margin-top: 3rem; }
+  .said li:nth-child(4) { margin-top: 4.5rem; }
   .three { grid-template-columns: repeat(3, 1fr); }
   .two { grid-template-columns: repeat(2, 1fr); }
   .sky:not(.low) { background: radial-gradient(circle at 74% 34%, rgb(255 233 176 / .28), transparent 30rem), linear-gradient(#083f8c, #0b5aa6 45%, #0e6fbb 78%, #1b86cd); }
