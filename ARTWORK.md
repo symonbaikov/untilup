@@ -4,10 +4,10 @@ The GNU General Public License for this code gives no right to these:
 
 - the name **Untilup**, for an app or anything like it
 - the icon, a black bolt on orange: `ios/App/Assets.xcassets/AppIcon.appiconset`, the pictures in `tools/icon` and the shape in `tools/icon/gen_icon.swift`
-- the drawing of the boar: `ios/App/Design/Boar.swift`, and the things he plays with: `BoarProps.swift` and `BoarToys*.swift` beside it
+- the drawing of the boar: `ios/App/Design/Boar.swift`, and the things he plays with: `BoarProps.swift` and `BoarToys*.swift` beside it; the same boar for the website, `site/boar.js` and `site/lick.js`, and his recorded moves, `site/boar-moves.json`
 - the pictures of the widgets: `ios/AlarmUI/Art.xcassets`, and what draws them, `tools/widget-art`
 - the pictures in `docs/pictures` and `site/pictures`
-- the alarm sound with the oinking pigs: `ios/App/Sounds/oink-house.caf`
+- the alarm sound with the oinking pigs: `ios/App/Sounds/oink-house.caf`, and `site/alarm.m4a`
 - the sounds of a new medal and of a hard set: the files that begin with `medal-` and `set-` in `ios/App/Sounds`
 
 The drawings, pictures and the sounds are copyright © 2026 Symon Baikov, all rights reserved. The bolt on the medals (`ios/Core/Sources/Medal`) is code like any other.

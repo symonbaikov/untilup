@@ -46,7 +46,7 @@ section { padding: 3.5rem 0; }
 .card { background: var(--surface); border-radius: 1.5rem; padding: 1.5rem; }
 .steps { counter-reset: step; }
 .steps li { counter-increment: step; }
-.steps li::before { content: counter(step); display: block; font-size: 1.75rem; font-weight: 800; color: var(--ink); line-height: 1.2; margin-bottom: .5rem; }
+.steps .card::before { content: counter(step); display: block; font-size: 1.75rem; font-weight: 800; color: var(--ink); line-height: 1.2; margin-bottom: .5rem; }
 /* On a phone they go by sideways. */
 .phones { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; list-style: none; padding: 2px 1.5rem 1rem; margin: 3rem -1.5rem 0; }
 .phones li { flex: 0 0 min(72vw, 19rem); scroll-snap-align: center; }

@@ -1,0 +1,134 @@
+/* Only for the first page, and only what moves. Without the class "live" nothing here changes the page. */
+html:not(.live) .live-only { display: none; }
+.live .still { display: none; }
+.steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.hint { position: absolute; margin: 0; font-size: .9375rem; font-weight: 700; pointer-events: none; transition: opacity .4s; }
+.hint.known { opacity: 0; }
+.live button { font: inherit; cursor: pointer; border: 0; }
+.live button.button { font-weight: 700; }
+
+/* What comes up from below. Only what the script has marked. */
+.rise { opacity: 0; transform: translateY(2rem) scale(.98); }
+.rise.in { opacity: 1; transform: none; transition: opacity .6s calc(var(--n, 0) * 70ms), transform .8s cubic-bezier(.2, 1.3, .4, 1) calc(var(--n, 0) * 70ms); }
+
+/* The sky, and the boar on the phone. */
+.live .sky { position: relative; }
+.live .sky > * { position: relative; }
+.live .clouds { position: absolute; inset: 0; overflow: hidden; }
+.clouds i { position: absolute; width: 15rem; height: 4rem; border-radius: 4rem; background: rgb(255 255 255 / .13); translate: calc(var(--s, 0) * var(--by) * 1px) 0; animation: drift 38s ease-in-out infinite alternate; }
+.clouds i::before, .clouds i::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+.clouds i::before { width: 6rem; height: 3rem; left: 2.5rem; bottom: 100%; border-radius: 3rem 3rem 0 0; }
+.clouds i::after { width: 4rem; height: 1.75rem; left: 8.5rem; bottom: 100%; border-radius: 2rem 2rem 0 0; }
+.clouds i:nth-child(1) { left: 44%; top: 5%; --by: .35; }
+.clouds i:nth-child(2) { left: 78%; top: 58%; --by: -.5; scale: 1.3; animation-duration: 52s; }
+.clouds i:nth-child(3) { left: -4%; top: 84%; --by: .7; scale: .9; animation-duration: 45s; }
+@keyframes drift { from { transform: translateX(-2rem); } to { transform: translateX(3rem); } }
+/* The upper edge of the phone is 11.5rem down. He looks over it, and after a poke he stands on it. */
+.perch { position: relative; width: min(100%, 27.5rem); margin: 0 auto; padding-top: 11.5rem; }
+.perch picture { display: block; position: relative; margin-top: -9.09%; transition: transform .12s ease-out; }
+.perch.hit picture { transform: translateY(9px) rotate(.4deg); }
+.peek, .paws { position: absolute; left: 36.8%; top: 11.5rem; width: 54.55%; transition: transform .16s ease-in; }
+.peek { aspect-ratio: 240 / 220; translate: 0 -76.36%; background: url(pictures/peek.avif) 0 0 / 400% 200%; animation: peek 3.4s ease-in-out infinite alternate; }
+.paws { aspect-ratio: 240 / 60; translate: 0 -36.67%; background: url(pictures/paws.avif) 0 0 / 100% 100%; pointer-events: none; }
+@keyframes peek { 0%, 20% { top: 11.5rem; } 60%, 100% { top: calc(11.5rem + 9px); } }
+.perch:not(.hiding) .peek { transform: translateY(80%); visibility: hidden; transition: transform .16s ease-in, visibility 0s .16s; }
+.perch:not(.hiding) .paws { transform: translateY(100%); z-index: -1; visibility: hidden; transition: transform .16s ease-in, visibility 0s .16s; }
+.perch #hero { position: absolute; left: 0; width: 100%; height: 30rem; top: calc(11.5rem + 11px - 30rem); pointer-events: none; }
+.perch #hero.behind { clip-path: inset(0 0 11px); }
+.poke { position: absolute; left: 50%; top: 1rem; width: 11rem; height: 10.5rem; translate: -50% 0; background: none; border-radius: 3rem; -webkit-tap-highlight-color: transparent; }
+.hiding .poke { left: 64%; top: 2rem; height: 10.5rem; }
+.poke:focus-visible { outline: 3px solid #fff; }
+.perch .hint { left: 12%; top: 5.5rem; rotate: -6deg; }
+.hero .hint { font-size: .9375rem; margin: 0; }
+
+/* Seldom: he licks the glass. Over everything, and in nobody's way. */
+.lick { position: fixed; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; }
+.lick canvas, .glass { position: absolute; inset: 0; width: 100%; height: 100%; }
+.glass { visibility: hidden; -webkit-backdrop-filter: blur(3px) saturate(1.3) brightness(1.08); backdrop-filter: blur(3px) saturate(1.3) brightness(1.08); }
+
+/* One break, from the plan to the quiet. The phone stays, the words go by. */
+.live .story { display: grid; }
+.live .story > * { grid-area: 1 / 1; }
+.live .stage { position: sticky; top: 0; height: 100svh; display: flex; justify-content: center; align-items: flex-start; padding-top: 3svh; }
+.live .steps { display: block; position: relative; }
+.live .steps li { min-height: 100svh; display: flex; align-items: flex-end; padding-bottom: 5svh; }
+.live .steps .long { box-sizing: border-box; min-height: 310svh; padding-top: 50svh; }
+.live .steps .long .card { position: sticky; bottom: 5svh; }
+.live .steps .card { width: 100%; box-shadow: 0 1rem 3rem rgb(0 0 0 / .18); }
+.steps .hear { margin-top: 1rem; }
+.steps .small { margin-top: .75rem; }
+.ringing { position: relative; width: min(82vw, 31svh); }
+.ringing .phone { width: 100%; position: relative; border-width: .5rem; background: #111110; }
+#screens { container-type: inline-size; aspect-ratio: 660 / 1434; box-sizing: content-box; width: calc(100% - 1rem); }
+#screens > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s; }
+#screens > .on { opacity: 1; }
+#screens .set img, #screens .done img { position: absolute; inset: 0; }
+#screens svg { position: absolute; left: 0; top: 10%; width: 100%; fill: #f5f4f0; font-family: Manrope, system-ui, sans-serif; font-weight: 500; }
+#screens .done::after { content: ""; position: absolute; left: 0; right: 0; top: 13%; height: 17.8%; background: #fafaf8; }
+#screens canvas { position: absolute; z-index: 1; left: 0; width: 100%; top: 0; height: 31.2%; }
+.ringing b { position: absolute; inset: 0; border: 4px solid var(--accent); border-radius: 3rem; opacity: 0; }
+.ringing.now .phone { animation: shake 1.5s infinite; }
+.ringing.now b { animation: wave 1.5s ease-out infinite; }
+.ringing.now b:nth-child(2) { animation-delay: .25s; }
+.ringing.now b:nth-child(3) { animation-delay: .5s; }
+@keyframes shake { 0%, 55%, 100% { transform: none; } 5%, 15%, 25%, 35%, 45% { transform: rotate(-1.6deg) translateX(-3px); } 10%, 20%, 30%, 40%, 50% { transform: rotate(1.6deg) translateX(3px); } }
+@keyframes wave { from { opacity: .7; transform: none; } to { opacity: 0; transform: scale(1.35, 1.16); } }
+
+/* A day of widgets. The sky is coloured by the script. */
+.live .night { padding: 0; height: 420svh; background: var(--low, #3a1f78); }
+/* As high as the window without Safari's bar, or a strip shows under it. */
+.live .day { position: sticky; top: 0; box-sizing: border-box; height: 100lvh; padding-bottom: calc(100lvh - 100svh); overflow: hidden; display: flex; align-items: center; background: var(--low, #3a1f78) linear-gradient(var(--top, #0b0f33), color-mix(in srgb, var(--top, #0b0f33) 82%, var(--low, #3a1f78)) 52%, var(--low, #3a1f78)); }
+.live .day h2, .live .day p { text-shadow: 0 0 5px var(--top), 0 0 5px var(--top), 0 0 5px var(--top); }
+.live .day .wrap { width: 100%; }
+.live .widgets { display: flex; gap: 1.5rem; width: max-content; will-change: transform; }
+.live .widgets li { width: min(17rem, 38svh, 66vw); transition: scale .3s; }
+.live .widgets img { box-shadow: 0 1rem 2.5rem rgb(0 0 0 / .3); }
+.sun, .moon { position: absolute; left: 0; top: 0; width: 9rem; height: 9rem; margin: -4.5rem; border-radius: 50%; }
+.sun { background: #ffd257; box-shadow: 0 0 0 1.5rem rgb(255 210 87 / .22), 0 0 0 3.5rem rgb(255 210 87 / .12), 0 0 6rem 3rem rgb(255 170 60 / .4); }
+.moon { width: 7rem; height: 7rem; margin: -3.5rem; background: radial-gradient(circle at 34% 38%, #d9d5c4 9%, transparent 9.6%), radial-gradient(circle at 62% 66%, #d9d5c4 13%, transparent 13.6%), radial-gradient(circle at 66% 26%, #d9d5c4 6%, transparent 6.6%), #f3efdf; box-shadow: 0 0 5rem 1rem rgb(243 239 223 / .35); }
+.stars { position: absolute; inset: 0; opacity: 0; background-image: radial-gradient(circle, #fff 1px, transparent 1.6px), radial-gradient(circle, #fff 1.4px, transparent 2px), radial-gradient(circle, #ffe9b0 1px, transparent 1.6px); background-size: 137px 149px, 211px 193px, 173px 251px; background-position: 20px 30px, 90px 110px, 60px 170px; }
+
+/* The Earth on his back. */
+.carry { background: radial-gradient(circle at 68% 30%, #2b2140, #111110 70%); color: #f5f4f0; border-radius: 2rem; overflow: hidden; display: grid; margin-bottom: 1rem; }
+.carry .words { padding: 2rem 2rem 0; }
+.carry h3 { font-size: clamp(1.5rem, 3.5vw, 2.25rem); }
+.carry .words p { max-width: 24rem; margin-bottom: 1.25rem; }
+.lift { position: relative; height: 32rem; touch-action: pan-y; }
+.lift canvas { width: 100%; height: 100%; display: block; }
+.medal { position: absolute; left: 50%; top: 4.5rem; width: 12rem; height: 12rem; margin-left: -6rem; opacity: 0; background: url(pictures/medal-spin.avif) 0 0 / 600% 600%; touch-action: pan-y; cursor: grab !important; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.medal:active { cursor: grabbing !important; }
+.lift .hint { left: calc(50% + 6.5rem); top: 6rem; rotate: 6deg; opacity: 0; }
+.lift .hint.on { opacity: 1; }
+
+.live .end canvas { display: block; width: min(100%, 30rem); height: 14rem; margin: 0 auto; }
+.live .end #far { margin: 1.5rem 0 0; min-height: 1.6em; }
+.live summary { transition: color .2s; }
+.live summary:hover, .live .guides a:hover { color: var(--ink); }
+@supports selector(::details-content) {
+  .live { interpolate-size: allow-keywords; }
+  .live details::details-content { height: 0; overflow: clip; transition: height .35s, content-visibility .35s allow-discrete; }
+  .live details[open]::details-content { height: auto; }
+}
+@media (hover: hover) {
+  .live .grid > .card, .live .steps .card { transition: translate .25s; }
+  .live .grid > .card:hover { translate: 0 -4px; }
+  .live .widgets li:hover { scale: 1.05; }
+}
+@media (min-width: 48rem) {
+  .clouds i:nth-child(1) { left: 27%; top: 15%; }
+  .live .story { grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .live .stage { grid-area: 1 / 2; align-items: center; padding: 0; }
+  .live .steps { grid-area: 1 / 1; }
+  .live .steps li { align-items: center; padding: 0; }
+  .live .steps .long { align-items: flex-start; min-height: 332svh; padding: 36svh 0; }
+  .live .steps .long .card { bottom: auto; top: 36svh; }
+  .live .steps .card { background: none; box-shadow: none; padding: 0; max-width: 26rem; opacity: .25; transition: opacity .4s; }
+  .live .steps .now .card { opacity: 1; }
+  .live .steps h3 { font-size: 2rem; }
+  .live .steps p { font-size: 1.125rem; }
+  .live .steps p.small { font-size: .9375rem; }
+  .ringing { width: min(20rem, 38svh); }
+  .carry { grid-template-columns: 1fr 1.5fr; align-items: center; }
+  .carry .words { padding: 2.5rem; }
+  .lift { height: 36rem; }
+}

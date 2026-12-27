@@ -16,6 +16,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="live.css">
+<!-- Everything that moves is added for those who like it. Without scripts, or with Reduce Motion, the page stands still and has all its words and pictures. -->
+<script>matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.add('live')</script>
+<script type="module" src="live.js" onerror="document.documentElement.classList.remove('live')"></script>
 <!-- The questions are the ones further down, word for word. Change both. -->
 <script type="application/ld+json">
 {
@@ -119,6 +123,7 @@
 </head>
 <body>
 <div class="sky">
+<div class="clouds live-only" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="wrap">
   <a class="brand" href="./"><img src="icon.svg" alt=""> Untilup</a>
   <a href="https://github.com/symonbaikov/untilup">Source code</a>
@@ -130,10 +135,21 @@
     <a class="button" href="https://github.com/symonbaikov/untilup">See it on GitHub</a>
     <p class="small">For iPhone with iOS 26. Not in the App Store yet: today you build it yourself.</p>
   </div>
-  <picture>
+  <picture class="still">
     <source srcset="pictures/hero.avif" type="image/avif">
-    <img src="pictures/hero.png" width="660" height="1050" alt="A small fire boar looks over an iPhone. Its Home Screen has the large widget: the next break is at 11:20, 50 reps today, and the reps of the week as bars.">
+    <img src="pictures/hero.png" loading="lazy" width="660" height="1050" alt="A small fire boar looks over an iPhone. Its Home Screen has the large widget: the next break is at 11:20, 50 reps today, and the reps of the week as bars.">
   </picture>
+  <div class="perch hiding live-only">
+    <i class="peek" aria-hidden="true"></i>
+    <p class="hint" aria-hidden="true">Go on, poke him</p>
+    <picture>
+      <source srcset="pictures/phone.avif" type="image/avif">
+      <img src="pictures/phone.png" loading="lazy" width="880" height="1156" alt="An iPhone. Its Home Screen has the large widget: the next break is at 11:20, 50 reps today, and the reps of the week as bars.">
+    </picture>
+    <i class="paws" aria-hidden="true"></i>
+    <canvas id="hero" aria-hidden="true"></canvas>
+    <button class="poke" type="button" aria-label="Poke the boar"></button>
+  </div>
 </div>
 </div>
 
@@ -149,12 +165,32 @@
 
   <section id="how">
     <h2>How it works</h2>
-    <ol class="grid three steps">
-      <li class="card"><h3>Say when you work</h3><p>Your days, your hours, and how often you want to get up.</p></li>
-      <li class="card"><h3>It rings, or it waits</h3><p>The iPhone's own alarm rings, also in silent mode and with the app closed. If you are in a meeting, it waits for the end.</p></li>
-      <li class="card"><h3>You move, it stops</h3><p>Squats, push-ups, both, or a hundred steps. You choose how many reps. Walk away from it, and it comes back.</p></li>
-    </ol>
-    <ul class="phones" tabindex="0" aria-label="Screens of a break">
+    <div class="story">
+      <div class="stage live-only" aria-hidden="true">
+        <div class="ringing"><b></b><b></b><b></b>
+          <div class="phone" id="screens">
+            <img src="pictures/setup.avif" width="660" height="1434" loading="lazy" alt="">
+            <img src="pictures/meeting.png" width="660" height="1434" loading="lazy" alt="">
+            <img src="pictures/ring.avif" width="660" height="1434" loading="lazy" alt="">
+            <div class="set"><img src="pictures/set.png" width="660" height="1434" loading="lazy" alt="">
+              <svg viewBox="0 0 395 633"><rect width="395" height="633" fill="#111110"/>
+                <text x="29" y="33" font-size="14">Squats</text><text x="366" y="38" font-size="26" font-weight="700" text-anchor="end" id="count">0 of 10</text>
+                <rect x="29" y="49" width="337" height="7" rx="3.5" fill="#4a4a48"/><rect x="29" y="49" width="0" height="7" rx="3.5" fill="#7bd8a3" id="bar"/>
+                <text x="29" y="79" font-size="12.5" fill="#b9b8b0">Alarm returns in 90 s without a rep</text><rect x="29" y="96" width="337" height="7" rx="3.5" fill="#cfcec8"/>
+                <g id="figure" transform="translate(0 -110)" stroke="#7bd8a3" stroke-width="2.6" stroke-linecap="round" fill="#7bd8a3"></g></svg></div>
+            <div class="done"><img src="pictures/bolt.png" width="660" height="1434" loading="lazy" alt=""><canvas id="glad"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <ol class="grid steps">
+        <li><div class="card"><h3>Say when you work</h3><p>Your days, your hours, how often you want to get up, and what you do then: squats, push-ups, both, or a hundred steps.</p></div></li>
+        <li><div class="card"><h3>In a meeting, it waits</h3><p>It sees in your calendar that you are busy, and keeps quiet until the meeting is over.</p></div></li>
+        <li><div class="card"><h3>Then it rings</h3><p>The iPhone's own alarm rings, also in silent mode and with the app closed.</p><button class="button hear live-only" type="button" aria-pressed="false">Hear the pigs</button></div></li>
+        <li class="long"><div class="card"><h3>You move, it stops</h3><p>The camera counts, and no picture is stored or sent. Walk away from it, and the alarm comes back.</p><p class="small muted live-only">Keep scrolling. That does the squats.</p></div></li>
+        <li><div class="card"><h3>Then it is quiet</h3><p>The break is done, and somebody is glad about it. Until the next one.</p></div></li>
+      </ol>
+    </div>
+    <ul class="phones still" tabindex="0" aria-label="Screens of a break">
       <li><div class="phone"><img src="pictures/meeting.png" width="660" height="1434" loading="lazy" alt="Today: busy in your calendar, quiet until 11:30, then your break comes"></div><p>It waits for the end of the meeting</p></li>
       <li><div class="phone"><img src="pictures/set.png" width="660" height="1434" loading="lazy" alt="A set: 3 of 10 squats counted, with a stick figure in place of a person"></div><p>The camera counts. No picture is stored or sent</p></li>
       <li><div class="phone"><img src="pictures/bolt.png" width="660" height="1434" loading="lazy" alt="Set finished: 10 squats logged, and a small fire boar is glad about it"></div><p>Then it is quiet</p></li>
@@ -163,6 +199,7 @@
   </div>
 
   <section class="night" id="widgets">
+    <div class="day"><div class="stars live-only" aria-hidden="true"></div><div class="sun live-only" aria-hidden="true"></div><div class="moon live-only" aria-hidden="true"></div>
     <div class="wrap">
       <h2>A new picture with every break</h2>
       <p>Widgets in three sizes for the Home Screen, and three for the Lock Screen. They say when the next break is and how far you are today. The large one adds the reps of your week. In the morning the boar goes up in a balloon, at night he fishes for stars.</p>
@@ -176,6 +213,7 @@
         <li><img src="pictures/widget-moon.jpg" width="400" height="400" loading="lazy" alt="The boar on the moon, fishing for stars, next break at 21:30"></li>
         <li><img src="pictures/widget-sleep.jpg" width="400" height="400" loading="lazy" alt="The boar asleep on a cloud: that is it for today"></li>
       </ul>
+    </div>
     </div>
   </section>
 
@@ -194,6 +232,10 @@
 
   <section id="keep">
     <h2>What you keep</h2>
+    <div class="carry live-only">
+      <div class="words"><h3>Some medals are heavy</h3><p>Each kind has a scene of its own. This one is the rarest.</p><button class="button again" type="button">Once more</button></div>
+      <div class="lift"><canvas id="earth" aria-hidden="true"></canvas><button class="medal" type="button" aria-label="Turn the medal"></button><p class="hint" aria-hidden="true">Turn it</p></div>
+    </div>
     <ul class="phones" tabindex="0" aria-label="A film of the medals, and screens of your history">
       <li><div class="phone"><video src="pictures/medals.mp4" poster="pictures/medals.jpg" width="660" height="1434" controls playsinline preload="none" aria-label="Film of six new medals: the boar breaks a rock, falls from the sky as a meteor, lights a fire on a mountain, brakes on a road at night, flies through his old records, and sends rockets up over a sleeping town. Each time a medal flies out."></video></div><p>A new medal gets a scene, with sound</p></li>
       <li><div class="phone"><img src="pictures/progress.png" width="660" height="1434" loading="lazy" alt="Progress: 5 of 8 breaks today, and a calendar of December with full days, days that count and a frozen one"></div><p>A calendar of your days, and a look at your week</p></li>
@@ -231,9 +273,11 @@
   </section>
 
   <section class="end">
+    <canvas id="last" class="live-only" aria-hidden="true"></canvas>
     <h2>Up, once the meeting is over</h2>
     <p>The code is open. Build it for your iPhone, or watch the project to hear when it is in the App Store.</p>
     <a class="button" href="https://github.com/symonbaikov/untilup">See it on GitHub</a>
+    <p class="small muted live-only" id="far"></p>
   </section>
   </div>
 </main>
