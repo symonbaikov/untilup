@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="nav.js"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -29,7 +30,7 @@
  "author": {
   "@type": "Person",
   "name": "Symon Baikov",
-  "url": "https://github.com/symonbaikov"
+  "url": "https://symonbaikov.github.io/untilup/about.html"
  },
  "mainEntityOfPage": "https://symonbaikov.github.io/untilup/reminder-alarm-or-watch.html",
  "isPartOf": {
@@ -49,17 +50,29 @@
 </script>
 </head>
 <body>
-<div class="sky low">
-<header class="wrap">
-  <a class="brand" href="./"><img src="icon.svg" alt=""> Untilup</a>
-  <a href="https://github.com/symonbaikov/untilup">Source code</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="icon.svg" alt=""> Untilup</a>
+    <button class="burger" type="button" popovertarget="menu" aria-label="Menu"><i></i><i></i></button>
+    <nav id="menu" popover aria-label="Pages">
+      <span class="puffs" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button class="shut" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu"><i></i><i></i></button>
+      <ul>
+        <li><a href="./#how">How it works</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="https://github.com/symonbaikov/untilup">Source code</a></li>
+      </ul>
+    </nav>
+  </div>
 </header>
+<div class="sky low">
 </div>
 
 <main class="wrap">
 <article>
 <h1>Reminder, alarm or watch: what gets me up from my desk?</h1>
-<p class="small muted">By <a href="https://github.com/symonbaikov">Symon Baikov</a>, <time datetime="2026-12-26">26 December 2026</time></p>
+<p class="small muted">By <a href="about.html">Symon Baikov</a>, <time datetime="2026-12-26">26 December 2026</time></p>
 <p class="card answer">Start with the simplest one that works for you. If you act on a notification, you need nothing else. If you swipe it away, take an alarm. If you turn the alarm off and stay on your chair, take something that notices whether you moved.</p>
 <h2>How do they compare?</h2>
 <div class="table">
@@ -98,9 +111,9 @@
 <nav aria-labelledby="more">
 <h2 id="more">More answers</h2>
 <ul class="grid three guides">
-<li class="card"><h3><a href="remember-to-get-up.html">How to remember to get up when you work from home</a></h3><p>Habits that need no app, the alarm your iPhone already has, and why reminders get swiped away.</p></li>
-<li class="card"><h3><a href="breaks-between-meetings.html">How to take breaks when your day is full of meetings</a></h3><p>End them early, let the break wait for the end, and know what your alarm does while you present.</p></li>
-<li class="card"><h3><a href="count-squats-with-iphone.html">Can an iPhone count squats and push-ups?</a></h3><p>How the camera does it, where to put the phone, and what it cannot see.</p></li>
+<li class="card"><svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 20h28v22a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10z"/><path class="line" d="M42 25h4a6 6 0 0 1 0 14h-4M22 14c0-3 3-3 3-6M32 14c0-3 3-3 3-6"/></svg><h3><a href="remember-to-get-up.html">How to remember to get up when you work from home</a></h3><p>Habits that need no app, the alarm your iPhone already has, and why reminders get swiped away.</p></li>
+<li class="card"><svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="15" width="40" height="37" rx="7"/><path class="line" d="M22 11v7M42 11v7"/><g class="cut"><path d="M18 26h28M27 34v10M37 34v10"/></g></svg><h3><a href="breaks-between-meetings.html">How to take breaks when your day is full of meetings</a></h3><p>End them early, let the break wait for the end, and know what your alarm does while you present.</p></li>
+<li class="card"><svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><path class="line fat" d="M17 16v32M27 16v32M37 16v32M47 16v32M10 42l44-20"/></svg><h3><a href="count-squats-with-iphone.html">Can an iPhone count squats and push-ups?</a></h3><p>How the camera does it, where to put the phone, and what it cannot see.</p></li>
 </ul>
 </nav>
 </main>
@@ -109,6 +122,8 @@
   <div class="wrap small muted">
     <span>© 2026 Symon Baikov</span>
     <a href="./">Untilup</a>
+    <a href="guides.html">Guides</a>
+    <a href="about.html">About</a>
     <a href="https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md">Privacy</a>
     <a href="support.html">Help and contact</a>
   </div>

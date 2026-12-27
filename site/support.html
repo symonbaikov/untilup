@@ -10,13 +10,26 @@
 <link rel="canonical" href="https://symonbaikov.github.io/untilup/support.html">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="nav.js"></script>
 </head>
 <body>
-<div class="sky low">
-<header class="wrap">
-  <a class="brand" href="./"><img src="icon.svg" alt=""> Untilup</a>
-  <a href="https://github.com/symonbaikov/untilup">Source code</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="icon.svg" alt=""> Untilup</a>
+    <button class="burger" type="button" popovertarget="menu" aria-label="Menu"><i></i><i></i></button>
+    <nav id="menu" popover aria-label="Pages">
+      <span class="puffs" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button class="shut" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu"><i></i><i></i></button>
+      <ul>
+        <li><a href="./#how">How it works</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="https://github.com/symonbaikov/untilup">Source code</a></li>
+      </ul>
+    </nav>
+  </div>
 </header>
+<div class="sky low">
 </div>
 
 <main class="wrap">
@@ -49,7 +62,10 @@
   <div class="wrap small muted">
     <span>© 2026 Symon Baikov</span>
     <a href="./">Untilup</a>
+    <a href="guides.html">Guides</a>
+    <a href="about.html">About</a>
     <a href="https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md">Privacy</a>
+    <a href="support.html">Help and contact</a>
   </div>
 </footer>
 </body>

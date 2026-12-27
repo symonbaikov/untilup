@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="nav.js"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -29,7 +30,7 @@
  "author": {
   "@type": "Person",
   "name": "Symon Baikov",
-  "url": "https://github.com/symonbaikov"
+  "url": "https://symonbaikov.github.io/untilup/about.html"
  },
  "mainEntityOfPage": "https://symonbaikov.github.io/untilup/count-squats-with-iphone.html",
  "isPartOf": {
@@ -49,17 +50,29 @@
 </script>
 </head>
 <body>
-<div class="sky low">
-<header class="wrap">
-  <a class="brand" href="./"><img src="icon.svg" alt=""> Untilup</a>
-  <a href="https://github.com/symonbaikov/untilup">Source code</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="icon.svg" alt=""> Untilup</a>
+    <button class="burger" type="button" popovertarget="menu" aria-label="Menu"><i></i><i></i></button>
+    <nav id="menu" popover aria-label="Pages">
+      <span class="puffs" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button class="shut" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu"><i></i><i></i></button>
+      <ul>
+        <li><a href="./#how">How it works</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="https://github.com/symonbaikov/untilup">Source code</a></li>
+      </ul>
+    </nav>
+  </div>
 </header>
+<div class="sky low">
 </div>
 
 <main class="wrap">
 <article>
 <h1>Can an iPhone count squats and <span class="one">push-ups</span> with its camera?</h1>
-<p class="small muted">By <a href="https://github.com/symonbaikov">Symon Baikov</a>, <time datetime="2026-12-26">26 December 2026</time></p>
+<p class="small muted">By <a href="about.html">Symon Baikov</a>, <time datetime="2026-12-26">26 December 2026</time></p>
 <p class="card answer">Yes. The iPhone can find your shoulders, hips and knees in the picture of its camera, and an app counts each time they go down and up again. It works without a watch and without the internet. What matters most is where the phone stands.</p>
 <h2>How does it work?</h2>
 <p>Apple's Vision, a part of iOS, finds <a href="https://developer.apple.com/documentation/vision/detecting-human-body-poses-in-images">up to 19 points of a body</a> in a picture. An app looks at how these points move.</p>
@@ -103,9 +116,9 @@
 <nav aria-labelledby="more">
 <h2 id="more">More answers</h2>
 <ul class="grid three guides">
-<li class="card"><h3><a href="remember-to-get-up.html">How to remember to get up when you work from home</a></h3><p>Habits that need no app, the alarm your iPhone already has, and why reminders get swiped away.</p></li>
-<li class="card"><h3><a href="breaks-between-meetings.html">How to take breaks when your day is full of meetings</a></h3><p>End them early, let the break wait for the end, and know what your alarm does while you present.</p></li>
-<li class="card"><h3><a href="reminder-alarm-or-watch.html">Reminder, alarm or watch: what gets you up?</a></h3><p>Five ways to be told, side by side: which can be heard, which wait for meetings, which see that you moved.</p></li>
+<li class="card"><svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 20h28v22a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10z"/><path class="line" d="M42 25h4a6 6 0 0 1 0 14h-4M22 14c0-3 3-3 3-6M32 14c0-3 3-3 3-6"/></svg><h3><a href="remember-to-get-up.html">How to remember to get up when you work from home</a></h3><p>Habits that need no app, the alarm your iPhone already has, and why reminders get swiped away.</p></li>
+<li class="card"><svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="15" width="40" height="37" rx="7"/><path class="line" d="M22 11v7M42 11v7"/><g class="cut"><path d="M18 26h28M27 34v10M37 34v10"/></g></svg><h3><a href="breaks-between-meetings.html">How to take breaks when your day is full of meetings</a></h3><p>End them early, let the break wait for the end, and know what your alarm does while you present.</p></li>
+<li class="card"><svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 8h16l2 10H22zM22 46h20l-2 10H24z"/><rect x="17" y="16" width="30" height="32" rx="9"/><g class="cut"><path d="M32 25v8l5 3"/></g></svg><h3><a href="reminder-alarm-or-watch.html">Reminder, alarm or watch: what gets you up?</a></h3><p>Five ways to be told, side by side: which can be heard, which wait for meetings, which see that you moved.</p></li>
 </ul>
 </nav>
 </main>
@@ -114,6 +127,8 @@
   <div class="wrap small muted">
     <span>© 2026 Symon Baikov</span>
     <a href="./">Untilup</a>
+    <a href="guides.html">Guides</a>
+    <a href="about.html">About</a>
     <a href="https://github.com/symonbaikov/untilup/blob/main/PRIVACY.md">Privacy</a>
     <a href="support.html">Help and contact</a>
   </div>

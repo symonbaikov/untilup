@@ -12,7 +12,68 @@
 html { -webkit-text-size-adjust: 100%; }
 body { background: var(--bg); color: var(--text); font: 500 1.0625rem/1.6 Manrope, system-ui, sans-serif; }
 .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
-header.wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 1.5rem; padding-bottom: 1.5rem; }
+/* The names of the pages hang in the sky, without a bar. Further down the page they come back on glass, when it goes up again. */
+.top { position: absolute; z-index: 8; top: 0; left: 0; right: 0; color: #fff; }
+.bar { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; max-width: 68rem; height: 5.5rem; margin: 0 auto; padding: 0 1.5rem; }
+.top a { color: inherit; text-decoration: none; }
+.top :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: .5rem; }
+.top ul { list-style: none; padding: 0; }
+.top nav { padding: 0; }
+.top.fly { position: fixed; color: var(--text); padding: .75rem .75rem 0; pointer-events: none; }
+.top.fly .bar { height: 3.75rem; max-width: 66.5rem; padding: 0 1.25rem 0 .75rem; border-radius: 999px; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent), 0 .75rem 2.5rem rgb(0 0 0 / .18); pointer-events: auto; transition: translate .35s cubic-bezier(.2, .9, .3, 1), visibility 0s; }
+.top.away:not(:has(:focus-visible)) .bar { translate: 0 -6rem; visibility: hidden; transition: translate .25s ease-in, visibility 0s .25s; }
+.burger, .shut { display: none; }
+.puffs { display: none; }
+@media (min-width: 48rem) {
+  #menu { display: block; position: static; margin: 0; border: 0; background: none; color: inherit; overflow: visible; width: auto; height: auto; }
+  #menu ul { display: flex; gap: 2rem; font-weight: 600; }
+  #menu a { display: block; padding: .5rem 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - .35rem) / 0 2px no-repeat; transition: background-size .25s; }
+  #menu a:hover, #menu a[aria-current] { background-size: 100% 2px; }
+}
+@media (max-width: 47.99rem) {
+  #menu a { display: block; padding: .25rem 0; }
+}
+/* On a phone: two lines, and behind them the whole sky. */
+@supports selector(:popover-open) {
+  @media (max-width: 47.99rem) {
+    .burger, .shut { display: grid; place-content: center; gap: .5rem; width: 3rem; height: 3rem; margin-right: -.6rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .burger i, .shut i { display: block; width: 1.75rem; height: 3px; border-radius: 3px; background: currentColor; }
+    .burger i + i { width: 1.15rem; margin-left: .6rem; }
+    .shut { position: absolute; top: 1.25rem; right: 1.5rem; }
+    .shut i { grid-area: 1 / 1; rotate: 45deg; }
+    .shut i + i { rotate: -45deg; }
+    #menu { position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 5.5rem 1.5rem 7rem; overflow: hidden auto; color: #fff; background: linear-gradient(#083f8c, #0b5aa6 45%, #0e6fbb); }
+    #menu ul { position: relative; display: grid; gap: 1.25rem; font-size: clamp(2rem, 10vw, 2.75rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+    #menu li:nth-child(even) { margin-left: 2rem; }
+    #menu li:nth-child(3) { margin-left: .75rem; }
+    #menu a { width: fit-content; }
+    #menu a[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .2em; }
+    .puffs { display: block; position: absolute; inset: 0; overflow: hidden; }
+    .puffs i { position: absolute; width: 15rem; height: 4rem; border-radius: 4rem; background: rgb(255 255 255 / .1); }
+    .puffs i::before, .puffs i::after { content: ""; position: absolute; bottom: 100%; background: inherit; }
+    .puffs i::before { width: 6rem; height: 3rem; left: 2.5rem; border-radius: 3rem 3rem 0 0; }
+    .puffs i::after { width: 4rem; height: 1.75rem; left: 8.5rem; border-radius: 2rem 2rem 0 0; }
+    .puffs i:nth-child(1) { left: 45%; top: 14%; }
+    .puffs i:nth-child(2) { left: -25%; top: 56%; scale: 1.2; }
+    .puffs i:nth-child(3) { left: 38%; top: 82%; scale: .9; }
+    #menu:popover-open { display: grid; align-content: center; }
+    html:has(#menu:popover-open) { overflow: hidden; }
+  }
+  @media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
+    #menu { clip-path: circle(0 at calc(100% - 3rem) 2.75rem); transition: clip-path .45s cubic-bezier(.3, .7, .3, 1), display .45s allow-discrete, overlay .45s allow-discrete; }
+    #menu:popover-open { clip-path: circle(150% at calc(100% - 3rem) 2.75rem); }
+    @starting-style { #menu:popover-open { clip-path: circle(0 at calc(100% - 3rem) 2.75rem); } }
+    #menu li { animation: hover 5s ease-in-out infinite alternate; }
+    #menu li:nth-child(2) { animation-duration: 6.5s; }
+    #menu li:nth-child(3) { animation-duration: 5.7s; }
+    #menu li:nth-child(4) { animation-duration: 7.2s; }
+    .puffs i { animation: pass 26s ease-in-out infinite alternate; }
+    .puffs i:nth-child(2) { animation-duration: 34s; }
+    @keyframes hover { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
+    @keyframes pass { from { transform: translateX(-1.5rem); } to { transform: translateX(3rem); } }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .top .bar, .top a { transition: none !important; } }
 .brand { display: flex; align-items: center; gap: .75rem; font-weight: 800; font-size: 1.25rem; color: var(--text); text-decoration: none; }
 .brand img { width: 2.5rem; height: 2.5rem; }
 a { color: var(--ink); text-underline-offset: .2em; }
@@ -27,8 +88,11 @@ section { padding: 3.5rem 0; }
 .button:focus-visible { border-radius: 999px; }
 .small { font-size: .9375rem; }
 /* The sky of the first picture in the App Store. White words stand on its upper part only, where it is dark. */
-.sky { background: linear-gradient(#083f8c, #0b5aa6 45%, #0e6fbb 78%, #1b86cd); color: #fff; overflow: hidden; }
+.sky { background: linear-gradient(#083f8c, #0b5aa6 45%, #0e6fbb 78%, #1b86cd); color: #fff; overflow: hidden; padding-top: 5.5rem; }
 .sky.low { background: #083f8c; }
+.title .wrap { padding-top: 2rem; padding-bottom: 3.5rem; }
+.title p { font-size: 1.1875rem; max-width: 36rem; margin-top: 1rem; }
+.hidden { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sky a:not(.button) { color: #fff; }
 .sky a:focus-visible { outline-color: #fff; }
 .hero { display: grid; gap: 1rem; padding-top: 2rem; padding-bottom: 0; }
@@ -92,6 +156,13 @@ article ul, article ol { padding-left: 1.35rem; }
 article li { margin-bottom: .5rem; }
 article .answer { font-size: 1.1875rem; margin-top: 1.5rem; }
 article .phone { margin: 1.5rem auto 2rem; width: min(100%, 15rem); }
+/* About. */
+.tale { font-size: 1.25rem; padding-bottom: 0; }
+.tale .sign { font-weight: 800; margin-top: 2rem; line-height: 1.4; }
+.boar { display: grid; gap: 2rem; align-items: center; }
+.boar img { display: block; width: min(100%, 15rem); height: auto; border-radius: 22%; }
+.boar p, section > p { max-width: 44rem; }
+section > p + p { margin-top: 1rem; }
 .table { margin: 1rem 0; }
 table { border-collapse: collapse; width: 100%; font-size: .9375rem; line-height: 1.45; }
 .one { white-space: nowrap; }
@@ -105,6 +176,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
   .hero { grid-template-columns: 1.1fr 1fr; align-items: center; }
   .hero > div:first-child { padding-bottom: 3rem; }
   .widgets { grid-template-columns: repeat(4, 1fr); }
+  .boar { grid-template-columns: 15rem 1fr; gap: 3rem; }
   .said { grid-template-columns: repeat(4, 1fr); align-items: start; }
   .said li:nth-child(n) p { margin-left: 0; border-radius: 1.5rem; border-bottom-left-radius: .35rem; }
   .said li:nth-child(2) { margin-top: 1.5rem; }
