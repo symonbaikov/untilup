@@ -75,6 +75,8 @@ enum Demo: String {
         }
     /// `-open best_day`: starts with the sheet of the first medal whose code begins so.
     static let openMedal = UserDefaults.standard.string(forKey: "open")
+    /// `-pair YES`: `setup`, `desk` and `bolt` with squats and push-ups.
+    static let pair = UserDefaults.standard.bool(forKey: "pair")
     static let scrollAnchor: UnitPoint = UserDefaults.standard.bool(forKey: "bottom") ? .bottom : .top
 
     static var cameraWasAsked = false
@@ -147,7 +149,7 @@ enum Demo: String {
             // Two breaks are done, and the third would ring in ten minutes, in the meeting.
             let start = max(0, minute - 80)
             alarms.ids = try fillJournal(store, calendar, done: [8, 10, 7, 9, 10, 8, 6, 9, 10, 7, 9, 8, 10, 9, 7, 8, 10, 9, 2], Schedule(
-                workDays: WorkDays(mask: 0b0011111 | 1 << today)!, startMinute: start, endMinute: min(1439, start + 435), interval: 45, mission: .squats))
+                workDays: WorkDays(mask: 0b0011111 | 1 << today)!, startMinute: start, endMinute: min(1439, start + 435), interval: 45, mission: Self.pair ? .both : .squats))
             try store.setWaitsForEvents(true)
             try store.setFreezesShown(upTo: Date.now.dayNumber)
             return alarms
@@ -164,7 +166,7 @@ enum Demo: String {
         // Due the minute it was answered. Else it would be a late one by chance, and move the rest of the day.
         let answer = calendar.dateComponents([.hour, .minute], from: .now.addingTimeInterval(-answered))
         let due = answer.hour! * 60 + answer.minute!, first = rings ? 20 + due % 20 : 20
-        let schedule = [.bolt, .week].contains(self) ? Schedule(workDays: self == .week ? WorkDays(mask: 1 << today)! : .everyDay, startMinute: max(20, due), endMinute: max(21, due + 1), interval: 20) : Schedule(
+        let schedule = [.bolt, .week].contains(self) ? Schedule(workDays: self == .week ? WorkDays(mask: 1 << today)! : .everyDay, startMinute: max(20, due), endMinute: max(21, due + 1), interval: 20, mission: Self.pair ? .both : .squats) : Schedule(
             workDays: self == .rest ? WorkDays(mask: 127 & ~(1 << today))! : .everyDay,
             startMinute: first, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1440, interval: 20,
             mission: [.tired, .car, .elephant, .longneck, .whale, .globe].contains(self) ? .pushups : [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
@@ -305,6 +307,7 @@ enum Demo: String {
                     _ = schedule.mission == .walk
                         ? try store.saveSteps(id, steps: 100, now: time) : try store.saveReps(
                             id, schedule.mission == .pushups ? .pushups : .squats, done: schedule.mission == .pushups ? schedule.pushupReps : 10, seconds: 60 - 5 * Double(day), now: time)
+                    if schedule.mission == .both { _ = try store.saveReps(id, .pushups, done: schedule.pushupReps, now: time) }
                 }
             }
         }

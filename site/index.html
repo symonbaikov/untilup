@@ -173,11 +173,14 @@
             <img src="pictures/meeting.png" width="660" height="1434" loading="lazy" alt="">
             <img src="pictures/ring.avif" width="660" height="1434" loading="lazy" alt="">
             <div class="set"><img src="pictures/set.png" width="660" height="1434" loading="lazy" alt="">
-              <svg viewBox="0 0 395 633"><rect width="395" height="633" fill="#111110"/>
-                <text x="29" y="33" font-size="14">Squats</text><text x="366" y="38" font-size="26" font-weight="700" text-anchor="end" id="count">0 of 10</text>
-                <rect x="29" y="49" width="337" height="7" rx="3.5" fill="#4a4a48"/><rect x="29" y="49" width="0" height="7" rx="3.5" fill="#7bd8a3" id="bar"/>
-                <text x="29" y="79" font-size="12.5" fill="#b9b8b0">Alarm returns in 90 s without a rep</text><rect x="29" y="96" width="337" height="7" rx="3.5" fill="#cfcec8"/>
-                <g id="figure" transform="translate(0 -110)" stroke="#7bd8a3" stroke-width="2.6" stroke-linecap="round" fill="#7bd8a3"></g></svg></div>
+              <svg viewBox="0 0 395 650"><rect width="395" height="636" fill="#111110"/>
+                <text x="29" font-size="14.6" id="name1">Squats</text><text x="366" y="30" class="count" id="count1">0 of 10</text>
+                <rect x="29" y="44.7" width="337" height="7" rx="3.5" fill="#4a4a48"/><rect x="29" y="44.7" width="0" height="7" rx="3.5" fill="#7bd8a3" id="bar1"/>
+                <text x="29" font-size="14.6" id="name2">Push-ups</text><text x="366" y="88.7" class="count" id="count2">0 of 10</text>
+                <rect x="29" y="100.2" width="337" height="7" rx="3.5" fill="#4a4a48"/><rect x="29" y="100.2" width="0" height="7" rx="3.5" fill="#7bd8a3" id="bar2"/>
+                <text x="29" y="35" font-size="12.6" fill="#7bd8a3" id="counting">Counting now</text>
+                <text x="29" y="131" font-size="12.6" fill="#b9b8b0">Alarm returns in 90 s without a rep</text><rect x="29" y="147.2" width="337" height="7" rx="3.5" fill="#cfcec8"/>
+                <g id="figure" stroke="#7bd8a3" stroke-width="2.6" stroke-linecap="round" fill="#7bd8a3"></g></svg></div>
             <div class="done"><img src="pictures/bolt.png" width="660" height="1434" loading="lazy" alt=""><canvas id="glad"></canvas></div>
           </div>
         </div>
@@ -186,14 +189,14 @@
         <li><div class="card"><h3>Say when you work</h3><p>Your days, your hours, how often you want to get up, and what you do then: squats, push-ups, both, or a hundred steps.</p></div></li>
         <li><div class="card"><h3>In a meeting, it waits</h3><p>It sees in your calendar that you are busy, and keeps quiet until the meeting is over.</p></div></li>
         <li><div class="card"><h3>Then it rings</h3><p>The iPhone's own alarm rings, also in silent mode and with the app closed.</p><button class="button hear live-only" type="button" aria-pressed="false">Hear the pigs</button></div></li>
-        <li class="long"><div class="card"><h3>You move, it stops</h3><p>The camera counts, and no picture is stored or sent. Walk away from it, and the alarm comes back.</p><p class="small muted live-only">Keep scrolling. That does the squats.</p></div></li>
+        <li class="long"><div class="card"><h3>You move, it stops</h3><p>The camera counts squats and push-ups, and no picture is stored or sent. Walk away from it, and the alarm comes back.</p><p class="small muted live-only">Keep scrolling. That does the <span id="move">squats</span>.</p></div></li>
         <li><div class="card"><h3>Then it is quiet</h3><p>The break is done, and somebody is glad about it. Until the next one.</p></div></li>
       </ol>
     </div>
     <ul class="phones still" tabindex="0" aria-label="Screens of a break">
       <li><div class="phone"><img src="pictures/meeting.png" width="660" height="1434" loading="lazy" alt="Today: busy in your calendar, quiet until 11:30, then your break comes"></div><p>It waits for the end of the meeting</p></li>
-      <li><div class="phone"><img src="pictures/set.png" width="660" height="1434" loading="lazy" alt="A set: 3 of 10 squats counted, with a stick figure in place of a person"></div><p>The camera counts. No picture is stored or sent</p></li>
-      <li><div class="phone"><img src="pictures/bolt.png" width="660" height="1434" loading="lazy" alt="Set finished: 10 squats logged, and a small fire boar is glad about it"></div><p>Then it is quiet</p></li>
+      <li><div class="phone"><img src="pictures/set.png" width="660" height="1434" loading="lazy" alt="A set: 4 of 10 squats counted and 10 push-ups to go, with a stick figure in place of a person"></div><p>The camera counts. No picture is stored or sent</p></li>
+      <li><div class="phone"><img src="pictures/bolt.png" width="660" height="1434" loading="lazy" alt="Set finished: 10 squats and 10 push-ups logged, and a small fire boar is glad about it"></div><p>Then it is quiet</p></li>
     </ul>
   </section>
   </div>

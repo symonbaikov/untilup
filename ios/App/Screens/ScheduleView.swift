@@ -114,6 +114,7 @@ struct ScheduleView: View {
         }
         #if DEBUG
         .task {
+            if Demo.current == .setup, Demo.pair { mission = .both }
             guard Demo.current == .permissions else { return }
             try? await Task.sleep(for: .seconds(1.5))
             goesOn = true

@@ -86,13 +86,13 @@ class Actor {
 const through = element => { const box = element.getBoundingClientRect(); return clamp(-box.top / Math.max(1, box.height - innerHeight)) }
 
 const LIMBS = [[0, 1], [0, 2], [2, 4], [1, 3], [3, 5], [0, 6], [1, 7], [6, 7], [6, 8], [8, 10], [7, 9], [9, 11]]
-const UP = [[138, 322], [256, 322], [118, 382], [276, 382], [126, 436], [268, 436], [160, 470], [234, 470], [157, 556], [237, 556], [156, 636], [238, 636]]
-const DOWN = [[137, 408], [257, 408], [111, 485], [283, 485], [154, 511], [240, 511], [158, 562], [235, 562], [113, 583], [280, 583], [156, 636], [238, 636]]
-/** The figure of the app, 0 standing and 1 down. */
-const figure = u => {
-  const p = UP.map((a, i) => [mix(a[0], DOWN[i][0], u), mix(a[1], DOWN[i][1], u)].map(v => v.toFixed(1)))
-  return LIMBS.map(([a, b]) => `<path d="M${p[a]}L${p[b]}"/>`).join('') + p.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5"/>`).join('')
-}
+// The poses of the app's own demo, Demo.swift, in the units of its screen. 0 is up and 1 down.
+const at = (dx, y) => [197.5 + 843 * dx, 258 + 853 * (y - 0.4)].map(v => v.toFixed(1))
+const pairs = half => half.flatMap(([x, y]) => [at(-x, y), at(x, y)])
+const squat = u => { const d = 0.17 * u; return pairs([[0.07, 0.4 + d], [0.1, 0.49 + d], [0.05, 0.52 + d], [0.045, 0.58 + d], [0.05 + 0.05 * u, 0.7 + d * 0.4], [0.05, 0.83]]) }
+const pushup = u => { const d = 0.15 * u; return pairs([[0.09, 0.5 + d], [0.1 + 0.05 * u, 0.61 + d * 0.4], [0.1, 0.72], [0.06, 0.54 + d * 0.5]]) }
+/** The figure of the app. In a push-up the legs are behind it. */
+const figure = p => LIMBS.filter(([, b]) => b < p.length).map(([a, b]) => `<path d="M${p[a]}L${p[b]}"/>`).join('') + p.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6"/>`).join('')
 
 // The upper and the lower colour of the sky over the day. White words stand on the upper one.
 const SKY = [[0, 0x1f4f94, 0xd98a6a], [0.16, 0x0f559f, 0x5aa6dc], [0.42, 0x0b5fae, 0x3fa3dd], [0.56, 0x3c3a86, 0xe07a4a], [0.68, 0x2a1f5e, 0x9a3f6e], [0.8, 0x0b0f33, 0x3a1f78], [1, 0x070a24, 0x1e1a5e]]
@@ -154,7 +154,7 @@ async function start() {
 
   // One break.
   const story = $('.story'), items = $$('.steps li'), screens = [...$('#screens').children], ringing = $('.ringing'), glad = new Actor($('#glad'), stories, { side: c => c.clientWidth * 0.36, below: 0 })
-  const long = $('.steps .long'), count = $('#count'), bar = $('#bar'), body = $('#figure')
+  const long = $('.steps .long'), sets = [1, 2].map(i => ['name', 'count', 'bar'].map(id => $(`#${id}${i}`))), counting = $('#counting'), move = $('#move'), body = $('#figure')
   let step = -1
   // The alarm of the app, only when somebody asks for it.
   const hear = $('.hear'), sound = new Audio()
@@ -181,9 +181,19 @@ async function start() {
       if (step === 4) glad.play('clap', now + 0.2)
     }
     if (step === 3) {
-      const box = long.getBoundingClientRect(), u = clamp((innerHeight * (narrow ? 0.3 : 0.5) - box.top) / (box.height - innerHeight * (narrow ? 0.6 : 0.25))) * 10.4, reps = Math.min(10, Math.floor(u + 0.25))
-      body.innerHTML = figure(u >= 10 ? 0 : (1 - Math.cos(2 * Math.PI * u)) / 2)
-      count.textContent = `${reps} of 10`; bar.setAttribute('width', 33.7 * reps)
+      // Ten squats, a moment to get down on the floor, ten push-ups.
+      const box = long.getBoundingClientRect(), all = clamp((innerHeight * (narrow ? 0.3 : 0.5) - box.top) / (box.height - innerHeight * (narrow ? 0.6 : 0.25))) * 21.4
+      const down = all > 10.5, u = down ? Math.max(0, all - 11) : all, deep = u >= 10 ? 0 : (1 - Math.cos(2 * Math.PI * u)) / 2
+      body.innerHTML = figure((down ? pushup : squat)(deep))
+      // Up out of the way of the card on a phone.
+      body.setAttribute('transform', `translate(0 ${narrow ? -78 : 0})`)
+      body.style.opacity = clamp(Math.abs(all - 10.5) / 0.4)
+      sets.forEach(([name, count, bar], i) => {
+        const reps = i === +down ? Math.min(10, Math.floor(u + 0.25)) : down ? 10 : 0, now = i === +down
+        name.setAttribute('y', 58.5 * i + (now ? 15.3 : 25.5)); name.style.fontWeight = now ? 600 : 500
+        count.textContent = `${reps} of 10`; bar.setAttribute('width', 33.7 * reps)
+      })
+      counting.setAttribute('y', down ? 93.5 : 35); move.textContent = down ? 'push-ups' : 'squats'
     }
     glad.tick(now)
   }

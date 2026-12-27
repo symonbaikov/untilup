@@ -52,7 +52,7 @@ html:not(.live) .live-only { display: none; }
 .live .stage { position: sticky; top: 0; height: 100svh; display: flex; justify-content: center; align-items: flex-start; padding-top: 3svh; }
 .live .steps { display: block; position: relative; }
 .live .steps li { min-height: 100svh; display: flex; align-items: flex-end; padding-bottom: 5svh; }
-.live .steps .long { box-sizing: border-box; min-height: 310svh; padding-top: 50svh; }
+.live .steps .long { box-sizing: border-box; min-height: 440svh; padding-top: 50svh; }
 .live .steps .long .card { position: sticky; bottom: 5svh; }
 .live .steps .card { width: 100%; box-shadow: 0 1rem 3rem rgb(0 0 0 / .18); }
 .steps .hear { margin-top: 1rem; }
@@ -63,7 +63,8 @@ html:not(.live) .live-only { display: none; }
 #screens > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s; }
 #screens > .on { opacity: 1; }
 #screens .set img, #screens .done img { position: absolute; inset: 0; }
-#screens svg { position: absolute; left: 0; top: 10%; width: 100%; fill: #f5f4f0; font-family: Manrope, system-ui, sans-serif; font-weight: 500; }
+#screens svg { position: absolute; left: 0; top: 9.6%; width: 100%; fill: #f5f4f0; font-family: Manrope, system-ui, sans-serif; font-weight: 500; }
+#screens .count { font-size: 26px; font-weight: 700; text-anchor: end; }
 #screens .done::after { content: ""; position: absolute; left: 0; right: 0; top: 13%; height: 17.8%; background: #fafaf8; }
 #screens canvas { position: absolute; z-index: 1; left: 0; width: 100%; top: 0; height: 31.2%; }
 .ringing b { position: absolute; inset: 0; border: 4px solid var(--accent); border-radius: 3rem; opacity: 0; }
@@ -120,7 +121,7 @@ html:not(.live) .live-only { display: none; }
   .live .stage { grid-area: 1 / 2; align-items: center; padding: 0; }
   .live .steps { grid-area: 1 / 1; }
   .live .steps li { align-items: center; padding: 0; }
-  .live .steps .long { align-items: flex-start; min-height: 332svh; padding: 36svh 0; }
+  .live .steps .long { align-items: flex-start; min-height: 470svh; padding: 36svh 0; }
   .live .steps .long .card { bottom: auto; top: 36svh; }
   .live .steps .card { background: none; box-shadow: none; padding: 0; max-width: 26rem; opacity: .25; transition: opacity .4s; }
   .live .steps .now .card { opacity: 1; }
