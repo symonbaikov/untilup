@@ -134,6 +134,7 @@ section { padding: 3.5rem 0; }
 .phones p { max-width: 19rem; margin: 1rem auto 0; text-align: center; }
 .phones:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .contact { margin-top: 2rem; }
+.contact p + p { margin-top: 1rem; }
 .lead { background: var(--earned); color: var(--on-earned); }
 .price { font-size: 3.5rem; font-weight: 800; line-height: 1; margin-bottom: 1rem; }
 /* The film. Wider than the words where there is room, and upright on a phone. */
