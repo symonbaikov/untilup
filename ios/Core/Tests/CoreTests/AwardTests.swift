@@ -47,7 +47,7 @@ import Testing
         let all: [Award] = Award.repSteps.map { .reps($0) } + Award.breakSteps.map { .breaks($0) }
             + Award.Climb.allCases.map { .climb($0) } + Award.Walk.allCases.map { .walk($0) } + Award.Lift.allCases.map { .lift($0) }
             + [.month(Month(year: 2026, number: 12)), .cleanWeek, .fourWeeks, .bestDay(20_810), .bestWeek(20_808),
-               .backAgain, .afterMeeting, .firstRing, .ahead, .lightning]
+               .backAgain, .afterMeeting, .firstRing, .ahead, .lightning, .inSpite, .allInOne, .dayOff, .overcoming]
         #expect(Set(all.map(\.code)).count == all.count)
         for award in all { #expect(Award(code: award.code) == award) }
         // As on phones since the first version
@@ -184,6 +184,51 @@ import Testing
         #expect(!history.next(given: all, moves: [.squats]).contains { if case .breaks = $0.award { true } else { false } })
     }
 
+    /// `done` makes a break of the schedule; this one is on top of it.
+    private func extra(_ day: Int, _ moves: Set<Move> = [.squats]) -> DoneBreak {
+        DoneBreak(day: day, endedAt: Date(timeIntervalSince1970: Double(day) * 86400), isExtra: true, moves: moves)
+    }
+
+    @Test func aBreakOnADayOffIsByChoice() {
+        let weekend = (first...first + 6).first { !workDays.contains(dayNumber: $0) }!
+        func given(_ one: DoneBreak, _ days: [Int: DayTally] = [:]) -> Bool {
+            History(breaks: [one], days: days, workDays: workDays, today: first + 20).earned().contains { $0.award == .dayOff && $0.by == one }
+        }
+        #expect(given(extra(weekend)))
+        // It was a work day then, whatever the schedule says today.
+        #expect(!given(extra(weekend), [weekend: good]))
+        #expect(!given(extra(first)))
+        #expect(!given(done(weekend)))
+        // Time off, in the middle of the week.
+        var off = DayTally(slots: 0, completed: 0, busySkips: 0)
+        off.isOff = true
+        #expect(given(extra(first), [first: off]))
+    }
+
+    @Test func allThreeInOneDay() {
+        func by(_ breaks: [DoneBreak]) -> DoneBreak? {
+            History(breaks: breaks, days: [:], workDays: workDays, today: first + 20).earned().first { $0.award == .allInOne }?.by
+        }
+        let last = extra(first, [.walk])
+        #expect(by([extra(first, [.squats, .pushups]), last, extra(first, [.walk])]) == last)
+        #expect(by([extra(first), extra(first, [.pushups]), last]) == last)
+        #expect(by([extra(first), extra(first, [.pushups]), extra(first + 1, [.walk])]) == nil)
+    }
+
+    /// Only what this user can get, and one after the other.
+    @Test func theSpecialOnesComeInTurn() {
+        let before: Set<Award> = [.ahead, .firstRing, .lightning, .afterMeeting]
+        func next(_ given: Set<Award>, _ moves: Set<Move>, _ days: WorkDays) -> Award? {
+            let all: [Award] = [.inSpite, .dayOff, .allInOne]
+            return History(breaks: [], days: [:], workDays: days, today: first).next(given: before.union(given), moves: moves).map(\.award).first(where: all.contains)
+        }
+        #expect(next([], [.squats, .pushups, .walk], workDays) == .inSpite)
+        #expect(next([.inSpite], [.squats, .pushups, .walk], workDays) == .dayOff)
+        #expect(next([.inSpite], [.squats, .pushups, .walk], .everyDay) == .allInOne)
+        #expect(next([], [.squats], .everyDay) == nil)
+        #expect(next([], [.walk], workDays) == .dayOff)
+    }
+
     @Test("of several the one that took longest is shown large")
     func largest() {
         #expect(Award.largest(of: []) == nil)
@@ -193,6 +238,7 @@ import Testing
         #expect(Award.largest(of: [.reps(10_000), .climb(.everest)]) == .climb(.everest))
         #expect(Award.largest(of: [.cleanWeek, .lift(.car), .walk(.tenKilometres)]) == .lift(.car))
         #expect(Award.largest(of: [.lightning, .reps(100)]) == .lightning)
+        #expect(Award.largest(of: [.climb(.everest), .overcoming]) == .overcoming)
         // The first of equals.
         #expect(Award.largest(of: [.ahead, .firstRing]) == .ahead)
     }

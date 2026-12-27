@@ -63,6 +63,11 @@ extension BreakStore {
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "copy.sqlite")
         try db.vacuum(into: url.path)
+        // Paces are kept for eight days, and nobody could forget them in a file. Emptied, not only marked as free.
+        let file = try DatabaseQueue(path: url.path)
+        try file.write { try $0.execute(sql: "DELETE FROM paces") }
+        try file.vacuum()
+        try file.close()
         return try Data(contentsOf: url)
     }
 

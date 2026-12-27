@@ -21,6 +21,10 @@ public struct Effort: Sendable {
     public private(set) var rises: [Double] = []
     public private(set) var rests: [Double] = []
 
+    /// From the first push-up to the last one so far, with what lay between them.
+    public var seconds: Double? { began.flatMap { began in ended.map { $0 - began } } }
+    private var began: Double?
+    private var ended: Double?
     private var reps = 0
     private var lastUp: Double?
     private var rising: Double?
@@ -30,6 +34,10 @@ public struct Effort: Sendable {
 
     /// `risingSince`: when the body left the lowest point of a rep that is not over yet.
     public mutating func add(at time: Double, reps now: Int, isDown: Bool, risingSince: Double?, isSeen: Bool) {
+        if now > reps {
+            began = began ?? time
+            ended = time
+        }
         guard isSeen else {
             // Whatever takes long now is not the push-up.
             (lastUp, rising, wasDown, reps) = (nil, nil, false, now)

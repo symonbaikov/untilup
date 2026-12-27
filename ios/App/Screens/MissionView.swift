@@ -25,6 +25,8 @@ struct MissionView: View {
     /// The user counts, the camera only shows.
     @State private var byHand = false
     @State private var effort = Effort()
+    /// The last push-ups were hard, with the boar or without him.
+    @State private var gotHard = false
     /// The boar helps once in a break, when the last push-ups get hard.
     @State private var visit: SupportCard.Visit?
     @State private var hasHelped = false
@@ -207,7 +209,10 @@ struct MissionView: View {
         }
         if effort.isHard, !wasHard { EventLog.add("hard in push-up \(next.reps(.pushups) + 1)") }
         guard !byHand else { return }
-        if effort.isHard, problem == .pose(.good) { help(record) }
+        if effort.isHard, problem == .pose(.good), Effort.isNearTheEnd(done: record.done(.pushups), of: record.target(.pushups)) {
+            gotHard = true
+            help()
+        }
         // More of one that is done already are not needed, and do not put off the alarm.
         for exercise in left(record) where next.reps(exercise) > before.reps(exercise) {
             waitingSince = .now
@@ -218,13 +223,15 @@ struct MissionView: View {
                 // With the last one the end screen has the word.
                 if done < record.target(exercise) { play("set-oink") } else { visit?.leaves = CACurrentMediaTime() }
             }
-            model.count(exercise, done: done)
+            // Only when this camera saw all of them.
+            let isWhole = next.reps(.pushups) >= record.target(.pushups)
+            model.count(exercise, done: done, inSpite: gotHard, seconds: isWhole ? effort.seconds : nil)
         }
     }
 
     /// Only when it is really hard, only near the end, and never twice.
-    private func help(_ record: BreakRecord) {
-        guard !hasHelped, !model.hidesBoar, Effort.isNearTheEnd(done: record.done(.pushups), of: record.target(.pushups)) else { return }
+    private func help() {
+        guard !hasHelped, !model.hidesBoar else { return }
         hasHelped = true
         lastRep = .now
         visit = .init(start: CACurrentMediaTime())

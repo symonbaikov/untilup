@@ -79,7 +79,7 @@ final class AppModel {
             calendar = PretendBusyTimes()
             steps = PretendSteps()
             refresh()
-            if [.mission, .tired, .bolt, .both, .medal, .climb, .car, .elephant, .longneck, .whale, .thunder, .record, .week, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
+            if [.mission, .tired, .bolt, .both, .medal, .climb, .car, .elephant, .longneck, .whale, .thunder, .globe, .record, .week, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
             if demo == .early { Task { await beginEarly() } }
             if demo == .passed { useMeetingPass() }
             offersPractice = demo == .practice
@@ -359,10 +359,10 @@ final class AppModel {
         } catch { show(error) }
     }
 
-    func count(_ exercise: Exercise, done: Int, byHand: Bool = false) {
+    func count(_ exercise: Exercise, done: Int, byHand: Bool = false, inSpite: Bool = false, seconds: Double? = nil) {
         guard let id = current?.id else { return }
         do {
-            try take(try store.saveReps(id, exercise, done: done, byHand: byHand), for: id)
+            try take(try store.saveReps(id, exercise, done: done, byHand: byHand, inSpite: inSpite, seconds: seconds), for: id)
         } catch { show(error) }
     }
 
@@ -490,6 +490,7 @@ final class AppModel {
             }
         case .cleanWeek, .fourWeeks, .month: moment.prize = .weeks
         case .lightning: moment.prize = .quick
+        case .overcoming: moment.prize = .overcoming
         default: break
         }
         guard !hidesStreaks else { return moment }

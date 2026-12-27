@@ -24,9 +24,13 @@ look() { # app
     [ "$(value "$app" $key)" = "$(value "$ext" $key)" ] || bad "app and widget differ in $key"
   done
   [ -f "$app/PrivacyInfo.xcprivacy" ] || bad "no privacy manifest"
+  # Without one of them the app stops as soon as it is opened, and the build says nothing.
+  local file; for file in "$root"/ios/Core/Sources/Storage/Resources/*.sql; do
+    [ -f "$app/Core_Storage.bundle/$(basename "$file")" ] || bad "$(basename "$file") is missing"
+  done
   # Sounds that are only tried out stay at home.
   local sounds; sounds="$(cd "$app" && find . -name '*.caf' -o -name '*.wav' -o -name '*.m4a' -o -name '*.mp3' | sort | tr '\n' ' ')"
-  [ "$sounds" = "./medal-car.caf ./medal-elephant.caf ./medal-fanfare.caf ./medal-longneck.caf ./medal-meteor.caf ./medal-peak.caf ./medal-record.caf ./medal-road.caf ./medal-rock.caf ./medal-thunder.caf ./medal-town.caf ./medal-whale.caf ./oink-house.caf ./set-help.caf ./set-oink.caf " ] || bad "sounds inside: $sounds"
+  [ "$sounds" = "./medal-car.caf ./medal-elephant.caf ./medal-fanfare.caf ./medal-globe.caf ./medal-longneck.caf ./medal-meteor.caf ./medal-peak.caf ./medal-record.caf ./medal-road.caf ./medal-rock.caf ./medal-thunder.caf ./medal-town.caf ./medal-whale.caf ./oink-house.caf ./set-help.caf ./set-oink.caf " ] || bad "sounds inside: $sounds"
   for bin in "$app/Breaks" "$ext/AlarmUI"; do
     # Into files: grep -q would end the pipe early, and pipefail calls that a mistake.
     nm -u "$bin" > "$tmp/needs"; strings - "$bin" > "$tmp/words"; otool -L "$bin" > "$tmp/links"

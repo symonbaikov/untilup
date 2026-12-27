@@ -18,6 +18,8 @@ enum Demo: String {
     case car, elephant, longneck, whale
     /// The set was begun three seconds after its alarm.
     case thunder
+    /// Seven days of twenty push-ups every twenty minutes, each quicker than the one before.
+    case globe
     /// Ten push-ups, the last four of them slow.
     case tired
     case ringing, ring, mission, both, pushupsFirst, passed, noPass, early, medal, climb, resume
@@ -91,7 +93,7 @@ enum Demo: String {
 
     /// A break is on, or its alarm rings.
     private var rings: Bool {
-        [.ringing, .ring, .tired, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .car, .elephant, .longneck, .whale, .thunder, .record, .week, .abandoned,
+        [.ringing, .ring, .tired, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .car, .elephant, .longneck, .whale, .thunder, .globe, .record, .week, .abandoned,
          .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown].contains(self)
     }
 
@@ -165,8 +167,8 @@ enum Demo: String {
         let schedule = [.bolt, .week].contains(self) ? Schedule(workDays: self == .week ? WorkDays(mask: 1 << today)! : .everyDay, startMinute: max(20, due), endMinute: max(21, due + 1), interval: 20) : Schedule(
             workDays: self == .rest ? WorkDays(mask: 127 & ~(1 << today))! : .everyDay,
             startMinute: first, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1440, interval: 20,
-            mission: [.tired, .car, .elephant, .longneck, .whale].contains(self) ? .pushups : [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
-            squatReps: self == .five ? 5 : 10, pushupReps: self == .turns ? 5 : 10)
+            mission: [.tired, .car, .elephant, .longneck, .whale, .globe].contains(self) ? .pushups : [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
+            squatReps: self == .five ? 5 : 10, pushupReps: self == .turns ? 5 : self == .globe ? 20 : 10)
 
         switch self {
         case .streak: try fill(days: 3, breaks: 1, schedule, store, calendar)
@@ -177,6 +179,7 @@ enum Demo: String {
             let days = UserDefaults.standard.integer(forKey: "days")
             try fill(days: days == 0 ? 2 : days, breaks: 4, early, store, calendar)
         case .medal: try fill(days: 3, breaks: 3, schedule, store, calendar)  // 90 reps
+        case .globe: try fill(days: 6, breaks: 3, schedule, store, calendar)
         case .thunder: try fill(days: 2, breaks: 1, schedule, store, calendar)
         case .week:
             var early = schedule
@@ -244,6 +247,15 @@ enum Demo: String {
                         }
                     }
                 }
+                if self == .globe {
+                    // Two of today's three are done.
+                    for slot in slots[max(0, last - 2)..<last] {
+                        let time = calendar.startOfDay(for: .now).addingTimeInterval(Double(slot.minute) * 60 + 5)
+                        if case .ringing(let id, _) = try store.recordContact(alarmID: slot.id, now: time) {
+                            _ = try store.saveReps(id, .pushups, done: 20, seconds: 28, now: time.addingTimeInterval(40))
+                        }
+                    }
+                }
                 if self == .thunder {
                     let soon = calendar.startOfDay(for: .now).addingTimeInterval(Double(slots[last].minute) * 60 + 3)
                     if case .ringing(let id, _) = try store.recordContact(alarmID: slots[last].id, now: soon) { _ = try store.startMission(id, now: soon) }
@@ -291,7 +303,8 @@ enum Demo: String {
                     .addingTimeInterval(Double(alarm.minute * 60 + 5))
                 if case .ringing(let id, _) = try store.recordContact(alarmID: alarm.id, now: time) {
                     _ = schedule.mission == .walk
-                        ? try store.saveSteps(id, steps: 100, now: time) : try store.saveReps(id, schedule.mission == .pushups ? .pushups : .squats, done: 10, now: time)
+                        ? try store.saveSteps(id, steps: 100, now: time) : try store.saveReps(
+                            id, schedule.mission == .pushups ? .pushups : .squats, done: schedule.mission == .pushups ? schedule.pushupReps : 10, seconds: 60 - 5 * Double(day), now: time)
                 }
             }
         }
@@ -465,7 +478,7 @@ struct ScriptedReps: PoseSource {
             if time < change + 3 { return PoseFrame(time: time, joints: [:]) }
             return pushupsFirst ? Self.squat(time, from: change + 3) : Self.pushup(time, from: change + 3)
         }
-        return pushupsFirst ? Self.pushup(time, from: 0, isTired: demo == .tired) : Self.squat(time)
+        return pushupsFirst ? Self.pushup(time, from: 0, isTired: demo == .tired, isQuick: demo == .globe) : Self.squat(time)
     }
 
     /// The seventh is slow, and those after it, too: 0.75 s down and 2.4 s up.
@@ -498,8 +511,8 @@ struct ScriptedReps: PoseSource {
         return PoseFrame(time: time, joints: joints)
     }
 
-    private static func pushup(_ time: Double, from start: Double, isTired: Bool = false) -> PoseFrame {
-        let low = isTired ? tired(time) : low(time - start), drop = 0.15 * low
+    private static func pushup(_ time: Double, from start: Double, isTired: Bool = false, isQuick: Bool = false) -> PoseFrame {
+        let low = isTired ? tired(time) : low(isQuick ? time * 1.4 : time - start), drop = 0.15 * low
         var joints: [JointName: Joint] = [.nose: joint(0, 0.47 + drop)]
         for (side, names) in sides {
             joints[names.shoulder] = joint(0.09 * side, 0.50 + drop)
@@ -571,6 +584,7 @@ private struct MedalBench: View {
                 AppButton("longneck", fill: true) { play(.longneck) }
                 AppButton("whale", fill: true) { play(.whale) }
                 AppButton("thunder", fill: true) { play(.thunder) }
+                AppButton("globe", fill: true) { play(.globe) }
                 AppButton("rekindle", kind: .secondary, fill: true) { play(.rekindle) }
             }
             .padding(Space.lg)

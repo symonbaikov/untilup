@@ -6,7 +6,7 @@ public enum Migrations {
     public static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         // Never edited once they are on a phone. Later changes get their own.
-        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13"] {
+        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14"] {
             migrator.registerMigration(version) { db in
                 let url = Bundle.module.url(forResource: "schema-\(version)", withExtension: "sql")!
                 try db.execute(sql: String(contentsOf: url, encoding: .utf8))
@@ -513,9 +513,13 @@ public final class BreakStore: Sendable {
         }
     }
 
-    /// Gives medals that are due. Run after passed breaks are recorded.
+    /// Gives medals that are due. Run after passed breaks are recorded. Runs whenever the app is opened, so this is also
+    /// where old paces go, though nobody does a set any more.
     public func giveAwards(now: Date = .now, calendar: Calendar = .current) throws {
-        try db.write { try Self.giveAwards(for: nil, now: now, calendar: calendar, $0) }
+        try db.write {
+            try Self.giveAwards(for: nil, now: now, calendar: calendar, $0)
+            try Self.forgetPaces(now: now, calendar: calendar, $0)
+        }
     }
 
     /// Records slots nobody answered as missed. We cannot see an alarm fire, so a slot that
@@ -624,8 +628,10 @@ public final class BreakStore: Sendable {
 
     /// `done` is the total for the break, not a step, so a repeated call is harmless.
     /// `byHand`: the new ones were counted by the user, so they stay out of totals and medals.
+    /// `inSpite`: the push-ups had got hard. A medal comes of it, with the end of the set.
+    /// `seconds`: how long all the push-ups took. Kept for the medal "overcoming" only, see `keepPace`.
     public func saveReps(
-        _ id: UUID, _ exercise: Exercise, done: Int, byHand: Bool = false, now: Date = .now,
+        _ id: UUID, _ exercise: Exercise, done: Int, byHand: Bool = false, inSpite: Bool = false, seconds: Double? = nil, now: Date = .now,
         calendar: Calendar = .current
     ) throws -> RepResult {
         try db.write { db in
@@ -641,7 +647,8 @@ public final class BreakStore: Sendable {
                 arguments: [count, new, exercise == .squats ? new : 0, now.ms, id.uuidString])
             if try Self.record(id, db)?.current == nil {
                 let cancel = try Self.finish(id, now: now, calendar: calendar, db)
-                try Self.giveAwards(for: id, now: now, calendar: calendar, db)
+                try Self.keepPace(of: id, seconds: seconds, wasHard: inSpite, now: now, calendar: calendar, db)
+                try Self.giveAwards(for: id, inSpite: inSpite, now: now, calendar: calendar, db)
                 return .completed(cancel: cancel)
             }
 
@@ -908,14 +915,40 @@ public final class BreakStore: Sendable {
         try Int.fetchOne(db, sql: "SELECT \(dayNumber) FROM (SELECT ? AS local_date)", arguments: [date])!
     }
 
+    /// Only while the schedule asks for what the medal asks for, and only until it is given.
+    private static func keepPace(of id: UUID, seconds: Double?, wasHard: Bool, now: Date, calendar: Calendar, _ db: Database) throws {
+        guard try !forgetPaces(now: now, calendar: calendar, db), let seconds, seconds > 0, try schedule(db)?.interval == Overcoming.interval, let record = try record(id, db),
+            record.target(.pushups) == Overcoming.reps, record.byHand == 0
+        else { return }
+        try db.execute(sql: "INSERT OR REPLACE INTO paces (break_id, seconds, was_hard) VALUES (?, ?, ?)", arguments: [id.uuidString, seconds, wasHard])
+    }
+
+    /// Those older than eight days, or all of them after the medal. True when it is given.
+    @discardableResult private static func forgetPaces(now: Date, calendar: Calendar, _ db: Database) throws -> Bool {
+        let isGiven = try Bool.fetchOne(db, sql: "SELECT EXISTS (SELECT 1 FROM medal_awards WHERE medal_code = ?)", arguments: [Award.overcoming.code]) ?? false
+        let today = try dayNumber(calendar.localDate(now), db)
+        try db.execute(
+            sql: "DELETE FROM paces WHERE ? OR break_id IN (SELECT id FROM breaks WHERE \(dayNumber) <= ?)", arguments: [isGiven, today - Overcoming.days - 1])
+        return isGiven
+    }
+
+    private static func paces(_ db: Database) throws -> [Overcoming.Pace] {
+        try Row.fetchAll(db, sql: "SELECT \(dayNumber) AS day, seconds, was_hard FROM paces JOIN breaks ON breaks.id = break_id")
+            .map { .init(day: $0["day"], seconds: $0["seconds"], wasHard: $0["was_hard"]) }
+    }
+
     /// A medal belongs to the break that earned it, so medals for the past do not show up with
     /// the next break. `breakID` is the one that ended now, for those no single break earned.
     private static func giveAwards(
-        for breakID: UUID?, now: Date, calendar: Calendar, _ db: Database
+        for breakID: UUID?, inSpite: Bool = false, now: Date, calendar: Calendar, _ db: Database
     ) throws {
         guard let schedule = try schedule(db) else { return }
         let given = try String.fetchSet(db, sql: "SELECT medal_code FROM medal_awards")
-        for earned in try history(schedule, now: now, calendar: calendar, db).earned()
+        var due = try history(schedule, now: now, calendar: calendar, db).earned()
+        // The one thing no history tells: nothing else is kept of how hard it was.
+        if inSpite { due.append(.init(award: .inSpite, by: nil)) }
+        if try Overcoming.isReached(paces(db), today: dayNumber(calendar.localDate(now), db)) { due.append(.init(award: .overcoming, by: nil)) }
+        for earned in due
         where !given.contains(earned.award.code) {
             try db.execute(
                 sql: """
@@ -927,6 +960,7 @@ public final class BreakStore: Sendable {
                     (earned.by?.endedAt ?? now).ms, now.ms, now.ms,
                 ])
         }
+        if due.contains(where: { $0.award == .overcoming }) { try forgetPaces(now: now, calendar: calendar, db) }
     }
 
     private static func history(
@@ -939,7 +973,8 @@ public final class BreakStore: Sendable {
                 SELECT id, source, scheduled_at, \(dayNumber) AS day, coalesce(ended_at, scheduled_at) AS ended,
                   max(0, squats_done - squats_by_hand) AS squats,
                   max(0, pushups_done - (by_hand - squats_by_hand)) AS pushups, steps_done, ring_count,
-                  steps_target = 0 AND source = 'slot' AND ring_count > 0 AND started_at BETWEEN scheduled_at AND scheduled_at + \(Award.lightningSeconds * 1000) AS quick
+                  steps_target = 0 AND source = 'slot' AND ring_count > 0 AND started_at BETWEEN scheduled_at AND scheduled_at + \(Award.lightningSeconds * 1000) AS quick,
+                  source = 'manual' AS extra, squats_target > 0 AS squatted, pushups_target > 0 AS pushed, steps_target > 0 AS walked
                 FROM breaks WHERE status = 'completed' ORDER BY ended, scheduled_at
                 """
         ).map { row in
@@ -947,7 +982,9 @@ public final class BreakStore: Sendable {
             return DoneBreak(
                 id: UUID(uuidString: row["id"])!, day: row["day"], endedAt: Date(ms: ended), squats: row["squats"],
                 pushups: row["pushups"], steps: row["steps_done"], rings: row["ring_count"],
-                isEarly: row["source"] == "slot" && ended < due, waited: ended >= due && ends.contains(due), wasQuick: row["quick"] ?? false)
+                isEarly: row["source"] == "slot" && ended < due, waited: ended >= due && ends.contains(due), wasQuick: row["quick"] ?? false,
+                isExtra: row["extra"],
+                moves: Set([(Move.squats, "squatted"), (.pushups, "pushed"), (.walk, "walked")].filter { row[$0.1] as Bool }.map(\.0)))
         }
         return History(
             breaks: breaks, days: try tallies(now: now, calendar: calendar, db), workDays: schedule.workDays,

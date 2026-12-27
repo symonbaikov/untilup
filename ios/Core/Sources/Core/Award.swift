@@ -20,6 +20,14 @@ public enum Award: Hashable, Sendable {
     case ahead
     /// A set begun so soon after its alarm that nobody saw it.
     case lightning
+    /// The push-ups got hard near the end, and the set was finished.
+    case inSpite
+    /// Squats, push-ups and a walk in one day.
+    case allInOne
+    /// A break when nothing was planned.
+    case dayOff
+    /// Seven days of push-ups, each day quicker and easier. See `Overcoming`.
+    case overcoming
 
     public static let repSteps = [100, 500, 1000, 2500, 5000, 10000]
     public static let breakSteps = [1, 10, 25, 50, 75, 100, 150, 250, 350, 500, 750, 1000, 1500, 2000, 2500]
@@ -105,12 +113,16 @@ public enum Award: Hashable, Sendable {
         case .firstRing: "first_ring"
         case .ahead: "ahead"
         case .lightning: "lightning"
+        case .inSpite: "in_spite"
+        case .allInOne: "all_in_one"
+        case .dayOff: "day_off"
+        case .overcoming: "overcoming"
         }
     }
 
     public init?(code: String) {
         func rest(_ prefix: String) -> String? { code.hasPrefix(prefix) ? String(code.dropFirst(prefix.count)) : nil }
-        let fixed: [Award] = [.cleanWeek, .fourWeeks, .backAgain, .afterMeeting, .firstRing, .ahead, .lightning]
+        let fixed: [Award] = [.cleanWeek, .fourWeeks, .backAgain, .afterMeeting, .firstRing, .ahead, .lightning, .inSpite, .allInOne, .dayOff, .overcoming]
         if let award = fixed.first(where: { $0.code == code }) {
             self = award
         } else if let count = rest("reps_").flatMap(Int.init) {
@@ -143,6 +155,8 @@ extension Award {
 
     private var weight: Int {
         switch self {
+        // The rarest of all.
+        case .overcoming: 12
         case .climb: 11
         case .lift: 10
         case .walk: 9
@@ -153,7 +167,7 @@ extension Award {
         case .breaks: 5
         case .fourWeeks: 4
         case .cleanWeek: 3
-        case .backAgain, .afterMeeting, .firstRing, .ahead: 2
+        case .backAgain, .afterMeeting, .firstRing, .ahead, .inSpite, .allInOne, .dayOff: 2
         case .bestWeek: 1
         case .bestDay: 0
         }

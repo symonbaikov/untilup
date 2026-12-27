@@ -159,7 +159,7 @@ extension Award {
         case .fourWeeks: 4.formatted()
         case .month(let month): month.date.formatted(Date.gmt.month(.wide)).startingBig
         case .bestDay, .bestWeek: (value ?? 0).formatted()
-        case .climb, .walk, .lift, .backAgain, .afterMeeting, .firstRing, .ahead, .lightning: title().startingBig
+        case .climb, .walk, .lift, .backAgain, .afterMeeting, .firstRing, .ahead, .lightning, .inSpite, .allInOne, .dayOff, .overcoming: title().startingBig
         }
     }
 
@@ -178,7 +178,7 @@ extension Award {
         case .fourWeeks: String(localized: "week run")
         case .bestDay: String(localized: "best day")
         case .bestWeek: String(localized: "best week")
-        case .backAgain, .afterMeeting, .firstRing, .ahead, .lightning: nil
+        case .backAgain, .afterMeeting, .firstRing, .ahead, .lightning, .inSpite, .allInOne, .dayOff, .overcoming: nil
         }
     }
 
@@ -202,6 +202,10 @@ extension Award {
         case .firstRing: String(localized: "first ring")
         case .ahead: String(localized: "ahead")
         case .lightning: String(localized: "lightning")
+        case .inSpite: String(localized: "pushed through")
+        case .allInOne: String(localized: "all in one day")
+        case .dayOff: String(localized: "by choice")
+        case .overcoming: String(localized: "overcoming")
         case .reps, .breaks, .walk, .cleanWeek, .fourWeeks: "\(figure(value)) \(name ?? "")"
         }
     }
@@ -223,6 +227,10 @@ extension Award {
         case .firstRing: "Ten breaks for which the alarm had to ring only once."
         case .ahead: "Five breaks done before their alarm."
         case .lightning: "A set begun within ten seconds of its alarm."
+        case .inSpite: "The last push-ups were hard, and you finished them."
+        case .allInOne: "Squats, push-ups and a walk in one day."
+        case .dayOff: "A break on a day off."
+        case .overcoming: "Seven days of 20 push-ups every 20 minutes, each day quicker and easier than the one before."
         }
     }
 
@@ -249,7 +257,7 @@ extension History.Goal {
         case .lift: String(localized: "About \(Award.mass(left * Award.Lift.kilogramsAPushup)) to go")
         case .month: String(localized: "\(left) days to go")
         case .cleanWeek, .fourWeeks: String(localized: "\(left) weeks to go")
-        case .breaks, .bestDay, .bestWeek, .backAgain, .afterMeeting, .firstRing, .ahead, .lightning:
+        case .breaks, .bestDay, .bestWeek, .backAgain, .afterMeeting, .firstRing, .ahead, .lightning, .inSpite, .allInOne, .dayOff, .overcoming:
             String(localized: "\(left) breaks to go")
         }
     }

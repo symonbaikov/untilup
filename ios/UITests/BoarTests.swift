@@ -33,6 +33,7 @@ final class BoarTests: XCTestCase {
         XCTAssert(app.staticTexts["Last one. You've got this."].waitForExistence(timeout: 15))
         seesStory("done-meteor")
         XCTAssert(app.staticTexts["10 push-ups logged"].exists)
+        XCTAssert(app.staticTexts["New medal: pushed through"].waitForExistence(timeout: 10))
     }
 
     func testHeStaysAwayFromAnEasySetAndWhenHidden() {
@@ -89,6 +90,13 @@ final class BoarTests: XCTestCase {
         XCTAssert(app.staticTexts["New medal: lightning"].waitForExistence(timeout: 10))
     }
 
+    /// Twenty push-ups, and the last of seven days.
+    func testAWeekThatGetsEasierLiftsTheEarth() {
+        launch("globe")
+        seesStory("done-globe")
+        XCTAssert(app.staticTexts["New medal: overcoming"].waitForExistence(timeout: 10))
+    }
+
     func testAMedalForDistanceIsOnTheRoad() {
         launch("distance")
         seesStory("done-road")
@@ -125,7 +133,7 @@ final class BoarTests: XCTestCase {
         if start.waitForExistence(timeout: 3) { start.tap() }
         let title = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'done'")).firstMatch
         XCTAssert(title.waitForExistence(timeout: 45), "no end")
-        let forSets = ["squat", "upright", "log", "planes", "pump", "pushup", "clap", "onefoot", "stack", "quake", "lift", "meteor", "rock", "peak", "record", "town", "car", "elephant", "longneck", "whale", "thunder", "bar"]
+        let forSets = ["squat", "upright", "log", "planes", "pump", "pushup", "clap", "onefoot", "stack", "quake", "lift", "meteor", "rock", "peak", "record", "town", "car", "elephant", "longneck", "whale", "thunder", "globe", "bar"]
         XCTAssertFalse(forSets.map { "done-" + $0 }.contains(title.identifier), title.identifier)
         XCTAssert(title.identifier.hasPrefix("done-"), "no boar")
     }

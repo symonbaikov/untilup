@@ -46,7 +46,7 @@ import Testing
         let tables = try store.db.read {
             try String.fetchSet($0, sql: "SELECT name FROM sqlite_master WHERE type = 'table'")
         }
-        #expect(tables.isSuperset(of: ["schedule", "breaks", "medal_awards", "alarm_registrations", "day_restarts", "time_off", "holds", "last_answer", "file_home", "gaps", "stories", "shifts"]))
+        #expect(tables.isSuperset(of: ["schedule", "breaks", "medal_awards", "alarm_registrations", "day_restarts", "time_off", "holds", "last_answer", "file_home", "gaps", "stories", "shifts", "paces"]))
     }
 
     @Test func foreignKeysAreOn() throws {

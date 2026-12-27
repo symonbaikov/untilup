@@ -52,6 +52,8 @@ public struct Prop: Equatable, Sendable {
         case bloom
         /// Who sits on his back. They stand on `at` and look to the right. See `bend` and `flap`.
         case car, elephant, longneck, whale
+        /// The Earth. `at` is its middle, `bend` how often it has turned, `flap` how much of the sun is behind it.
+        case earth
         /// A dark cloud. And light over the whole sky, once.
         case storm, flash
         /// Lightning in a straight piece, from `at` on, `bend` long and `flap` thick.

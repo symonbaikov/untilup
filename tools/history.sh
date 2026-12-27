@@ -6,7 +6,9 @@ set -euo pipefail
 way="$1"; file="$2"; phone="$3"
 id="${4:-$(sed -nE 's/^BUNDLE_ID *= *//p' "$(dirname "$0")/../ios/Local.xcconfig")}"
 box=(--device "$phone" --domain-type appDataContainer --domain-identifier "$id" --quiet)
-run() { xcrun devicectl device process launch --device "$phone" --terminate-existing --quiet "$id" -carry "$1"; sleep 4; }
+run() { xcrun devicectl device process launch --device "$phone" --terminate-existing --quiet "$id" -carry "$1"; sleep 4
+  # One that crashed leaves the copy of the last time in its place.
+  xcrun devicectl device info processes --device "$phone" 2>/dev/null | grep -q '/Breaks.app/Breaks *$' || { echo "the app does not run: look at the phone"; exit 1; }; }
 check() { [ "$(sqlite3 -readonly "$1" 'pragma integrity_check')" = ok ] && echo "$(sqlite3 -readonly "$1" "select count(*) from breaks where status = 'completed'") breaks done in $1"; }
 case "$way" in
   out)

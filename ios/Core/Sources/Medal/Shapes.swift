@@ -161,6 +161,54 @@ enum Shape {
             Layer(path: polygon([p(0, 0.67), p(0.26, 0.58), p(0, 0.48)]), rise: 0.1, edge: .ridge(0.05)),
         ]
 
+    /// A bar that did not hold.
+    static var through: [Layer] {
+        let half = polygon([p(-0.8, -0.075), p(-0.2, -0.075), p(-0.26, -0.01), p(-0.19, 0.075), p(-0.8, 0.075)], corner: 0.02)
+        let mirror = half.copy(using: [CGAffineTransform(scaleX: -1, y: 1)])!
+        let arrow = polygon([p(0, 0.72), p(0.36, 0.26), p(0.15, 0.26), p(0.15, -0.6), p(-0.15, -0.6), p(-0.15, 0.26), p(-0.36, 0.26)], corner: 0.03)
+        return [
+            Layer(path: moved(half, 0, -0.1, turn: -0.3), rise: 0.07, edge: .round(0.04)),
+            Layer(path: moved(mirror, 0, -0.1, turn: 0.3), rise: 0.07, edge: .round(0.04)),
+            Layer(path: arrow, rise: 0.14, edge: .ridge(0.12)),
+        ]
+    }
+
+    /// Three rings that hold each other, and the bolt in all of them.
+    static var three: [Layer] {
+        (0..<3).map { i in
+            let at = around(Double(i) / 3, 0.27)
+            return Layer(path: circle(at.x, at.y, 0.42).subtracting(circle(at.x, at.y, 0.33)), rise: 0.08, edge: .round(0.04))
+        }
+    }
+
+    /// The Earth in its lines, and what carries it.
+    static var globe: [Layer] {
+        let y = 0.12, r = 0.5
+        func ring(_ wide: Double) -> CGPath {
+            let line = CGMutablePath()
+            line.addEllipse(in: CGRect(x: -wide, y: y - r, width: 2 * wide, height: 2 * r))
+            return line.copy(strokingWithWidth: 0.055, lineCap: .round, lineJoin: .round, miterLimit: 4)
+        }
+        let ball = circle(0, y, r)
+        let lines = [ring(r - 0.02), ring(0.2), line([p(0, y - r), p(0, y + r)], width: 0.055), line([p(-r, y), p(r, y)], width: 0.055)]
+            + [-0.26, 0.26].map { line([p(-0.42, y + $0), p(0.42, y + $0)], width: 0.055) }
+        // Two arms from below.
+        let arms = CGMutablePath()
+        arms.addArc(center: p(0, y), radius: 0.66, startAngle: -.pi * 0.86, endAngle: -.pi * 0.14, clockwise: false)
+        return [
+            Layer(path: ball, rise: 0.05, edge: .round(0.1)),
+            Layer(path: union(lines), rise: 0.12, edge: .round(0.026)),
+            Layer(path: arms.copy(strokingWithWidth: 0.11, lineCap: .round, lineJoin: .round, miterLimit: 4), rise: 0.1, edge: .ridge(0.055)),
+        ]
+    }
+
+    static var sun: [Layer] {
+        (0..<12).map { i in
+            let part = Double(i) / 12, far = i % 2 == 0 ? 0.8 : 0.68
+            return Layer(path: polygon([around(part - 0.022, 0.47), around(part, far), around(part + 0.022, 0.47)]), rise: 0.09, edge: .ridge(0.05))
+        } + [Layer(path: circle(0, 0, 0.4), rise: 0.12, edge: .round(0.09))]
+    }
+
     /// Two soles, one step apart.
     static func steps(_ y: Double) -> [CGPath] {
         func sole(_ x: Double, _ y: Double, _ turn: Double) -> [CGPath] {

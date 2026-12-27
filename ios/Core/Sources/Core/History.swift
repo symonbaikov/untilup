@@ -18,12 +18,16 @@ public struct DoneBreak: Equatable, Sendable {
     public var waited = false
     /// A set begun within `Award.lightningSeconds` of its alarm.
     public var wasQuick = false
+    /// On top of the schedule.
+    public var isExtra = false
+    /// What it was made of, whoever counted.
+    public var moves: Set<Move> = []
 
     public var reps: Int { squats + pushups }
 
     public init(
         id: UUID = UUID(), day: Int, endedAt: Date, squats: Int = 0, pushups: Int = 0, steps: Int = 0,
-        rings: Int = 0, isEarly: Bool = false, waited: Bool = false, wasQuick: Bool = false
+        rings: Int = 0, isEarly: Bool = false, waited: Bool = false, wasQuick: Bool = false, isExtra: Bool = false, moves: Set<Move> = []
     ) {
         self.id = id
         self.day = day
@@ -35,6 +39,8 @@ public struct DoneBreak: Equatable, Sendable {
         self.isEarly = isEarly
         self.waited = waited
         self.wasQuick = wasQuick
+        self.isExtra = isExtra
+        self.moves = moves
     }
 }
 
@@ -51,6 +57,11 @@ public struct History: Sendable {
         public let award: Award
         /// The break that did it. nil: it is so now, for reasons beyond one break.
         public let by: DoneBreak?
+
+        public init(award: Award, by: DoneBreak?) {
+            self.award = award
+            self.by = by
+        }
     }
 
     /// A medal still to come.
@@ -93,6 +104,8 @@ public struct History: Sendable {
         all += Self.reach([(Award.firstRings, .firstRing)], breaks) { $0.rings == 1 ? 1 : 0 }
         all += Self.reach([(1, .lightning)], breaks) { $0.wasQuick ? 1 : 0 }
         all += Self.reach([(Award.aheads, .ahead)], breaks) { $0.isEarly ? 1 : 0 }
+        all += Self.reach([(1, .dayOff)], breaks) { $0.isExtra && isOff($0.day) ? 1 : 0 }
+        if let full = dayOfAll { all.append(Earned(award: .allInOne, by: full)) }
         all += records(by: \.day, after: Self.daysBeforeARecord) { _ in 1 }.map { Earned(award: .bestDay($0), by: $1) }
         all += records(by: { Week.monday(of: $0.day) }, after: Self.weeksBeforeARecord, \.reps)
             .map { Earned(award: .bestWeek($0), by: $1) }
@@ -141,6 +154,10 @@ public struct History: Sendable {
         ]
         // A walk begins by itself, with the answer.
         if moves != [.walk] { special.insert(Goal(.lightning, done: 0, total: 1), at: 2) }
+        if moves.contains(.pushups) { special.append(Goal(.inSpite, done: 0, total: 1)) }
+        if workDays != .everyDay { special.append(Goal(.dayOff, done: 0, total: 1)) }
+        // Only for who does all three anyway.
+        if moves.union(breaks.flatMap(\.moves)).count == Move.allCases.count { special.append(Goal(.allInOne, done: 0, total: 1)) }
         goals.append(special.first { !given.contains($0.award) })
         if !given.contains(.fourWeeks) {
             goals.append(Goal(.fourWeeks, done: Week.run(today: today, workDays: workDays, days: days).current, total: 4))
@@ -165,6 +182,20 @@ public struct History: Sendable {
     }
 
     // MARK: Rules
+
+    /// Nothing was planned that day.
+    private func isOff(_ day: Int) -> Bool {
+        days[day]?.isOff == true || !workDays.contains(dayNumber: day) && (days[day]?.slots ?? 0) == 0
+    }
+
+    /// The first break that made a day one of squats, push-ups and a walk.
+    private var dayOfAll: DoneBreak? {
+        var done: [Int: Set<Move>] = [:]
+        return breaks.first {
+            done[$0.day, default: []].formUnion($0.moves)
+            return done[$0.day]!.count == Move.allCases.count
+        }
+    }
 
     /// The break with which each total was reached.
     private static func reach(

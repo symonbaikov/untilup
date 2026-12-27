@@ -10,6 +10,7 @@ He is glad about a break when it is done. A hundred small stories of two to four
 | a new medal for the weight of all push-ups | `car`, `elephant`, `longneck`, `whale` | looks up, and there it falls: a car, an elephant, a dinosaur or a whale, on his back. Flat, half way up, down again; then his mane blazes, he presses it up and throws it, and the medal flies out. It turns over itself, lands beside him and is glad with him. See [below](#a-new-medal) |
 | a new medal for distance | `road` | races along a road at night, faster than his own fire, and brakes with all four hooves in front of a golden stone. The fire comes after him, runs under him into the stone, and the medal flies out. See [below](#a-new-medal) |
 | a new medal for a quick start | `thunder` | clouds, and lightning strikes him. It does not hurt: he crackles, is off faster than his own shadow, and draws a bolt into the sky himself. It strikes the ground and the medal flies out. His shadow comes running after him, out of breath. See [below](#a-new-medal) |
+| the rarest medal, "overcoming" | `globe` | the Earth comes down on his back. Seven push-ups, one for each day, each quicker than the one before; the Earth turns faster, and a star lights up with each. Then he throws it up, the sun rises behind it, and the medal comes out of the light. The Earth lands beside him, as large as a ball. See [below](#a-new-medal) |
 | a new medal for a week, four weeks or a month | `town` | on a roof over a town that sleeps. He stamps, and windows light up; once more, and with all four hooves: rockets go up from the roofs, and the medal comes out of the largest one. See [below](#a-new-medal) |
 | any other new medal | `meteor` | falls from the sky with fire behind him; the medal flies out of the hole, and his mane blows like a cape. See [below](#a-new-medal) |
 | nothing but a record, best day or week | `record` | the old records hang over him like the bar of a high jump, one above the other: he flies up through all of them, and the medal comes out of the golden one. He falls back, over himself and on his feet. See [below](#a-new-medal) |
@@ -57,7 +58,7 @@ the person is, at every moment, eyes shut when it is hard. `Support.swift` draws
 - The app says "Almost there", not he. He oinks when he comes and once with each push-up after that, by the rules for the sounds of a medal.
 - With the last push-up the set is over at once, as always.
 - Text at the largest sizes needs the room: the words come alone. With Reduce Motion he stands still.
-- How hard it was is not kept. In a debug build the seconds of each push-up are in the log of the app, to find the right numbers.
+- How hard it was is not kept. Once there is a medal for it, "pushed through", with its day and nothing else. For "overcoming" two things of each set are kept for eight days, how long it took and whether it was hard, only with 20 push-ups every 20 minutes, and not after the medal. In a debug build the seconds of each push-up are in the log of the app, to find the right numbers.
 
 ## In the widgets
 

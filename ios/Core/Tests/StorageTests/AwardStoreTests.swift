@@ -124,6 +124,110 @@ extension StorageTests {
         #expect(try !medals().contains("lightning"))
     }
 
+    /// The medal is all that is kept of a hard set, and it needs the end of the set.
+    @Test func aHardSetFinishedIsAMedal() throws {
+        var pushups = schedule
+        pushups.mission = .pushups
+        _ = try store.save(pushups, system: [], now: at(-7200), calendar: calendar)
+        let easy = try begin(-1500)
+        _ = try store.saveReps(easy, .pushups, done: 10, now: at(-1450), calendar: calendar)
+        #expect(try !medals().contains("in_spite"))
+        let id = try begin(-1400)
+        _ = try store.saveReps(id, .pushups, done: 9, inSpite: true, now: at(-1370), calendar: calendar)
+        #expect(try !medals().contains("in_spite"))
+        _ = try store.saveReps(id, .pushups, done: 10, inSpite: true, now: at(-1360), calendar: calendar)
+        #expect(try store.awards(for: id, now: at(-1359), calendar: calendar).map(\.award) == [.inSpite])
+        // Once.
+        let more = try begin(-1300)
+        _ = try store.saveReps(more, .pushups, done: 10, inSpite: true, now: at(-1250), calendar: calendar)
+        #expect(try store.awards(for: more, now: at(-1249), calendar: calendar).isEmpty)
+        #expect(try medals().contains("in_spite"))
+    }
+
+    /// Three sets a day from `first` on, each day five seconds quicker, and what is left in the table.
+    private func week(reps: Int = 20, interval: Int = 20, seconds: Double? = 60, better: Double = 5, byHand: Bool = false) throws -> Int? {
+        for day in 0..<7 {
+            let start = Double(day) * 86400
+            let plan = Schedule(workDays: .everyDay, startMinute: 580, endMinute: 760, interval: interval, mission: .pushups, pushupReps: reps)
+            _ = try store.save(plan, system: store.registeredAlarmIDs(), now: at(start - 7200), calendar: calendar)
+            for i in 0..<3 {
+                let now = start + 8010 + Double(i) * 190, id = try begin(now)
+                _ = try store.saveReps(id, .pushups, done: reps, byHand: byHand, seconds: seconds.map { $0 - better * Double(day) }, now: at(now + 100), calendar: calendar)
+                let isNew = try store.awards(for: id, now: at(now + 101), calendar: calendar).contains { $0.award == .overcoming }
+                #expect(isNew == (day == 6 && i == 2 && reps == 20 && interval == 20 && seconds != nil && better > 0 && !byHand))
+            }
+        }
+        return try value("SELECT count(*) FROM paces")
+    }
+
+    @Test func aWeekThatGetsEasierIsTheRarestMedal() throws {
+        // Given, and what it was made of is gone.
+        #expect(try week() == 0)
+        let id = try begin(6 * 86400 + 9500)
+        _ = try store.saveReps(id, .pushups, done: 20, seconds: 20, now: at(6 * 86400 + 9600), calendar: calendar)
+        #expect(try value("SELECT count(*) FROM paces") == 0)
+        #expect(try medals().contains("overcoming"))
+    }
+
+    /// Nothing is even kept.
+    @Test func otherSettingsBringNoRarestMedal() throws { #expect(try week(reps: 15) == 0) }
+    @Test func aLongerIntervalBringsNoRarestMedal() throws { #expect(try week(interval: 30) == 0) }
+    @Test func pushupsCountedByHandHaveNoPace() throws { #expect(try week(byHand: true) == 0) }
+    @Test func aSetSeenInPartHasNoPace() throws { #expect(try week(seconds: nil) == 0) }
+
+    /// Eight days, and then it is gone.
+    @Test func pacesAreForgotten() throws {
+        _ = try week(seconds: 60, better: 0)
+        #expect(try value("SELECT count(*) FROM paces") == 21)
+        let late = 12.0 * 86400
+        _ = try store.saveReps(begin(late), .pushups, done: 20, seconds: 50, now: at(late + 60), calendar: calendar)
+        #expect(try value("SELECT count(*) FROM paces JOIN breaks ON breaks.id = break_id WHERE scheduled_at < \(at(4.0 * 86400).ms)") == 0)
+    }
+
+    /// Also by somebody who stopped: opening the app is enough.
+    @Test func pacesAreForgottenWithoutAnotherSet() throws {
+        for (day, left) in [(0.0, 1), (7, 1), (8, 0)] {
+            if day == 0 {
+                _ = try store.save(Schedule(workDays: .everyDay, startMinute: 580, endMinute: 760, interval: 20, mission: .pushups, pushupReps: 20), system: [], now: at(-7200), calendar: calendar)
+                _ = try store.saveReps(begin(10), .pushups, done: 20, seconds: 50, now: at(100), calendar: calendar)
+            }
+            try store.giveAwards(now: at(day * 86400 + 200), calendar: calendar)
+            #expect(try value("SELECT count(*) FROM paces") == left, "day \(day)")
+            // Never in a file.
+            let copy = try BreakStore(DatabaseQueue())
+            try copy.putBack(HistoryCopy(store.copy()), now: at(day * 86400 + 300), calendar: calendar)
+            #expect(try copy.db.read { try Int.fetchOne($0, sql: "SELECT count(*) FROM paces") } == 0)
+            #expect(try copy.breaksDone() == 1)
+        }
+    }
+
+    /// Whoever counted: a walk that was only said to be done is one too.
+    @Test func allThreeOnOneDay() throws {
+        func plan(_ mission: Mission, at now: Double) throws {
+            var next = schedule
+            next.mission = mission
+            _ = try store.save(next, system: store.registeredAlarmIDs(), now: at(now), calendar: calendar)
+        }
+        try plan(.both, at: -7200)
+        let id = try begin(-1500)
+        _ = try store.saveReps(id, .squats, done: 10, now: at(-1490), calendar: calendar)
+        _ = try store.saveReps(id, .pushups, done: 10, byHand: true, now: at(-1450), calendar: calendar)
+        #expect(try !medals().contains("all_in_one"))
+        try plan(.walk, at: -1400)
+        let walk = try begin(-1300)
+        _ = try store.finishWalkByHand(walk, now: at(-1200), calendar: calendar)
+        #expect(try store.awards(for: walk, now: at(-1199), calendar: calendar).map(\.award) == [.allInOne])
+    }
+
+    /// 2026-12-22 is a Tuesday.
+    @Test func anExtraSetOnADayOffIsByChoice() throws {
+        var short = schedule
+        short.workDays = WorkDays(mask: 127 & ~2)!
+        _ = try store.save(short, system: [], now: at(-7200), calendar: calendar)
+        try finishSet(begin(-1500), at: -1450)
+        #expect(try medals().contains("day_off"))
+    }
+
     @Test func breaksCountedByHandAndSaidWalksCount() throws {
         _ = try slotAlarm()
         for i in 0..<9 {
