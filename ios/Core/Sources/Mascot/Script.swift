@@ -60,6 +60,8 @@ public struct Prop: Equatable, Sendable {
         case ray
         /// His shadow, standing on `at`. `bend` is how much it runs, `flap` its steps.
         case shade
+        /// A calendar on two feet, standing on `at`. `bend` is how much of the busy hour is left, `flap` the tick after it.
+        case calendar
     }
 
     public var kind: Kind

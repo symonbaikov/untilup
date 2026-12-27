@@ -41,6 +41,7 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | due break | when a hold held at least one slot, one break is due at its end, unless the work day is over by then: nothing rings after work, and what was held is gone. It is a slot like any other: in the total, missed when nobody answers. It cannot be held by the hold it ends. The next slot is held too when it is less than 10 minutes later |
 | ending a hold early | what was held so far is due now; if nothing was, nothing is |
 | overlapping holds | are one, and so one break. Events that touch as well |
+| asked for the calendar | once, right after the first setup, and again on a phone that was never asked though a copy or a backup says that breaks wait. A no there turns the waiting off. During a meeting no trial break is offered |
 | busy event | not all-day, not longer than 4 hours, not cancelled, not marked free, not declined by the user |
 | Perfect week | every slot on every work day of a Monday-Sunday week is completed or busy_skip, with at least one completed each day. Judged for the current week only. Time off is left out, but at least half of the work days have to be left |
 | 4-week streak | four weeks in a row in which every day with slots counts. Time off is left out; a week without slots is skipped |

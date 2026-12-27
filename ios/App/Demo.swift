@@ -61,7 +61,9 @@ enum Demo: String {
     case restored
     /// 23 days in a row, and yesterday a freeze was used.
     case iced
-    /// The first setup is done: try a break?
+    /// The first setup is done: may the app read the calendar? A meeting is on. `-refuse YES`: the phone says no.
+    case calendar
+    /// After that: try a break?
     case practice
     /// The only break of the day, on screen: with it the day is full. `-days 4`: and the tenth bolt comes.
     case bolt
@@ -141,6 +143,8 @@ enum Demo: String {
                 workDays: WorkDays(mask: 0b0011111 | 1 << today)!, startMinute: 20, endMinute: 161, interval: 20, mission: .both))
             if self == .journal { alarms.ids = ids }
             if UserDefaults.standard.bool(forKey: "hidden") { try store.setHidesStreaks(true) }
+            // `-waits YES`: the history says that breaks wait for meetings.
+            if UserDefaults.standard.bool(forKey: "waits") { try store.setWaitsForEvents(true) }
             try store.setFreezesShown(upTo: Date.now.dayNumber)
             return alarms
         }
@@ -381,16 +385,16 @@ private final class PretendAlarms: AlarmBackend {
     func stop(_ id: UUID) { if ringing == id { ringing = nil } }
 }
 
-/// Asked for access it says yes, except in `denied`. A meeting runs from ten minutes
-/// ago until in half an hour.
+/// Asked for access it says yes, except in `denied` and with `-refuse YES`. A meeting runs from ten minutes
+/// ago until in half an hour, but not during the first setup.
 @MainActor
 final class PretendBusyTimes: BusyTimes {
     private var asked = [.meeting, .desk].contains(Demo.current)
 
-    var access: PermissionCard.Status { !asked ? .needed : Demo.current == .denied ? .denied : .granted }
+    var access: PermissionCard.Status { !asked ? .needed : Demo.current == .denied || UserDefaults.standard.bool(forKey: "refuse") ? .denied : .granted }
     func ask() async { asked = true }
     func between(_ start: Date, and end: Date) -> [DateInterval] {
-        guard access == .granted else { return [] }
+        guard access == .granted, ![.welcome, .setup].contains(Demo.current) else { return [] }
         // On a quarter of an hour, as in a calendar.
         let round = Demo.current == .desk ? 900.0 : 1
         let over = (Date.now.addingTimeInterval(1800).timeIntervalSince1970 / round).rounded() * round

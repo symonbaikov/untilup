@@ -125,3 +125,39 @@ extension GraphicsContext {
         }
     }
 }
+
+extension GraphicsContext {
+    /// Every calendar and none: no word, no number, no maker. One of its hours is taken.
+    func calendar(_ c: GraphicsContext, left: Double, tick: Double) {
+        typealias B = BoarColor
+        for x in [-34.0, 34] { c.line([(x, -22), (x * 1.3, -3)], 7, B.hoof) }
+        c.block(-56, -124, 112, 110, 14, B.hoof)
+        c.block(-51, -119, 102, 100, 10, B.tusk)
+        var top = c
+        top.clip(to: Path(CGRect(x: -60, y: -130, width: 120, height: 36)))
+        top.block(-51, -119, 102, 60, 10, B.flame)
+        for x in [-26.0, 26] {
+            c.block(x - 4.5, -133, 9, 25, 4.5, B.ink)
+            c.block(x - 2, -130, 4, 16, 2, B.ironLight)
+        }
+        let side = 19.0, step = 23.5
+        for row in 0..<3 {
+            for column in 0..<4 where !(row == 1 && (1...2).contains(column)) {
+                c.block(-44.7 + step * Double(column), -88 + step * Double(row) * 0.94, side, side * 0.84, 4, B.dust.opacity(0.42))
+            }
+        }
+        // The meeting: twice as wide, and it runs out from the left.
+        let busy = CGRect(x: -44.7 + step, y: -88 + step * 0.94 - 2.5, width: side + step, height: side * 0.84 + 5)
+        c.fill(Path(roundedRect: busy, cornerRadius: 5), with: .color(B.glow.opacity(0.55)))
+        var hour = c
+        hour.clip(to: Path(roundedRect: busy, cornerRadius: 5))
+        hour.fill(Path(CGRect(x: busy.maxX - busy.width * left, y: busy.minY, width: busy.width * left, height: busy.height)), with: .color(B.flame))
+        if tick > 0.01 {
+            var done = c
+            done.translateBy(x: busy.midX, y: busy.midY)
+            done.scaleBy(x: tick, y: tick)
+            done.disc(0, 0, 17, B.leafDark)
+            done.line([(-7.5, 0.5), (-2, 6), (8, -5.5)], 5, B.tusk)
+        }
+    }
+}

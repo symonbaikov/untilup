@@ -17,9 +17,9 @@ struct WelcomeView: View {
                 Text("An alarm for your breaks").type(.title).accessibilityAddTraits(.isHeader)
                     .multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: Space.md) {
-                    row("alarm", "It rings when it is time to get up.")
-                    row("calendar", "In a meeting? Say so, and it waits.")
-                    row("figure.walk", "Move a little, and it is quiet: squats, push-ups or a short walk.")
+                    IconRow("alarm", "It rings when it is time to get up.")
+                    IconRow("calendar", "In a meeting? Say so, and it waits.")
+                    IconRow("figure.walk", "Move a little, and it is quiet: squats, push-ups or a short walk.")
                 }
                 .panel()
                 PrivacyPanel()
@@ -48,8 +48,61 @@ struct WelcomeView: View {
     }
 
     private var restore: some View { Button("Restore from a copy") { picks = true } }
+}
 
-    private func row(_ icon: String, _ text: LocalizedStringKey) -> some View {
+/// What the calendar is for, right before the phone asks. One button, and it leads to that question: Apple wants no other way out.
+/// Whoever says no there goes on without it.
+struct CalendarView: View {
+    let model: AppModel
+    @State private var asking = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Space.md) {
+                // With a history from another phone he may have been hidden there.
+                if !model.hidesBoar {
+                    BoarStage(story: .meeting, mane: model.mane, side: typeSize.isAccessibilitySize ? Size.boarSmall : Size.boar, over: Space.xl)
+                        .padding(.horizontal, -Space.lg)
+                }
+                Text("Breaks can wait for your meetings").type(.title).accessibilityAddTraits(.isHeader)
+                    .multilineTextAlignment(.center)
+                VStack(alignment: .leading, spacing: Space.md) {
+                    IconRow("calendar", "A break in the middle of a meeting rings when it is over.")
+                    IconRow("briefcase", "Work meetings count, too, once your work calendar is in the Calendar app of this iPhone.")
+                    IconRow("lock", "Only the times are read, on this phone.")
+                }
+                .panel()
+            }
+            .padding([.horizontal, .bottom], Space.lg)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        #if DEBUG
+        .defaultScrollAnchor(Demo.scrollAnchor)
+        #endif
+        .safeAreaInset(edge: .bottom) {
+            AppButton("Continue", fill: true, loading: asking) {
+                asking = true
+                Task {
+                    await model.setWaitsForEvents(true)
+                    asking = false
+                }
+            }
+            .padding(Space.lg)
+            .background(AppColor.bg)
+        }
+        .screenStyle()
+    }
+}
+
+/// A line of the first pages, with its picture.
+private struct IconRow: View {
+    let icon: String
+    let text: LocalizedStringKey
+
+    init(_ icon: String, _ text: LocalizedStringKey) { (self.icon, self.text) = (icon, text) }
+
+    var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
             RowIcon(name: icon).foregroundStyle(AppColor.accentInk)
             Text(text)

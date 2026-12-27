@@ -12,9 +12,12 @@ final class WelcomeTests: XCTestCase {
         app.launch()
     }
 
+    private func text(_ part: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
+
     private func see(_ part: String, within seconds: Double = 5, line: UInt = #line) {
-        let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
-        XCTAssert(found.waitForExistence(timeout: seconds), "no \"\(part)\"", line: line)
+        XCTAssert(text(part).waitForExistence(timeout: seconds), "no \"\(part)\"", line: line)
     }
 
     func testFromTheWelcomeToTheFirstBreak() {
@@ -33,6 +36,10 @@ final class WelcomeTests: XCTestCase {
         app.buttons["Allow"].firstMatch.tap()
         app.buttons["Allow"].firstMatch.tap()
         app.buttons["Set my alarms"].tap()
+        see("Breaks can wait for your meetings")
+        // One way on, and the answer is given to the phone.
+        XCTAssertEqual(app.buttons.count, 1)
+        app.buttons["Continue"].tap()
         see("Your alarms are set")
         app.buttons["Try a break"].tap()
         see("Up you get")
@@ -64,5 +71,40 @@ final class WelcomeTests: XCTestCase {
         see("Up next")
         see("0/71")
         XCTAssertFalse(app.buttons["Try a break"].exists)
+    }
+
+    /// In the middle of a meeting no break can begin, so none is offered.
+    func testTheCalendarIsAskedForOnceAndHoldsAtOnce() {
+        launch("calendar")
+        see("Breaks can wait for your meetings")
+        app.buttons["Continue"].tap()
+        see("Busy in your calendar")
+        XCTAssertFalse(app.buttons["Try a break"].exists)
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertEqual(app.switches["Wait for my meetings"].switches.firstMatch.value as? String, "1")
+    }
+
+    func testWithoutTheCalendarTheSetupGoesOn() {
+        app.launchArguments = ["-demo", "calendar", "-refuse", "YES"]
+        app.launch()
+        app.buttons["Continue"].tap()
+        see("Your alarms are set")
+        app.buttons["Later"].tap()
+        see("Up next")
+        XCTAssertFalse(text("Breaks can wait").exists)
+    }
+
+    /// The history says that breaks wait, but this phone was never asked. The alarms come first.
+    func testAnotherPhoneIsAskedForTheCalendarAgain() {
+        app.launchArguments = ["-demo", "restored", "-waits", "YES"]
+        app.launch()
+        see("No break can ring until you allow alarms on this phone.")
+        app.buttons["Allow"].tap()
+        see("Breaks can wait for your meetings")
+        app.buttons["Continue"].tap()
+        // Not the meeting itself: this history's working day ends at 02:41, it is noon here, and nothing is left to wait.
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertEqual(app.switches["Wait for my meetings"].switches.firstMatch.value as? String, "1")
+        XCTAssertFalse(text("Breaks can wait").exists)
     }
 }

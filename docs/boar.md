@@ -22,6 +22,7 @@ He is glad about a break when it is done. A hundred small stories of two to four
 | a set on top of the schedule, not a walk | `lift` | a kettlebell falls down, he lifts it, trembling |
 | anything else | one of the others | never the same again before all that fit were seen, see below |
 | the very first screen | `dash` | he runs in and skids. Nothing is done yet: he only says hello |
+| the setup, before the phone asks for the calendar | `meeting` | he runs in, sits down in front of a calendar and waits: the busy hour melts away, a tick, and up he is. Where he lands the calendar hops, too |
 | Today, nothing left to do: day off, time off, all done | `sleep` | asleep on the card, a bubble at his nose |
 | the widgets on the Home Screen | sixteen pictures | see [below](#in-the-widgets) |
 | Today, a freeze was used | `thaw` | bursts out of a block of ice and shakes himself |

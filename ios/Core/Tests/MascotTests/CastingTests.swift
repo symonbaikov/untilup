@@ -10,9 +10,9 @@ struct CastingTests {
         return Story(after: moment)
     }
 
-    @Test("all of them can be seen, the two of Today aside")
+    @Test("all of them can be seen, the two of Today and the one of the setup aside")
     func all() {
-        var seen: Set<Story> = [.sleep, .thaw]
+        var seen: Set<Story> = [.sleep, .thaw, .meeting]
         for kind in [Moment.Kind.squats, .pushups, .both, .walk] { seen.formUnion(ordinary(Array(repeating: kind, count: 90))) }
         seen.formUnion([
             story { $0.isRecord = true }, story { $0.prize = .other }, story { $0.prize = .reps }, story { $0.prize = .climb }, story { $0.prize = .walk }, story { $0.prize = .weeks }, story { $0.prize = .lift(.car) }, story { $0.prize = .quick }, story { $0.prize = .overcoming }, story { $0.prize = .lift(.elephant) }, story { $0.prize = .lift(.longneck) }, story { $0.prize = .lift(.whale) }, story { $0.isBack = true }, story { $0.hasFreeze = true },
@@ -81,7 +81,7 @@ struct CastingTests {
         // Each story has one place, and none is forgotten.
         let all = Story.legs + Story.arms + Story.way + Story.any
         #expect(Set(all).count == all.count)
-        #expect(Set(all).union([.lift, .rekindle, .bolt, .perfect, .snow, .rocket, .meteor, .rock, .peak, .road, .record, .town, .car, .elephant, .longneck, .whale, .thunder, .globe, .sleep, .thaw]) == Set(Story.allCases))
+        #expect(Set(all).union([.lift, .rekindle, .bolt, .perfect, .snow, .rocket, .meteor, .rock, .peak, .road, .record, .town, .car, .elephant, .longneck, .whale, .thunder, .globe, .sleep, .thaw, .meeting]) == Set(Story.allCases))
         #expect(all.count == 91)
         for (kind, not) in [(Moment.Kind.squats, arms.union(way)), (.pushups, legs.union(way)), (.both, way), (.walk, legs.union(arms))] {
             #expect(not.isDisjoint(with: ordinary(Array(repeating: kind, count: 100))))

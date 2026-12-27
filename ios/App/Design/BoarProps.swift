@@ -164,6 +164,8 @@ extension GraphicsContext {
             rails(c)
         case .car, .elephant, .longneck, .whale:
             load(c, prop)
+        case .calendar:
+            calendar(c, left: prop.bend, tick: prop.flap)
         case .earth:
             earth(c, turned: prop.bend, dawn: prop.flap)
         case .storm, .flash, .ray, .shade:

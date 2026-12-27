@@ -6163,6 +6163,64 @@
         }
       }
     },
+    "A break in the middle of a meeting rings when it is over.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fällt eine Pause mitten in ein Meeting, klingelt sie, wenn es vorbei ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si una pausa cae en plena reunión, suena cuando termina."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une pause qui tombe en pleine réunion sonne quand elle est finie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pausa che cade durante una riunione suona quando è finita."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valt een pauze midden in een vergadering, dan gaat die af als het overleg voorbij is."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przerwa, która wypada w trakcie spotkania, zadzwoni po jego zakończeniu."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma pausa que calhe a meio de uma reunião toca quando ela acaba."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если перерыв выпадает на встречу, он зазвонит, когда она закончится."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо перерва випадає на зустріч, вона задзвонить, коли зустріч закінчиться."
+          }
+        }
+      }
+    },
     "A break may not ring.": {
       "localizations": {
         "de": {
@@ -9727,6 +9785,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перерви"
+          }
+        }
+      }
+    },
+    "Breaks can wait for your meetings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausen können deine Meetings abwarten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las pausas pueden esperar a tus reuniones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les pauses peuvent attendre la fin de vos réunions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le pause possono aspettare le tue riunioni"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauzes kunnen op je vergaderingen wachten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przerwy mogą poczekać na koniec spotkań"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As pausas podem esperar pelas tuas reuniões"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перерывы могут подождать конца встречи"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перерви можуть почекати кінця зустрічі"
           }
         }
       }
@@ -16571,6 +16687,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Лише якщо ви його ввімкнете. Зберігається час, коли ви зайняті, але не назви й не імена."
+          }
+        }
+      }
+    },
+    "Only the times are read, on this phone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelesen werden nur die Zeiten, auf diesem iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se leen las horas, en este teléfono."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seules les heures sont lues, sur ce téléphone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si leggono solo gli orari, su questo telefono."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen de tijden worden gelezen, op deze telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odczytywane są tylko godziny, na tym telefonie."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só se leem as horas, neste telemóvel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читается только время, и только на этом телефоне."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читається лише час, і лише на цьому телефоні."
           }
         }
       }
@@ -23937,6 +24111,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Робочі години"
+          }
+        }
+      }
+    },
+    "Work meetings count, too, once your work calendar is in the Calendar app of this iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch Meetings bei der Arbeit zählen, sobald dein Arbeitskalender in der App Kalender auf diesem iPhone ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las reuniones de trabajo también cuentan, si tu calendario del trabajo está en la app Calendario de este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réunions de travail comptent aussi, si votre calendrier professionnel est dans l’app Calendrier de cet iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contano anche le riunioni di lavoro, se il calendario del lavoro è nell’app Calendario di questo iPhone."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergaderingen van je werk tellen ook mee, als je werkagenda in de Agenda-app van deze iPhone staat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotkania w pracy też się liczą, jeśli kalendarz służbowy jest w aplikacji Kalendarz na tym iPhonie."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As reuniões de trabalho também contam, se o calendário do trabalho estiver na app Calendário deste iPhone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рабочие встречи тоже учитываются, если рабочий календарь добавлен в приложение «Календарь» на этом iPhone."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робочі зустрічі теж враховуються, якщо робочий календар додано в застосунок «Календар» на цьому iPhone."
           }
         }
       }

@@ -27,6 +27,8 @@ public enum Story: String, CaseIterable, Sendable {
     case leaves, stones, hurdles, tightrope, hopscotch, stairs
     // On Today.
     case sleep, thaw
+    /// Before the phone asks for the calendar.
+    case meeting
 
     /// Then he only stands there and breathes.
     public var length: Double { script.length }
@@ -210,6 +212,7 @@ public enum Story: String, CaseIterable, Sendable {
         case .stairs: Self.stairs()
         case .sleep: Self.sleep()
         case .thaw: Self.thaw()
+        case .meeting: Self.meeting()
         }
     }
 }

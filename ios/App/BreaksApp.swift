@@ -73,7 +73,9 @@ struct RootView: View {
                     WelcomeView(model: model)
                     #endif
                 }
-            } else if model.offersPractice {
+            } else if model.asksForCalendar {
+                CalendarView(model: model)
+            } else if model.showsPractice {
                 PracticeView(model: model)
             } else {
                 AppTabs(selection: $tab) { tab in

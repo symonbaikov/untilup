@@ -55,7 +55,13 @@ final class AppModel {
     private(set) var proof = AlarmProof()
     var error: String?
     /// Right after the first setup. Any break ends the offer.
-    private(set) var offersPractice = false
+    private var offersPractice = false
+    /// Not in a meeting: a break cannot begin in a hold.
+    var showsPractice: Bool { offersPractice && today.hold == nil }
+    private var isFirstSetup = false
+    /// Once, before the phone's own question. After the first setup, and on a phone that was never asked though the history,
+    /// from a copy or a backup, says that breaks wait. The alarms come first.
+    var asksForCalendar: Bool { calendarAccess == .needed && alarmAccess == .granted && (isFirstSetup || waitsForEvents) }
 
     /// The switch, and whether the phone lets us read the calendar.
     private(set) var waitsForEvents = false
@@ -82,7 +88,8 @@ final class AppModel {
             if [.mission, .tired, .bolt, .both, .medal, .climb, .car, .elephant, .longneck, .whale, .thunder, .globe, .record, .week, .frozen, .dark, .uncounted, .walk, .walkStill, .walkDenied].contains(demo) { startSet() }
             if demo == .early { Task { await beginEarly() } }
             if demo == .passed { useMeetingPass() }
-            offersPractice = demo == .practice
+            offersPractice = [.practice, .calendar].contains(demo)
+            isFirstSetup = demo == .calendar
             return
         }
         #endif
@@ -192,8 +199,10 @@ final class AppModel {
     func setUp(_ schedule: Schedule) async {
         // Before the schedule is there, so that Today does not flash by.
         offersPractice = true
+        isFirstSetup = true
         let isSaved = await save(schedule)
         offersPractice = isSaved && error == nil && alarmAccess == .granted
+        isFirstSetup = offersPractice
     }
 
     /// The next break or an extra one, begun early. Leaving it costs nothing.

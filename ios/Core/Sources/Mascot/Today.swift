@@ -80,4 +80,36 @@ extension Story {
         }
         return s
     }
+
+    /// Somebody is in a meeting, so he sits down in front of the calendar. The busy hour melts away, and up he is.
+    static func meeting() -> Script {
+        var s = Script(length: 4.1, still: 1.75)
+        let x = -38.0, sits = 0.66, over = 2.4, leap = 2.78, air = 0.42, lands = leap + air
+        arrive(&s, by: 0.5, at: x)
+        s.sit(sits, over + 0.06)
+        s.shake(.tail, by: 15, beat: 1.6, sits + 0.2, over)
+        // To the calendar, to whoever looks on, and back: is it over yet?
+        s.move(.lookX, [(0.5, 0), (0.7, 7), (1.22, 7), (1.36, -5), (1.74, -5), (1.9, 8), (over + 0.2, 8), (leap, 0)])
+        s.move(.lookY, [(0.5, 0), (0.7, -3), (1.22, -3), (1.36, 1), (1.74, 1), (1.9, -4), (over + 0.2, -4), (leap, 0)])
+        s.move(.nod, [(1.2, 0), (1.38, 6), (1.72, 6), (1.92, -3), (over, -3), (over + 0.2, 0)])
+        // The front hoof cannot wait.
+        for tap in [1.2, 1.46, 1.72, 1.92, 2.08] { s.move(.footY(3), [(tap, 0), (tap + 0.07, 13), (tap + 0.15, 0)]) }
+        // There!
+        s.move(.earLeft, [(over, 0), (over + 0.1, -16), (over + 0.4, 0)])
+        s.move(.earRight, [(over, 0), (over + 0.1, 16), (over + 0.4, 0)])
+        s.move(.mouth, [(over, 0), (over + 0.12, 0.6), (leap - 0.04, 0.3), (leap + 0.02, 0)])
+        s.jump(at: leap, height: 62, air: air, windup: 0.16, tuck: 1.3)
+        s.beam(leap + 0.02, 3.96)
+        let left = Track([(0.9, 1), (over - 0.06, 0)]), tick = Track([(over, 0), (over + 0.16, 1.25), (over + 0.3, 1)])
+        s.props = { t, _, _ in
+            // What he lands beside comes off the ground, too.
+            let hop = 13 * arc(t, lands + 0.02, lands + 0.26), rocks = 5 * sin(2 * .pi * 3 * (t - lands)) * ramp(t, lands, lands + 0.05) * (1 - ramp(t, lands + 0.1, lands + 0.6))
+            var page = item(.calendar, 256, floor + 3 - hop, 1.2, turn: rocks)
+            page.bend = left.value(at: t)
+            page.flap = tick.value(at: t)
+            return [page] + burst(.spark, 9, at: over + 0.03, from: at(256, 146), now: t, speed: 230, lasts: 0.6, size: 1)
+                + puffs(landing: lands, at: 104 + x, 3, now: t, size: 0.8)
+        }
+        return s
+    }
 }
