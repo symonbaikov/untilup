@@ -58,7 +58,7 @@ targets:
         UIAppFonts: [Manrope.ttf]
         NSAlarmKitUsageDescription: Rings when it is time for a movement break, even in silent mode.
         NSCameraUsageDescription: Counts your squats and push-ups. Video stays on this phone and is never saved.
-        NSMotionUsageDescription: Counts your steps when you walk in a break. They stay on this phone.
+        NSMotionUsageDescription: Counts your steps, so that a walk can be your break. They stay on this phone.
         NSCalendarsFullAccessUsageDescription: Lets breaks wait until a meeting in your calendar is over. Only the times are read, on this phone. Nothing is changed.
         NSSupportsLiveActivities: true
         # It encrypts nothing and has no network. Saves the question at every upload.

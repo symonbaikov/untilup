@@ -125,7 +125,11 @@ final class AlarmService {
     func contact(_ alarmID: UUID, via: String) async throws {
         let result = try store.recordContact(alarmID: alarmID)
         EventLog.add("\(via) \(alarmID.short): \(result.logText)")
-        if case .ringing(_, let grace) = result { try await register(grace) }
+        switch result {
+        case .ringing(_, let grace): try await register(grace)
+        case .alreadyHandled(let id): if let grace = try store.renewGrace(id) { try await register(grace) }
+        case .test, .ignored: break
+        }
         // For people who answer alarms and never open the app otherwise.
         do { try await moveAlarms() } catch { EventLog.add("moving alarms failed: \(error)") }
     }
@@ -136,12 +140,24 @@ final class AlarmService {
         let system = Set((try? backend.alarms().map(\.id)) ?? [])
         let slots = (try? store.slotAlarmIDs()) ?? []
         let moved = (try? store.movedAlarmIDs()) ?? []
-        return "Alarms set: \(system.intersection(slots).count) for breaks, \(system.subtracting(slots).subtracting(moved).count) other, \(system.intersection(moved).count) moved, language \(backend.language ?? "unknown"), sound \(backend.sound ?? "system")"
+        return "Alarms set: \(system.intersection(slots).count) for breaks, \(system.subtracting(slots).subtracting(moved).count) other, \(system.intersection(moved).count) moved, language \(backend.language ?? "unknown"), sound \(backend.sound ?? "system"), \((try? ringing.count) ?? 0) ringing"
     }
     #endif
 
     var isRinging: Bool {
         get throws { try backend.alarms().contains(where: \.isRinging) }
+    }
+
+    var ringing: Set<UUID> {
+        get throws { Set(try backend.alarms().filter(\.isRinging).map(\.id)) }
+    }
+
+    /// It rings in front of the open app. It rings on, and no other alarm is moved: that could silence it.
+    func meet(_ alarmID: UUID) async throws {
+        guard try store.isForBreak(alarmID: alarmID) else { return }
+        let result = try store.recordContact(alarmID: alarmID)
+        EventLog.add("app is open, alarm \(alarmID.short): \(result.logText)")
+        if case .ringing(_, let grace) = result { try await register(grace) }
     }
 
     func stopRinging(_ id: UUID) { backend.stop(id) }

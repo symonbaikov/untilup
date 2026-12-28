@@ -2,6 +2,7 @@ import Core
 import Foundation
 import Mascot
 import Storage
+import UIKit
 import WidgetKit
 
 /// What the screens show. Intents run in the app's process and share this instance.
@@ -44,10 +45,17 @@ final class AppModel {
     /// The break on screen. After the last rep it stays until the user leaves.
     private(set) var current: BreakRecord?
     private(set) var step = BreakStep.alarm
+    /// An alarm sounds while the app is open.
+    private(set) var isRinging = false
+    /// Those of them the break on screen came from, or that asked for none.
+    @ObservationIgnored private var met: Set<UUID> = []
     private(set) var alarmAccess = PermissionCard.Status.needed
     private(set) var cameraAccess = PermissionCard.Status.needed
     /// For walks, in the place of the camera.
     private(set) var stepAccess = PermissionCard.Status.needed
+    /// Steps of the last ten minutes, when they are enough for the break on screen.
+    private(set) var stepsBefore: Int?
+    private(set) var countsWalks = false
     private(set) var passesLeft = 0
     /// Alarms had vanished and were set again. Until the user has read it.
     var alarmsRestored = false
@@ -120,12 +128,43 @@ final class AppModel {
         await reconcile()
     }
 
+    /// While the app is on screen. The system shows a ringing alarm only as a banner then, so the break
+    /// comes up by itself behind it. We ask, as Apple does not say whether `alarmUpdates` tells of an alarm that begins
+    /// to ring. Not during a set: that has its own screen, and the camera is busy.
+    func watchAlarms() async {
+        while !Task.isCancelled {
+            if current == nil || step != .mission, UIApplication.shared.applicationState != .background { await lookForRinging() }
+            try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    private func lookForRinging() async {
+        guard let ringing = try? service.ringing else { return }
+        if isRinging == ringing.isEmpty { isRinging = !ringing.isEmpty }
+        met.formIntersection(ringing)
+        guard current == nil || step == .done, let id = ringing.subtracting(met).first else { return }
+        met.insert(id)
+        await attempt { try await service.meet(id) }
+        refresh()
+    }
+
+    /// The user did something about the break.
+    private func silence() {
+        for id in (try? service.ringing) ?? [] { service.stopRinging(id) }
+        isRinging = false
+    }
+
     /// Catches up with what happened while nobody looked: breaks that passed, alarms
     /// that vanished, another time zone.
     func reconcile() async {
         let isKnown = await readSteps()
         await attempt {
-            if isKnown { service.cancel(try store.missAbandonedBreaks()) }
+            if isKnown {
+                let alarms = try store.missAbandonedBreaks()
+                service.cancel(alarms)
+                // Nobody came. It would ring for a break that is over.
+                if !alarms.isEmpty, isRinging { silence() }
+            }
             try store.recordMissedSlots()
             try store.giveAwards()
             try syncCalendar()
@@ -360,9 +399,11 @@ final class AppModel {
 
     func startSet() {
         guard let id = current?.id else { return }
+        silence()
         do {
             guard let grace = try store.startMission(id) else { return refresh() }
             step = .mission
+            stepsBefore = nil
             refresh()
             register(grace)
         } catch { show(error) }
@@ -420,6 +461,39 @@ final class AppModel {
         return isKnown
     }
 
+    /// Asks for the steps the first time. Refused, the switch stays off.
+    func setCountsWalks(_ counts: Bool) async {
+        if counts, steps.access == .needed { await steps.ask() }
+        do { try store.setCountsWalks(counts && steps.access == .granted) } catch { show(error) }
+        refresh()
+    }
+
+    /// Has the user just walked? While the alarm is on screen, after it was answered: nothing waits for this. The phone counts
+    /// late, so it is asked again. What was offered stays.
+    func lookForSteps() async {
+        while !Task.isCancelled, stepsBefore == nil, countsWalks, steps.access == .granted {
+            guard let id = current?.id, let time = try? store.timeBefore(id) else { return }
+            let count = await steps.steps(in: time, within: 5)
+            guard !Task.isCancelled, current?.id == id, step == .alarm else { return }
+            EventLog.add("\(count.map(String.init) ?? "?") steps lately, in \(Int(time.duration)) s")
+            if let count, count >= WalkBefore.steps { return stepsBefore = count }
+            try? await Task.sleep(for: .seconds(3))
+        }
+    }
+
+    func countStepsBefore() {
+        guard let id = current?.id, let count = stepsBefore else { return }
+        silence()
+        do {
+            if let alarms = try store.finishAsWalked(id, steps: count) {
+                service.cancel(alarms)
+                try finish(id)
+            }
+            stepsBefore = nil
+        } catch { show(error) }
+        refresh()
+    }
+
     func finishWalkByHand() {
         guard let id = current?.id else { return }
         do {
@@ -432,6 +506,7 @@ final class AppModel {
     }
 
     func skip() {
+        silence()
         do { service.cancel(try store.skipOpenBreaks()) } catch { show(error) }
         refresh()
         // A break that was started early gets its alarm back.
@@ -443,6 +518,7 @@ final class AppModel {
 
     func useMeetingPass() {
         guard let id = current?.id else { return }
+        silence()
         do {
             if let alarms = try store.useMeetingPass(id) {
                 service.cancel(alarms)
@@ -523,6 +599,7 @@ final class AppModel {
             today = try store.summary()
             alarmAccess = service.access
             waitsForEvents = try store.waitsForEvents()
+            countsWalks = try store.countsWalks()
             hidesStreaks = try store.hidesStreaks()
             hidesBoar = try store.hidesBoar()
             alarmSound = try service.sound
@@ -532,7 +609,10 @@ final class AppModel {
             missingAlarms = try service.missingAlarms()
             proof = try service.proof()
             if let open = try store.openBreak() {
-                if open.id != current?.id { step = .alarm }
+                if open.id != current?.id {
+                    step = .alarm
+                    stepsBefore = nil
+                }
                 current = open
                 offersPractice = false
                 passesLeft = try store.passesLeft(for: open.id)

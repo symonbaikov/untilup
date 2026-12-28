@@ -41,6 +41,7 @@ struct SettingsView: View {
                     }
                     .panel()
                     calendarPanel
+                    walkPanel
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Toggle(isOn: showsStreaks) { Text("Show streaks").type(.bodyStrong) }
                             .tint(AppColor.success)
@@ -116,6 +117,30 @@ struct SettingsView: View {
             }
         }
         .panel()
+    }
+
+    private var walkPanel: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Toggle(isOn: countsWalks) { Text("Count a walk just taken").type(.bodyStrong) }
+                .tint(AppColor.success)
+                .frame(minHeight: Size.touch)
+                .disabled(model.stepAccess == .denied)
+            Text("The alarm still rings. If the phone was on you and counted 100 steps in the last ten minutes, one tap makes that your break. It adds steps, not reps.")
+                .type(.bodySm).foregroundStyle(AppColor.textMuted)
+            if model.stepAccess == .denied {
+                Text("Step counting is off for this app.").type(.bodySm)
+                AppButton("Open Settings", kind: .secondary) {
+                    openURL(URL(string: UIApplication.openSettingsURLString)!)
+                }
+            }
+        }
+        .panel()
+    }
+
+    private var countsWalks: Binding<Bool> {
+        Binding(
+            get: { model.countsWalks && model.stepAccess == .granted },
+            set: { on in Task { await model.setCountsWalks(on) } })
     }
 
     private var showsStreaks: Binding<Bool> {

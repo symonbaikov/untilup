@@ -57,6 +57,13 @@ public enum MeetingPass {
     public static let perDay = 2
 }
 
+/// Who has just walked can take that as the break.
+public enum WalkBefore {
+    /// Steps count from this long ago, and never from before the last break that was done.
+    public static let seconds: Double = 600
+    public static let steps = BreakPlan.walk.steps
+}
+
 public enum DayMark: Sendable { case counted, notCounted, frozen, today, upcoming, rest }
 
 public enum Grace {

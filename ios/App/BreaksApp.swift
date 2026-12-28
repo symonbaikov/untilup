@@ -106,6 +106,7 @@ struct RootView: View {
             cameFromBackground = false
             Task { await model.activate() }
         }
+        .task { await model.watchAlarms() }
         // A break left open on screen ends too, and the phone may lock again.
         .task(id: model.current?.graceUntil) {
             guard isMidBreak, let until = model.current?.graceUntil else { return }

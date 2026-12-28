@@ -68,7 +68,8 @@ struct TodayView: View {
         }
     }
 
-    private var walks: Bool { model.schedule?.moves.contains(.walk) == true }
+    /// Also after a walk just taken, though breaks are sets.
+    private var walks: Bool { model.schedule?.moves.contains(.walk) == true || model.today.steps > 0 }
 
     /// Without alarms nothing could call the user back to the set.
     private var start: (() -> Void)? {

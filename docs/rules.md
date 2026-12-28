@@ -34,6 +34,7 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | where steps count from | the first answer to the alarm (or "Start walking" when begun early), so who stops the alarm can walk off at once. Up to the moment the break is lost: 90 s without a new step plus 5 min. Later steps do not bring a lost break back |
 | steps | are no reps. A walk counts for the day, the day streak and the week medals; it neither adds to nor ends the rep streak, and gives nothing towards lifetime reps and rep medals. Capped at the target, shown on their own |
 | "I have walked" | offered a minute after the start, when no new step was counted for 20 s. Finishes the break like counting by hand. No steps are made up: the day keeps what the phone counted. Nothing limits it |
+| a walk just taken | a switch in Settings, off at first. When an alarm was answered and the phone counted 100 steps in the last ten minutes, the user can take them as the break. The alarm rings all the same: the app cannot look before. The ten minutes go on while the alarm is on screen, so steps after it count as well. Steps up to the end of the last break done are left out, so none counts twice. Not for a break begun early, and not with a rep in the set. It becomes a walk that is done (`walked_before`), with 100 steps and no reps, so it counts for all that walks count for, distance too. When breaks take turns, what it replaced comes next |
 | sound of the alarms | one for all, the system's unless another is chosen. An alarm keeps the sound it was set with, so a choice sets all of them again; while one rings, at the next look into the app. A sound this version does not have, and any on iOS 26.0, is the system's |
 | widget | the app writes down what it needs (`Glance`) whenever something changes: the breaks of eight days, today's count, the streak, and the reps of today and the six days before. The widget never opens the history. A break nobody answers leaves it after 5 minutes, as in the app. It shows no time while an alarm is missing or not allowed. The streak goes when a day has passed that could have ended it, and after eight days without the app only the wish to open it is left |
 | hold | a time in which nothing rings: 30, 60 or 90 minutes from Today, or a busy calendar event. Not past midnight. Not offered with a break open, during time off, without alarms, or when no break is left today. No second one while one runs |
@@ -70,6 +71,9 @@ Half of the breaks, five minutes and the grid of slots are choices. Ignoring an 
 
 The app does not run when an alarm fires: the system rings by itself. So a break is known from the first contact, a button of the alarm or the next look into the
 app, with the time it was due. A break nobody answered is known as missed only then.
+
+With the app on screen it looks every second. When an alarm begins to ring, the break comes up by itself behind the system's banner, and that is the first contact. The
+alarm rings on until the user starts, skips, passes or stops it, and the 90 s begin anew when it is stopped. Untouched, the break is missed after 90 s and 5 min like any other, and the alarm falls silent.
 
 ```
 scheduled --first contact after the slot time / "Start now"--> ringing (or mission, if started by hand)

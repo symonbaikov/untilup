@@ -1,7 +1,7 @@
 import Core
 import SwiftUI
 
-/// The alarm. The break is waiting. The system's alert has already been answered.
+/// The alarm. The break is waiting. The system's alert has been answered, or it still rings above the open app.
 struct AlarmView: View {
     let model: AppModel
     let record: BreakRecord
@@ -26,10 +26,14 @@ struct AlarmView: View {
                 if record.exercises.count > 1, record.exercises.allSatisfy({ record.done($0) < record.target($0) }) {
                     Text("In any order. The camera sees which one you are doing.").type(.body)
                 }
-                GraceText(until: record.graceUntil) {
-                    record.isEarly(at: .now) ? "An alarm rings in \($0) s if you do not start" : "Alarm returns in \($0) s"
+                if let steps = model.stepsBefore { StepsBefore(steps: steps) { model.countStepsBefore() } }
+                // It cannot return while it still rings.
+                if !model.isRinging {
+                    GraceText(until: record.graceUntil) {
+                        record.isEarly(at: .now) ? "An alarm rings in \($0) s if you do not start" : "Alarm returns in \($0) s"
+                    }
+                    .type(.bodySm).foregroundStyle(AppColor.textMuted)
                 }
-                .type(.bodySm).foregroundStyle(AppColor.textMuted)
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
@@ -47,6 +51,25 @@ struct AlarmView: View {
         }
         .screenStyle()
         .onAppear { titleFocused = true }
+        .task(id: record.id) { await model.lookForSteps() }
+    }
+}
+
+/// The user has just walked, so the break may be done already.
+private struct StepsBefore: View {
+    let steps: Int
+    let onCount: () -> Void
+
+    var body: some View {
+        VStack(spacing: Space.sm) {
+            Text("You have just walked").type(.bodyStrong).accessibilityAddTraits(.isHeader)
+            Text("\(steps) steps in the last ten minutes.").type(.bodySm)
+            AppButton("Count it as my break", kind: .secondary, fill: true, action: onCount)
+        }
+        .frame(maxWidth: .infinity)
+        .panel()
+        // It comes a moment after the screen.
+        .onAppear { AccessibilityNotification.Announcement(String(localized: "You have just walked")).post() }
     }
 }
 

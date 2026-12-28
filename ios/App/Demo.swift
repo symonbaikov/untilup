@@ -31,6 +31,8 @@ enum Demo: String {
     case walkRing, walk, walked
     /// The phone counts only a few steps, may not count, or was locked the whole time.
     case walkStill, walkDenied, walkAway
+    /// Squats, and the phone counted 140 steps in the last ten minutes, or too few.
+    case walkedBefore, walkedLittle
     /// One break a day for twelve days, and this is the second one today.
     case record
     /// The only break of the only work day this week, on screen: with it the week is clean.
@@ -79,6 +81,8 @@ enum Demo: String {
     static let openMedal = UserDefaults.standard.string(forKey: "open")
     /// `-pair YES`: `setup`, `desk` and `bolt` with squats and push-ups.
     static let pair = UserDefaults.standard.bool(forKey: "pair")
+    /// `-later YES`: the alarm of `ring` and others begins five seconds after the start, with the app open.
+    static let later = UserDefaults.standard.bool(forKey: "later")
     static let scrollAnchor: UnitPoint = UserDefaults.standard.bool(forKey: "bottom") ? .bottom : .top
 
     static var cameraWasAsked = false
@@ -98,7 +102,7 @@ enum Demo: String {
     /// A break is on, or its alarm rings.
     private var rings: Bool {
         [.ringing, .ring, .tired, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .car, .elephant, .longneck, .whale, .thunder, .globe, .record, .week, .abandoned,
-         .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown].contains(self)
+         .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown, .walkedBefore, .walkedLittle].contains(self)
     }
 
     /// How long ago the alarm was answered.
@@ -212,6 +216,7 @@ enum Demo: String {
         if self == .lost { alarms.ids.removeFirst() }
         if self == .translated { alarms.foreign = alarms.ids }
         if self == .meeting { try store.setWaitsForEvents(true) }
+        if [.walkedBefore, .walkedLittle].contains(self) { try store.setCountsWalks(true) }
         // `-hidden YES`: any state without streaks.
         if UserDefaults.standard.bool(forKey: "hidden") { try store.setHidesStreaks(true) }
         // `-noboar YES`: any state without him.
@@ -244,6 +249,12 @@ enum Demo: String {
             let last = slots.lastIndex { $0.minute <= now } ?? slots.count - 1
             if self == .ringing {
                 alarms.ringing = slots[last].id
+            } else if Self.later {
+                let id = slots[last].id
+                Task {
+                    try? await Task.sleep(for: .seconds(5))
+                    alarms.ringing = id
+                }
             } else {
                 if self == .noPass {
                     for slot in slots[max(0, last - 2)..<last] {
@@ -408,13 +419,19 @@ final class PretendSteps: StepCounter {
     private var asked = ![nil, .welcome, .setup, .setupDenied, .permissions, .today].contains(Demo.current)
 
     var access: PermissionCard.Status {
-        !asked ? .needed : [.setupDenied, .walkDenied].contains(Demo.current) ? .denied : .granted
+        !asked ? .needed : [.setupDenied, .walkDenied].contains(Demo.current) || UserDefaults.standard.bool(forKey: "refuse") ? .denied : .granted
     }
 
     func ask() async { asked = true }
 
     func steps(in time: DateInterval, within seconds: Double) async -> Int? {
-        access == .granted && Demo.current != .walkUnknown ? Self.count(time.duration) : nil
+        switch Demo.current {
+        // Only when asked for these ten minutes, no more and no others.
+        case .walkedBefore: time.duration <= 600 && time.duration > 590 && abs(time.end.timeIntervalSinceNow) < 2 ? 140 : 0
+        case .walkedLittle: 60
+        case .walkUnknown: nil
+        default: access == .granted ? Self.count(time.duration) : nil
+        }
     }
 
     func updates(since start: Date) -> AsyncStream<Int> {

@@ -6,7 +6,7 @@ public enum Migrations {
     public static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         // Never edited once they are on a phone. Later changes get their own.
-        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14"] {
+        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15"] {
             migrator.registerMigration(version) { db in
                 let url = Bundle.module.url(forResource: "schema-\(version)", withExtension: "sql")!
                 try db.execute(sql: String(contentsOf: url, encoding: .utf8))
@@ -614,6 +614,24 @@ public final class BreakStore: Sendable {
         }
     }
 
+    /// The alarm of a break that is not on yet, not one that came back and not a test.
+    public func isForBreak(alarmID: UUID) throws -> Bool {
+        try db.read {
+            try Bool.fetchOne(
+                $0, sql: "SELECT EXISTS (SELECT 1 FROM alarm_registrations WHERE id = ? AND kind IN ('slot', 'due'))",
+                arguments: [alarmID.uuidString])!
+        }
+    }
+
+    /// An alarm that rang on in front of the open app was stopped: the time until it returns begins now.
+    /// nil once the set has begun, or the break is over.
+    public func renewGrace(_ id: UUID, now: Date = .now) throws -> GraceChange? {
+        try db.write { db in
+            guard try Self.record(id, db)?.status == .ringing else { return nil }
+            return try Self.setGrace(of: id, now: now, db)
+        }
+    }
+
     /// The set begins, or goes on after the alarm came back. nil when the break is over.
     public func startMission(_ id: UUID, now: Date = .now) throws -> GraceChange? {
         try db.write { db in
@@ -696,6 +714,49 @@ public final class BreakStore: Sendable {
         try db.write { db in
             guard try Self.isOpen(id, db), try Self.record(id, db)?.isWalk == true else { return nil }
             try db.execute(sql: "UPDATE breaks SET walk_by_hand = 1 WHERE id = ?", arguments: [id.uuidString])
+            let cancel = try Self.finish(id, now: now, calendar: calendar, db)
+            try Self.giveAwards(for: id, now: now, calendar: calendar, db)
+            return cancel
+        }
+    }
+
+    public func countsWalks() throws -> Bool {
+        try db.read { try Bool.fetchOne($0, sql: "SELECT counts_walks FROM schedule") ?? false }
+    }
+
+    public func setCountsWalks(_ counts: Bool) throws {
+        try db.write { try $0.execute(sql: "UPDATE schedule SET counts_walks = ?", arguments: [counts]) }
+    }
+
+    /// The time whose steps can be this break. nil when it is not offered.
+    public func timeBefore(_ id: UUID, now: Date = .now) throws -> DateInterval? {
+        try db.read { try Self.timeBefore(id, now: now, $0) }
+    }
+
+    /// Not for a break nobody was called to, and not for a set with reps in it: those would be lost.
+    private static func timeBefore(_ id: UUID, now: Date, _ db: Database) throws -> DateInterval? {
+        guard try Bool.fetchOne(db, sql: "SELECT counts_walks FROM schedule") == true, let old = try record(id, db),
+            try isOpen(id, db), !old.isEarly(at: now), old.squatsDone + old.pushupsDone == 0
+        else { return nil }
+        // Steps up to the end of a break belong to that one.
+        let last = try Int64.fetchOne(db, sql: "SELECT max(ended_at) FROM breaks WHERE status = 'completed'").map(Date.init(ms:))
+        let start = max(now.addingTimeInterval(-WalkBefore.seconds), last ?? .distantPast)
+        return start < now ? DateInterval(start: start, end: now) : nil
+    }
+
+    /// "Count it as my break". `steps` is what the phone counted in `timeBefore`. The break becomes a walk that is done:
+    /// it has no reps. Returns the alarms to cancel, or nil when it cannot be.
+    public func finishAsWalked(
+        _ id: UUID, steps: Int, now: Date = .now, calendar: Calendar = .current
+    ) throws -> [UUID]? {
+        try db.write { db in
+            guard steps >= WalkBefore.steps, try Self.timeBefore(id, now: now, db) != nil else { return nil }
+            try db.execute(
+                sql: """
+                    UPDATE breaks SET squats_target = 0, pushups_target = 0, steps_target = ?, steps_done = ?, walked_before = 1
+                    WHERE id = ?
+                    """,
+                arguments: [WalkBefore.steps, WalkBefore.steps, id.uuidString])
             let cancel = try Self.finish(id, now: now, calendar: calendar, db)
             try Self.giveAwards(for: id, now: now, calendar: calendar, db)
             return cancel
@@ -1173,7 +1234,7 @@ public final class BreakStore: Sendable {
             pushupsDone: row["pushups_done"],
             graceUntil: (row["grace_until"] as Int64?).map(Date.init(ms:)),
             isExtra: row["source"] == "manual", byHand: row["by_hand"],
-            stepsTarget: row["steps_target"], stepsDone: row["steps_done"], walkByHand: row["walk_by_hand"],
+            stepsTarget: row["steps_target"], stepsDone: row["steps_done"], walkByHand: row["walk_by_hand"], walkedBefore: row["walked_before"],
             startedAt: (row["started_at"] as Int64?).map(Date.init(ms:)))
     }
 }

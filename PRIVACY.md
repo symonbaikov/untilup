@@ -5,7 +5,7 @@ Untilup keeps what it knows on your phone. It has no server, no account, no anal
 | what | what for | what is kept |
 | --- | --- | --- |
 | Camera | counts squats and push-ups during a set | the number. With 20 push-ups every 20 minutes also how long a set took and whether it got hard, for one medal, and never in a copy: after eight days, or with the medal, the app forgets it. Pictures and the places of your joints are used at once and dropped |
-| Motion | counts your steps during a walk | the number of steps, up to a hundred for each walk |
+| Motion | counts your steps during a walk. If you switch it on, also looks at the last ten minutes after you answer an alarm, so that a walk you have just taken can be your break | the number of steps, up to a hundred for each walk |
 | Calendar, only if you allow it | lets a break wait until a meeting is over | start and end of the times you are busy. No titles, places or people. Nothing in the calendar is changed |
 | Alarms | rings when it is time | your work days, hours and interval |
 

@@ -198,61 +198,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zählt deine Schritte, wenn du in einer Pause gehst. Sie bleiben auf diesem iPhone."
+            "value": "Zählt deine Schritte, damit Gehen eine Pause sein kann. Sie bleiben auf diesem iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Counts your steps when you walk in a break. They stay on this phone."
+            "value": "Counts your steps, so that a walk can be your break. They stay on this phone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuenta tus pasos cuando caminas en una pausa. Se quedan en este teléfono."
+            "value": "Cuenta tus pasos para que un paseo pueda ser tu pausa. Se quedan en este teléfono."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compte vos pas quand vous marchez pendant une pause. Ils restent sur ce téléphone."
+            "value": "Compte vos pas, pour qu’une marche puisse être votre pause. Ils restent sur ce téléphone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conta i tuoi passi quando cammini in una pausa. Restano su questo telefono."
+            "value": "Conta i tuoi passi, così una camminata può essere la tua pausa. Restano su questo telefono."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telt je stappen als je in een pauze loopt. Ze blijven op deze telefoon."
+            "value": "Telt je stappen, zodat een wandeling je pauze kan zijn. Ze blijven op deze telefoon."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Liczy kroki, gdy spacerujesz w przerwie. Zostają na tym telefonie."
+            "value": "Liczy kroki, aby spacer mógł być twoją przerwą. Zostają na tym telefonie."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conta os teus passos quando caminhas numa pausa. Ficam neste telemóvel."
+            "value": "Conta os teus passos, para uma caminhada poder ser a tua pausa. Ficam neste telemóvel."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Считает шаги, когда вы ходите в перерыве. Данные остаются на этом телефоне."
+            "value": "Считает шаги, чтобы прогулка могла стать перерывом. Данные остаются на этом телефоне."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Рахує кроки, коли ви ходите в перерві. Дані лишаються на цьому телефоні."
+            "value": "Рахує кроки, щоб прогулянка могла стати перервою. Дані лишаються на цьому телефоні."
           }
         }
       }

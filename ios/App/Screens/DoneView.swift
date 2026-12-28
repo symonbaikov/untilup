@@ -54,6 +54,8 @@ struct DoneView: View {
                         .multilineTextAlignment(.leading)
                 } else if record.walkByHand {
                     Text("You said you walked, so the break counts. The phone counted \(record.stepsDone) steps.")
+                } else if record.walkedBefore {
+                    Text("You had just walked, so the break counts. \(record.stepsDone) steps logged.")
                 } else if record.isWalk {
                     Text("\(record.stepsDone) steps logged")
                 } else {

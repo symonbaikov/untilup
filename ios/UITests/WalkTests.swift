@@ -20,6 +20,12 @@ final class WalkTests: XCTestCase {
         XCTAssert(text(part).waitForExistence(timeout: seconds), "no \"\(part)\"", line: line)
     }
 
+    /// Swipes until it is above the tabs, or above what stands at the bottom.
+    private func bring(_ element: XCUIElement, above bottom: XCUIElement? = nil) {
+        let bottom = bottom ?? app.tabBars.firstMatch
+        for _ in 0..<9 where !element.exists || element.frame.maxY > bottom.frame.minY { app.swipeUp(velocity: .slow) }
+    }
+
     private func noAlarmIsLeft(line: UInt = #line) {
         app.tabBars.buttons["Settings"].tap()
         see("Alarms set: 71 for breaks, 0 other", line: line)
@@ -158,6 +164,74 @@ final class WalkTests: XCTestCase {
         see("Walk finished", within: 30)
         app.buttons["Back to Today"].tap()
         see("1/71")
+    }
+
+    /// 140 steps before an alarm for squats.
+    func testAWalkBeforeTheAlarmIsTheBreak() throws {
+        launch("walkedBefore")
+        see("Up you get")
+        see("You have just walked")
+        see("140 steps in the last ten minutes")
+        XCTAssert(app.buttons["Start the set"].exists)
+        try app.audit("walked before")
+        app.buttons["Count it as my break"].tap()
+        see("Walk finished")
+        see("You had just walked, so the break counts. 100 steps logged")
+        see("100, Steps today")
+        app.waitForTheMedal()
+        try app.audit("walked before, done")
+        app.buttons["Back to Today"].tap()
+        see("1/71")
+        noAlarmIsLeft()
+        launch("resume", ["-tab", "progress"])
+        see("100, Steps")
+        try app.audit("walked before, progress")
+        launch("resume", ["-tab", "awards", "-open", "breaks_1"])
+        XCTAssert(app.buttons["Got it"].waitForExistence(timeout: 20))
+        launch("resume")
+        see("1/71")
+        see("100, Steps")
+    }
+
+    /// The set stays possible, and after it was begun nothing is offered.
+    func testTheSetCanBeDoneAllTheSame() {
+        launch("walkedBefore")
+        see("You have just walked")
+        app.buttons["Start the set"].tap()
+        see("Set finished", within: 40)
+        see("10 squats logged")
+    }
+
+    func testTooFewStepsOfferNothing() {
+        launch("walkedLittle")
+        see("Up you get")
+        XCTAssertFalse(text("You have just walked").waitForExistence(timeout: 5))
+    }
+
+    /// Off at first: nobody is asked for steps who does not want them.
+    func testCountingWalksBeforeIsASwitch() {
+        launch("ring")
+        see("Up you get")
+        XCTAssertFalse(text("You have just walked").waitForExistence(timeout: 3))
+        launch("today", ["-tab", "settings"])
+        let toggle = app.switches["Count a walk just taken"]
+        bring(toggle)
+        XCTAssertEqual(toggle.value as? String, "0")
+        toggle.switches.firstMatch.tap()
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: toggle)], timeout: 5), .completed)
+        launch("today", ["-tab", "settings", "-refuse", "YES"])
+        bring(toggle)
+        toggle.switches.firstMatch.tap()
+        see("Step counting is off for this app")
+        XCTAssertFalse(toggle.isEnabled)
+    }
+
+    func testTheOfferCanBeReachedAtTheLargestText() {
+        launch("walkedBefore", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        see("You have just walked")
+        bring(app.buttons["Count it as my break"], above: app.buttons["Start the set"])
+        app.buttons["Count it as my break"].tap()
+        see("Walk finished")
     }
 
     func testWalkScreensPassTheAudit() throws {

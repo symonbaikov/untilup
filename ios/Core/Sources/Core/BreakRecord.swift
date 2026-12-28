@@ -17,6 +17,8 @@ public struct BreakRecord: Equatable, Identifiable, Sendable {
     public var stepsDone: Int
     /// The user said the walk was done, not the phone.
     public var walkByHand: Bool
+    /// The user had just walked, and took that as the break.
+    public var walkedBefore: Bool
     /// When the set began. For a walk, the first answer to its alarm.
     public var startedAt: Date?
     /// Of the reps done, those the user counted and not the camera.
@@ -27,11 +29,12 @@ public struct BreakRecord: Equatable, Identifiable, Sendable {
     public init(
         id: UUID, status: BreakStatus, scheduledAt: Date, squatsTarget: Int, pushupsTarget: Int,
         squatsDone: Int, pushupsDone: Int, graceUntil: Date?, isExtra: Bool = false, byHand: Int = 0,
-        stepsTarget: Int = 0, stepsDone: Int = 0, walkByHand: Bool = false, startedAt: Date? = nil
+        stepsTarget: Int = 0, stepsDone: Int = 0, walkByHand: Bool = false, walkedBefore: Bool = false, startedAt: Date? = nil
     ) {
         self.stepsTarget = stepsTarget
         self.stepsDone = stepsDone
         self.walkByHand = walkByHand
+        self.walkedBefore = walkedBefore
         self.startedAt = startedAt
         self.byHand = byHand
         self.isExtra = isExtra

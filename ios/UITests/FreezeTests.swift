@@ -34,7 +34,9 @@ final class FreezeTests: XCTestCase {
         see("Freezes left: 1.")
         // The rest of the page can be used at once.
         XCTAssert(app.buttons["Begin early"].isHittable)
-        XCTAssert(app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH ', frozen'")).firstMatch.exists)
+        // The week begins on Monday, and then yesterday is not in it.
+        let isMonday = Calendar.current.component(.weekday, from: .now) == 2
+        XCTAssertEqual(app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH ', frozen'")).firstMatch.exists, !isMonday)
         app.buttons["Close"].tap()
         XCTAssert(text("A freeze kept your streak").waitForNonExistence(timeout: 5))
         see("23, Day streak")
