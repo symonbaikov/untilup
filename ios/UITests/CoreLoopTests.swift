@@ -161,8 +161,8 @@ final class CoreLoopTests: XCTestCase {
 
     func testAMeetingPassEndsTheBreakWithoutASet() {
         launch("ring")
-        app.buttons["Meeting pass (2 left)"].tap()
-        see("Meeting pass used")
+        app.buttons["Can't right now (2 left)"].tap()
+        see("Pass used")
         see("Passes left today: 1")
         app.buttons["Back to Today"].tap()
         see("0/71")
@@ -171,15 +171,15 @@ final class CoreLoopTests: XCTestCase {
     func testNoThirdMeetingPass() {
         launch("noPass")
         see("Up you get")
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Meeting pass'")).firstMatch.exists)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS \"Can't right now\"")).firstMatch.exists)
         XCTAssert(app.buttons["Stop and skip"].exists)
     }
 
     func testAMeetingPassDuringTheSet() {
         launch("mission")
         see("2 of 10", within: 15)
-        app.buttons["Meeting pass (2 left)"].tap()
-        see("Meeting pass used")
+        app.buttons["Can't right now (2 left)"].tap()
+        see("Pass used")
         see("0, Reps today")
     }
 
@@ -207,8 +207,8 @@ final class CoreLoopTests: XCTestCase {
         launch("today")
         app.buttons["Begin early"].tap()
         see("Up you get")
-        XCTAssertFalse(text("Meeting pass").exists)
-        XCTAssertFalse(app.buttons["Meeting pass (2 left)"].exists)
+        XCTAssertFalse(text("Can't right now").exists)
+        XCTAssertFalse(app.buttons["Can't right now (2 left)"].exists)
         app.buttons["Not now"].tap()
         see("Up next")
         see("0/71")
@@ -398,8 +398,8 @@ final class ScreenAuditTests: XCTestCase {
         try app.audit("progress")
         app.launchArguments = ["-demo", "ring"]
         app.launch()
-        app.buttons["Meeting pass (2 left)"].tap()
-        XCTAssert(app.staticTexts["Back to your meeting"].waitForExistence(timeout: 5))
+        app.buttons["Can't right now (2 left)"].tap()
+        XCTAssert(app.staticTexts["No problem"].waitForExistence(timeout: 5))
         try app.audit("passed")
     }
 

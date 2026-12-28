@@ -374,7 +374,7 @@ final class AppModel {
         refresh()
     }
 
-    /// "I'm in a meeting". An alarm that rings already comes first.
+    /// "Don't ring for now". An alarm that rings already comes first.
     func hold(minutes: Int) async {
         await attempt { try await service.contactRinging() }
         await attempt {

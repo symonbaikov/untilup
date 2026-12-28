@@ -198,7 +198,7 @@ extension Award {
         case .bestDay: String(localized: "best day, \(value ?? 0) breaks")
         case .bestWeek: String(localized: "best week, \(value ?? 0) reps")
         case .backAgain: String(localized: "back again")
-        case .afterMeeting: String(localized: "after the meeting")
+        case .afterMeeting: String(localized: "after the wait")
         case .firstRing: String(localized: "first ring")
         case .ahead: String(localized: "ahead")
         case .lightning: String(localized: "lightning")
@@ -223,7 +223,7 @@ extension Award {
         case .bestDay: "More breaks in one day than ever before."
         case .bestWeek: "More reps in one week than ever before. Only those the camera counted."
         case .backAgain: "You are back, and the first day is done."
-        case .afterMeeting: "A break that waited for the end of your meeting, done after it."
+        case .afterMeeting: "A break that waited until you had time, done after it."
         case .firstRing: "Ten breaks for which the alarm had to ring only once."
         case .ahead: "Five breaks done before their alarm."
         case .lightning: "A set begun within ten seconds of its alarm."

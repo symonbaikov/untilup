@@ -481,7 +481,7 @@ public final class BreakStore: Sendable {
         try db.write { try $0.execute(sql: "UPDATE schedule SET freezes_shown = max(freezes_shown, ?)", arguments: [day]) }
     }
 
-    /// Meeting passes left on the day of this break.
+    /// Passes left on the day of this break.
     public func passesLeft(for id: UUID) throws -> Int {
         try db.read { try Self.passesLeft(for: id, $0) }
     }
@@ -769,7 +769,7 @@ public final class BreakStore: Sendable {
         try db.write { try Self.closeOpenBreaks(as: .skipped, except: nil, now: now, $0) }
     }
 
-    /// "I'm in a meeting": ends the break without a set. nil when no pass is left today,
+    /// "Can't right now": ends the break without a set. nil when no pass is left today,
     /// or the break is over.
     public func useMeetingPass(
         _ id: UUID, now: Date = .now, calendar: Calendar = .current

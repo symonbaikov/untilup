@@ -118,8 +118,8 @@ final class WalkTests: XCTestCase {
 
     func testPassAndSkipDuringAWalk() {
         launch("walk")
-        app.buttons["Meeting pass (2 left)"].tap()
-        see("Meeting pass used")
+        app.buttons["Can't right now (2 left)"].tap()
+        see("Pass used")
         app.buttons["Back to Today"].tap()
         noAlarmIsLeft()
         launch("walk")

@@ -124,7 +124,7 @@ final class EdgeCaseTests: XCTestCase {
 
     func testNothingIsLeftToRingAfterAPassOrASkip() {
         launch("ring")
-        app.buttons["Meeting pass (2 left)"].tap()
+        app.buttons["Can't right now (2 left)"].tap()
         app.buttons["Back to Today"].tap()
         onlySlotAlarms(71)
         launch("ring")
@@ -153,7 +153,7 @@ final class EdgeCaseTests: XCTestCase {
         launch("noCamera")
         app.buttons["Start the set"].tap()
         see("The camera did not start")
-        XCTAssert(app.buttons["Meeting pass (2 left)"].exists)
+        XCTAssert(app.buttons["Can't right now (2 left)"].exists)
         app.buttons["Try again"].tap()
         see("2 of 10", within: 15)
     }
@@ -184,7 +184,7 @@ final class EdgeCaseTests: XCTestCase {
         launch("ring")
         app.buttons["Start the set"].doubleTap()
         see("2 of 10", within: 15)
-        app.buttons["Meeting pass (2 left)"].doubleTap()
+        app.buttons["Can't right now (2 left)"].doubleTap()
         see("Passes left today: 1")
         app.buttons["Back to Today"].doubleTap()
         see("0/71")

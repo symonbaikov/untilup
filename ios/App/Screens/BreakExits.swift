@@ -15,7 +15,7 @@ struct BreakExits: View {
             VStack(spacing: onCamera ? Space.sm : Space.md) {
                 if model.passesLeft > 0, !early {
                     AppButton(
-                        "Meeting pass (\(model.passesLeft) left)", kind: onCamera ? .onCamera : .secondary,
+                        "Can't right now (\(model.passesLeft) left)", kind: onCamera ? .onCamera : .secondary,
                         fill: true
                     ) { model.useMeetingPass() }
                 }

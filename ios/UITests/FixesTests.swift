@@ -32,13 +32,13 @@ final class FixesTests: XCTestCase {
         let left = 1200 - Date.now.timeIntervalSince1970.truncatingRemainder(dividingBy: 1200)
         if left < 45 { Thread.sleep(forTimeInterval: left + 1) }
         launch("today")
-        app.buttons["I'm in a meeting"].tap()
+        app.buttons["Don't ring for now"].tap()
         see("Nothing rings until then")
         app.buttons["30 minutes"].tap()
         see("Quiet until")
         see("Then your break comes")
         XCTAssertFalse(app.buttons["Begin early"].exists)
-        XCTAssertFalse(app.buttons["I'm in a meeting"].exists)
+        XCTAssertFalse(app.buttons["Don't ring for now"].exists)
         XCTAssertFalse(text("Some alarms").exists)
         try app.audit("hold")
         // The weekly ones without today, and the one at the end.
@@ -55,7 +55,7 @@ final class FixesTests: XCTestCase {
         for demo in ["rest", "noneLeft", "timeOff", "denied"] {
             launch(demo)
             see("Day streak")
-            XCTAssertFalse(app.buttons["I'm in a meeting"].exists, demo)
+            XCTAssertFalse(app.buttons["Don't ring for now"].exists, demo)
         }
     }
 

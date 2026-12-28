@@ -52,7 +52,7 @@ struct HoldCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text(hold.isFromCalendar ? "Busy in your calendar" : "In a meeting")
+            Text(hold.isFromCalendar ? "Busy in your calendar" : "As you asked")
                 .type(.label).foregroundStyle(AppColor.textMuted)
             Text("Quiet until \(hold.until.formatted(date: .omitted, time: .shortened))").type(.titleSm)
             Text(hold.hasBreak ? "Then your break comes." : "No break is waiting.")

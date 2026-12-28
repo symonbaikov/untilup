@@ -198,7 +198,7 @@ final class AwardTests: XCTestCase {
         for _ in 0..<8 where !button.isHittable { app.swipeUp() }
         button.tap()
         app.tabBars.buttons["Today"].tap()
-        see("In a meeting")
+        see("As you asked")
         see("Then your break comes")
     }
 }

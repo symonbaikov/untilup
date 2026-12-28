@@ -93,7 +93,7 @@ struct ProgressTab: View {
                     }
                     Text("A full day has every break done or passed.")
                     if !model.hidesStreaks {
-                        Text("Reps in a row until you skip or miss a break. A meeting pass is fine, and so is a walk. Reps you counted yourself are left out.")
+                        Text("Reps in a row until you skip or miss a break. A pass is fine, and so is a walk. Reps you counted yourself are left out.")
                     }
                 }
                 .type(.bodySm).foregroundStyle(AppColor.textMuted)

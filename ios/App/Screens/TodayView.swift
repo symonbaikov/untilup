@@ -34,10 +34,15 @@ struct TodayView: View {
                         }
                     }
                     if start != nil, model.today.hold == nil, !model.today.upcoming.isEmpty {
-                        AppButton("I'm in a meeting", kind: .secondary, fill: true) { asksHowLong = true }
-                            .holdDialog(isPresented: $asksHowLong) { minutes in
-                                Task { await model.hold(minutes: minutes) }
-                            }
+                        VStack(spacing: Space.xs) {
+                            AppButton("Don't ring for now", kind: .secondary, fill: true) { asksHowLong = true }
+                                .holdDialog(isPresented: $asksHowLong) { minutes in
+                                    Task { await model.hold(minutes: minutes) }
+                                }
+                            Text("For a meeting, a meal or a trip.").type(.bodySm).foregroundStyle(AppColor.textMuted)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
                     }
                 }
                 if let week = model.totals.week {

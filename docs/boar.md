@@ -39,7 +39,7 @@ He is glad about a break when it is done. A hundred small stories of two to four
 It is rare, so it is loud: night, a blow, light, the medal of metal over him, a fanfare, and at the end he oinks. `ios/App/Design/MedalScene.swift`.
 
 - It happens on the page with the result, which has its button all the time. No page of its own, no tap more, and it ends by itself after less than five seconds, those for height, distance and weight after a little more.
-- After a meeting pass a medal stands in the panel, without a scene and without a sound.
+- After a pass a medal stands in the panel, without a scene and without a sound.
 - Of several medals one is large (`Award.largest`), the others stand below it. The large one decides which scene it is.
 - One clock for the boar, the medal, both sounds and the knock in the hand. It starts when the medal is ready to be drawn.
 - The sound keeps to silent mode and lets other music play on. "Sounds with medals and in a set" in Settings switches it off. The phone still vibrates.

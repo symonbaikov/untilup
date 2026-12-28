@@ -55,7 +55,7 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | medal of the month | half of the month's work days count, in any order. Time off is not left out: half is little enough. Days before the first break and days to come are taken from today's schedule |
 | best day, best week | more breaks in a day than on any day before, after at least 5 days with a break; more camera reps in a Monday-Sunday week than in any before, after at least 2 weeks with reps. One medal per record day or week, given at the moment it is beaten; its number grows if the day gets better |
 | Back again | the first day that counts after 7 days or more without a break. Once. Not announced before |
-| After the meeting | a break that was held and done at or after its new time |
+| After the wait | a break that was held and done at or after its new time |
 | First ring | ten breaks whose alarm was answered exactly once. Those started early do not count |
 | Ahead | five breaks of the schedule finished before their time |
 | Lightning | a set begun within ten seconds of its alarm, and finished. Not a walk, which begins with the answer, and nothing that did not ring |

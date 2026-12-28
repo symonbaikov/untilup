@@ -9,7 +9,7 @@ extension BreakStore {
     /// Weekly alarms cannot skip two weeks in a row, so no hold is planned further ahead.
     public static let daysAhead = 7
 
-    /// "I'm in a meeting" for so many minutes. nil when there is nothing to hold: a break is
+    /// "Don't ring for now" for so many minutes. nil when there is nothing to hold: a break is
     /// open, a hold runs, or no break is left today.
     public func beginHold(
         minutes: Int, now: Date = .now, calendar: Calendar = .current

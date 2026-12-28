@@ -46,7 +46,7 @@ extension XCUIApplication {
     }
 
     @MainActor func audit(_ name: String, for types: XCUIAccessibilityAuditType = .all) throws {
-        let titles = ["When do you work?", "Two permissions", "Back to your meeting", "Set finished", "Time off", "Walk finished", "Take a walk",
+        let titles = ["When do you work?", "Two permissions", "No problem", "Set finished", "Time off", "Walk finished", "Take a walk",
             "An alarm for your breaks", "Your alarms are set", "Breaks can wait for your meetings"]
         try performAccessibilityAudit(for: types) { issue in
             // Inactive controls are exempt from contrast rules.

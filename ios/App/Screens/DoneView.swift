@@ -37,17 +37,17 @@ struct DoneView: View {
                     BoarStage(story: model.story, mane: model.mane, side: typeSize.isAccessibilitySize ? Size.boarSmall : Size.boar, over: Space.xxl * 2)
                         .padding(.horizontal, -Space.lg)
                 } else {
-                    Image(systemName: passed ? "calendar.circle.fill" : "checkmark.circle.fill").resizable().scaledToFit()
+                    Image(systemName: passed ? "bell.slash.circle.fill" : "checkmark.circle.fill").resizable().scaledToFit()
                         .frame(width: mark, height: mark)
                         .foregroundStyle(passed ? AppColor.textMuted : AppColor.success)
                         .accessibilityHidden(true)
                 }
-                Text(passed ? "Back to your meeting" : record.isWalk ? "Walk finished" : "Set finished").type(medal == nil ? .title : .titleSm).accessibilityAddTraits(.isHeader)
+                Text(passed ? "No problem" : record.isWalk ? "Walk finished" : "Set finished").type(medal == nil ? .title : .titleSm).accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($titleFocused)
                     .accessibilityIdentifier(hasBoar ? "done-\(model.story.rawValue)" : "done")
                 if passed {
                     Notice(
-                        title: "Meeting pass used",
+                        title: "Pass used",
                         message: model.hidesStreaks
                             ? "Passes left today: \(model.passesLeft)."
                             : "This break will not hurt your streak. Passes left today: \(model.passesLeft).")

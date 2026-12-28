@@ -6715,60 +6715,60 @@
         }
       }
     },
-    "A break that waited for the end of your meeting, done after it.": {
+    "A break that waited until you had time, done after it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Pause, die auf das Ende deines Meetings gewartet hat und danach gemacht wurde."
+            "value": "Eine Pause, die gewartet hat, bis du Zeit hattest, und dann gemacht wurde."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una pausa que esperó al final de tu reunión, hecha después."
+            "value": "Una pausa que esperó a que tuvieras tiempo, hecha después."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une pause qui a attendu la fin de votre réunion, faite juste après."
+            "value": "Une pause qui a attendu que vous soyez libre, faite juste après."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una pausa che ha aspettato la fine della tua riunione, fatta subito dopo."
+            "value": "Una pausa che ha aspettato che avessi tempo, fatta subito dopo."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een pauze die op het einde van je vergadering wachtte en daarna is gedaan."
+            "value": "Een pauze die wachtte tot je tijd had en daarna is gedaan."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przerwa, która poczekała na koniec spotkania i została zrobiona po nim."
+            "value": "Przerwa, która poczekała, aż znajdziesz czas, i została zrobiona potem."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma pausa que esperou pelo fim da tua reunião, feita depois dela."
+            "value": "Uma pausa que esperou que tivesses tempo, feita depois."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перерыв, который дождался конца встречи и был выполнен после неё."
+            "value": "Перерыв, который дождался, пока вы освободитесь, и был выполнен."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перерва, яка дочекалася кінця зустрічі й була виконана після неї."
+            "value": "Перерва, яка дочекалася, поки ви звільнитеся, і була виконана."
           }
         }
       }
@@ -9123,6 +9123,64 @@
         }
       }
     },
+    "As you asked": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie gewünscht"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como pediste"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme demandé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come hai chiesto"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoals je vroeg"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na twoją prośbę"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como pediste"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как вы просили"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як ви просили"
+          }
+        }
+      }
+    },
     "At each break": {
       "localizations": {
         "de": {
@@ -9351,64 +9409,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "До екрана «Сьогодні»"
-          }
-        }
-      }
-    },
-    "Back to your meeting": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zurück ins Meeting"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vuelve a tu reunión"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retour à votre réunion"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Torna alla tua riunione"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terug naar je vergadering"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wracaj na spotkanie"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De volta à reunião"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вернитесь на встречу"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Назад на зустріч"
           }
         }
       }
@@ -10569,6 +10569,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Немає доступу до камери. Дозвольте його, щоб рахувати повтори."
+          }
+        }
+      }
+    },
+    "Can't right now (%lld left)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geht gerade nicht (noch %lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no puedo (aún %lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas possible maintenant (encore %lld)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ora non posso (ancora %lld)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan nu even niet (nog %lld)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teraz nie mogę (jeszcze %lld)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora não posso (ainda %lld)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас не могу (ещё %lld)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зараз не можу (ще %lld)"
           }
         }
       }
@@ -11791,6 +11849,64 @@
         }
       }
     },
+    "Don't ring for now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorerst nicht klingeln"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sonar por ahora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas sonner pour l’instant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ora non suonare"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voorlopig niet afgaan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na razie nie dzwoń"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não tocar por agora"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока не звонить"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поки не дзвонити"
+          }
+        }
+      }
+    },
     "During a set only. Each picture is looked at once, to find your joints, and then dropped. The microphone is never used.": {
       "localizations": {
         "de": {
@@ -12599,6 +12715,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "П’ять перерв, виконаних до будильника."
+          }
+        }
+      }
+    },
+    "For a meeting, a meal or a trip.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für ein Meeting, das Essen oder unterwegs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para una reunión, la comida o un trayecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour une réunion, un repas ou un trajet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per una riunione, un pasto o uno spostamento."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor een vergadering, het eten of onderweg."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na czas spotkania, posiłku lub drogi."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para uma reunião, uma refeição ou uma viagem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На время встречи, обеда или дороги."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На час зустрічі, обіду чи дороги."
           }
         }
       }
@@ -13415,176 +13589,60 @@
         }
       }
     },
-    "I'm in a meeting": {
+    "In a meeting or at lunch? Say so, and it waits.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ich bin im Meeting"
+            "value": "Im Meeting oder beim Essen? Sag es, und er wartet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estoy en una reunión"
+            "value": "¿En una reunión o comiendo? Dilo y espera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je suis en réunion"
+            "value": "En réunion ou à table ? Dites-le, et elle attend."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sono in riunione"
+            "value": "In riunione o a tavola? Dillo, e aspetta."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ik zit in een vergadering"
+            "value": "In een vergadering of aan tafel? Zeg het, en het alarm wacht."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jestem na spotkaniu"
+            "value": "Masz spotkanie albo jesz? Powiedz o tym, a poczeka."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estou em reunião"
+            "value": "Em reunião ou a comer? Diz-lhe, e ele espera."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Я на встрече"
+            "value": "Вы на встрече или обедаете? Скажите об этом, и он подождёт."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Я на зустрічі"
-          }
-        }
-      }
-    },
-    "In a meeting": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Meeting"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En una reunión"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En réunion"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In riunione"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In vergadering"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na spotkaniu"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Em reunião"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На встрече"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На зустрічі"
-          }
-        }
-      }
-    },
-    "In a meeting? Say so, and it waits.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Meeting? Sag es, und er wartet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Estás en una reunión? Dilo y espera."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En réunion ? Dites-le, et elle attend."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sei in riunione? Dillo, e aspetta."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In een vergadering? Zeg het, en het alarm wacht."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masz spotkanie? Powiedz o tym, a poczeka."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Em reunião? Diz-lhe, e ele espera."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вы на встрече? Скажите об этом, и он подождёт."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ви на зустрічі? Скажіть про це, і він почекає."
+            "value": "Ви на зустрічі чи обідаєте? Скажіть про це, і він почекає."
           }
         }
       }
@@ -14865,122 +14923,6 @@
         }
       }
     },
-    "Meeting pass (%lld left)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meeting-Joker (noch %lld)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comodín de reunión (aún %lld)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Joker réunion (encore %lld)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jolly riunione (ancora %lld)"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vergaderjoker (nog %lld)"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przepustka na spotkanie (jeszcze %lld)"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passe de reunião (ainda %lld)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пропуск из-за встречи (ещё %lld)"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пропуск через зустріч (ще %lld)"
-          }
-        }
-      }
-    },
-    "Meeting pass used": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meeting-Joker eingesetzt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comodín de reunión usado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Joker réunion utilisé"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jolly riunione usato"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vergaderjoker ingezet"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przepustka użyta"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passe de reunião usado"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пропуск использован"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пропуск використано"
-          }
-        }
-      }
-    },
     "Mont Blanc": {
       "localizations": {
         "de": {
@@ -16137,6 +16079,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Без інтернету"
+          }
+        }
+      }
+    },
+    "No problem": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Problem"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pasa nada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de souci"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun problema"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen probleem"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic nie szkodzi"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não faz mal"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего страшного"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нічого страшного"
           }
         }
       }
@@ -17417,6 +17417,64 @@
         }
       }
     },
+    "Pass used": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joker eingesetzt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comodín usado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joker utilisé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jolly usato"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joker ingezet"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przepustka użyta"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passe usado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропуск использован"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропуск використано"
+          }
+        }
+      }
+    },
     "Passes left today: %lld.": {
       "localizations": {
         "de": {
@@ -18461,60 +18519,60 @@
         }
       }
     },
-    "Reps in a row until you skip or miss a break. A meeting pass is fine, and so is a walk. Reps you counted yourself are left out.": {
+    "Reps in a row until you skip or miss a break. A pass is fine, and so is a walk. Reps you counted yourself are left out.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wiederholungen in Folge, bis du eine Pause auslässt oder verpasst. Ein Meeting-Joker schadet nicht, Gehen auch nicht. Selbst Gezähltes bleibt außen vor."
+            "value": "Wiederholungen in Folge, bis du eine Pause auslässt oder verpasst. Ein Joker schadet nicht, Gehen auch nicht. Selbst Gezähltes bleibt außen vor."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repeticiones seguidas hasta que saltes o pierdas una pausa. Un comodín de reunión no la rompe, y caminar tampoco. Las que cuentas tú no entran."
+            "value": "Repeticiones seguidas hasta que saltes o pierdas una pausa. Un comodín no la rompe, y caminar tampoco. Las que cuentas tú no entran."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Répétitions d’affilée jusqu’à une pause sautée ou manquée. Un joker réunion ne casse rien, une marche non plus. Celles que vous comptez vous-même sont exclues."
+            "value": "Répétitions d’affilée jusqu’à une pause sautée ou manquée. Un joker ne casse rien, une marche non plus. Celles que vous comptez vous-même sont exclues."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ripetizioni di fila finché non salti o perdi una pausa. Un jolly riunione va bene, e anche una camminata. Quelle che conti tu sono escluse."
+            "value": "Ripetizioni di fila finché non salti o perdi una pausa. Un jolly va bene, e anche una camminata. Quelle che conti tu sono escluse."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Herhalingen op rij tot je een pauze overslaat of mist. Een vergaderjoker mag, en wandelen ook. Wat je zelf telt, telt hier niet mee."
+            "value": "Herhalingen op rij tot je een pauze overslaat of mist. Een joker mag, en wandelen ook. Wat je zelf telt, telt hier niet mee."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Powtórzenia z rzędu, aż pominiesz lub przegapisz przerwę. Przepustka na spotkanie nie szkodzi, spacer też nie. Policzone ręcznie się nie wliczają."
+            "value": "Powtórzenia z rzędu, aż pominiesz lub przegapisz przerwę. Przepustka nie szkodzi, spacer też nie. Policzone ręcznie się nie wliczają."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repetições seguidas até saltares ou perderes uma pausa. Um passe de reunião não quebra nada, e caminhar também não. As que contas tu ficam de fora."
+            "value": "Repetições seguidas até saltares ou perderes uma pausa. Um passe não quebra nada, e caminhar também não. As que contas tu ficam de fora."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Повторы подряд, пока вы не пропустите перерыв. Пропуск из-за встречи и ходьба серию не прерывают. Повторы, посчитанные вручную, сюда не входят."
+            "value": "Повторы подряд, пока вы не пропустите перерыв. «Сейчас не могу» и ходьба серию не прерывают. Повторы, посчитанные вручную, сюда не входят."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Повтори поспіль, доки ви не пропустите перерву. Пропуск через зустріч і ходьба серію не переривають. Повтори, пораховані вручну, сюди не входять."
+            "value": "Повтори поспіль, доки ви не пропустите перерву. «Зараз не можу» і ходьба серію не переривають. Повтори, пораховані вручну, сюди не входять."
           }
         }
       }
@@ -26003,60 +26061,60 @@
         }
       }
     },
-    "after the meeting": {
+    "after the wait": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "nach dem Meeting"
+            "value": "nach dem Warten"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "tras la reunión"
+            "value": "tras la espera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "après la réunion"
+            "value": "après l’attente"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "dopo la riunione"
+            "value": "dopo l’attesa"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "na de vergadering"
+            "value": "na het wachten"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "po spotkaniu"
+            "value": "po czekaniu"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "depois da reunião"
+            "value": "depois da espera"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "после встречи"
+            "value": "после ожидания"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "після зустрічі"
+            "value": "після очікування"
           }
         }
       }

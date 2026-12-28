@@ -18,7 +18,7 @@ struct WelcomeView: View {
                     .multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: Space.md) {
                     IconRow("alarm", "It rings when it is time to get up.")
-                    IconRow("calendar", "In a meeting? Say so, and it waits.")
+                    IconRow("calendar", "In a meeting or at lunch? Say so, and it waits.")
                     IconRow("figure.walk", "Move a little, and it is quiet: squats, push-ups or a short walk.")
                 }
                 .panel()

@@ -50,7 +50,7 @@ final class OpenAppTests: XCTestCase {
 
     func testTheMeetingPassSilencesIt() {
         ring()
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Meeting pass'")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS \"Can't right now\"")).firstMatch.tap()
         app.buttons["Back to Today"].tap()
         isSilent()
     }

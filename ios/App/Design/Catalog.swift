@@ -179,7 +179,7 @@ struct CatalogPage: View {
                 status: .granted) {}
             heading("Messages")
             AlarmsRestoredBanner {}
-            Notice(title: "Meeting pass used", message: "Your streak is safe. One pass left today.")
+            Notice(title: "Pass used", message: "Your streak is safe. One pass left today.")
             AlarmProofPanel(proof: Self.proof) {}
             AlarmProofPanel(proof: AlarmProof())
         case 4:
@@ -195,7 +195,7 @@ struct CatalogPage: View {
                     SkeletonOverlay(frame: Self.pose, tracking: false)
                 }
                 .frame(height: 260)
-                AppButton("Meeting pass (\(2) left)", kind: .onCamera, fill: true) {}
+                AppButton("Can't right now (\(2) left)", kind: .onCamera, fill: true) {}
                 HandCounter(exercises: [.squats]) { _ in }
             }
         case 5:
@@ -216,7 +216,7 @@ struct CatalogPage: View {
                     Text($0.placement).type(.body).multilineTextAlignment(.center)
                 }
                 AppButton("Start the set", fill: true) {}
-                AppButton("Meeting pass (\(2) left)", kind: .secondary, fill: true) {}
+                AppButton("Can't right now (\(2) left)", kind: .secondary, fill: true) {}
                 AppButton("Stop and skip", kind: .text, fill: true) {}
             }
             .foregroundStyle(AppColor.text)
