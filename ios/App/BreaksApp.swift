@@ -94,8 +94,8 @@ struct RootView: View {
         } message: {
             Text(verbatim: model.error ?? "")
         }
-        .onChange(of: isMidBreak, initial: true) { _, busy in
-            // The phone stands on the floor untouched: it must not lock itself.
+        .onChange(of: isMidBreak && model.current?.graceUntil != nil, initial: true) { _, busy in
+            // The phone stands on the floor untouched: it must not lock itself. It may once nobody has come for a while.
             UIApplication.shared.isIdleTimerDisabled = busy
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
@@ -107,7 +107,7 @@ struct RootView: View {
             Task { await model.activate() }
         }
         .task { await model.watchAlarms() }
-        // A break left open on screen ends too, and the phone may lock again.
+        // A break left open on screen falls silent, and the phone may lock again.
         .task(id: model.current?.graceUntil) {
             guard isMidBreak, let until = model.current?.graceUntil else { return }
             let end = until.addingTimeInterval(Grace.missedAfter + 1)

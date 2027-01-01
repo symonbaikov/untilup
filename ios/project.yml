@@ -129,6 +129,18 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: Breaks
+  # Inside the app, for what the store and the alarms do together.
+  BreaksTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AppTests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID).tests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Breaks
 schemes:
   Breaks:
     build:
@@ -137,4 +149,4 @@ schemes:
     test:
       # The tests read the English words. LanguageTests asks for the others itself.
       language: en
-      targets: [BreaksUITests]
+      targets: [BreaksUITests, BreaksTests]

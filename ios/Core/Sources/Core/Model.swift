@@ -71,6 +71,6 @@ public enum Grace {
     public static let seconds: Double = 90
     /// Reps move the alarm only once it is this much closer, to spare the alarm API.
     public static let step: Double = 20
-    /// A break left alone this long after its alarm is missed.
+    /// Left alone this long after its alarm came back, a break falls silent. It waits on.
     public static let missedAfter: Double = 300
 }

@@ -59,6 +59,64 @@
         }
       }
     },
+    "%@ is later than the end of your work day (%@).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist nach dem Ende deines Arbeitstags (%2$@)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las %1$@ son más tarde que el final de tu jornada (%2$@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, c’est après la fin de votre journée de travail (%2$@)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le %1$@ sono dopo la fine della tua giornata di lavoro (%2$@)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is na het einde van je werkdag (%2$@)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ to już po końcu dnia pracy (%2$@)."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ é depois do fim do teu dia de trabalho (%2$@)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ это уже после конца рабочего дня (%2$@)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ це вже після кінця робочого дня (%2$@)."
+          }
+        }
+      }
+    },
     "%@ to %@, every %lld min": {
       "localizations": {
         "de": {
@@ -9355,6 +9413,64 @@
         }
       }
     },
+    "Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indietro"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wróć"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        }
+      }
+    },
     "Back to Today": {
       "localizations": {
         "de": {
@@ -11849,6 +11965,122 @@
         }
       }
     },
+    "Do it at %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um %@ machen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacerla a las %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La faire à %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falla alle %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doe hem om %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrób ją o %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazê-la às %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сделать в %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зробити о %@"
+          }
+        }
+      }
+    },
+    "Do the last one": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die letzte machen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer la última"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faire la dernière"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai l’ultima"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doe de laatste"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrób ostatnią"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazer a última"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сделать последний"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зробити останню"
+          }
+        }
+      }
+    },
     "Don't ring for now": {
       "localizations": {
         "de": {
@@ -12135,6 +12367,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ейфелева вежа"
+          }
+        }
+      }
+    },
+    "End the day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag beenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar el día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finir la journée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi la giornata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluit de dag af"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakończ dzień"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar o dia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закончить день"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закінчити день"
           }
         }
       }
@@ -16489,60 +16779,118 @@
         }
       }
     },
-    "Nothing rings until then. If a break falls into this time, one is due at the end, unless your work day is over by then.": {
+    "Nothing rings until then, and this break waits.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bis dahin klingelt nichts. Fällt eine Pause in diese Zeit, kommt sie am Ende, außer dein Arbeitstag ist dann schon vorbei."
+            "value": "Bis dahin klingelt nichts, und diese Pause wartet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hasta entonces no suena nada. Si una pausa cae en ese tiempo, llega al final, salvo que tu jornada ya haya terminado."
+            "value": "Hasta entonces no suena nada y esta pausa espera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien ne sonne d’ici là. Si une pause tombe dans ce délai, elle vient à la fin, sauf si votre journée est déjà terminée."
+            "value": "Rien ne sonne d’ici là, et cette pause attend."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fino ad allora non suona nulla. Se una pausa cade in questo tempo, arriva alla fine, a meno che la giornata di lavoro non sia già finita."
+            "value": "Fino ad allora non suona nulla e questa pausa aspetta."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tot dan gaat er niets af. Valt er een pauze in deze tijd, dan komt die aan het eind, tenzij je werkdag dan al voorbij is."
+            "value": "Tot dan gaat er niets af en deze pauze wacht."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do tego czasu nic nie zadzwoni. Jeśli w tym czasie wypadnie przerwa, przyjdzie na końcu, chyba że dzień pracy już się skończy."
+            "value": "Do tego czasu nic nie zadzwoni, a ta przerwa poczeka."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Até lá nada toca. Se uma pausa calhar nesse tempo, chega no fim, a não ser que o teu dia de trabalho já tenha acabado."
+            "value": "Até lá nada toca e esta pausa espera."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "До этого времени ничего не зазвонит. Если за это время выпадет перерыв, он начнётся в конце, если рабочий день ещё не закончится."
+            "value": "До этого времени ничего не зазвонит, а этот перерыв подождёт."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "До того часу нічого не задзвонить. Якщо за цей час випаде перерва, вона почнеться наприкінці, якщо робочий день ще не закінчиться."
+            "value": "До того часу нічого не задзвонить, а ця перерва зачекає."
+          }
+        }
+      }
+    },
+    "Nothing rings until then. If a break falls into this time, one is due at the end.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis dahin klingelt nichts. Fällt eine Pause in diese Zeit, kommt sie am Ende."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta entonces no suena nada. Si una pausa cae en ese tiempo, llega al final."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien ne sonne d’ici là. Si une pause tombe dans ce délai, elle vient à la fin."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino ad allora non suona nulla. Se una pausa cade in questo tempo, arriva alla fine."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tot dan gaat er niets af. Valt er een pauze in deze tijd, dan komt die aan het eind."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do tego czasu nic nie zadzwoni. Jeśli w tym czasie wypadnie przerwa, przyjdzie na końcu."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até lá nada toca. Se uma pausa calhar nesse tempo, chega no fim."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До этого времени ничего не зазвонит. Если за это время выпадет перерыв, он начнётся в конце."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До того часу нічого не задзвонить. Якщо за цей час випаде перерва, вона почнеться наприкінці."
           }
         }
       }
@@ -17765,6 +18113,64 @@
         }
       }
     },
+    "Postpone…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschieben …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplazar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reporter…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimanda…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitstellen…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przełóż…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adiar…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести…"
+          }
+        }
+      }
+    },
     "Privacy": {
       "localizations": {
         "de": {
@@ -18751,6 +19157,64 @@
         }
       }
     },
+    "Ring again in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder klingeln in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a sonar en"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonner à nouveau dans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suona di nuovo tra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weer afgaan over"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadzwoń znowu za"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar a tocar daqui a"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напомнить через"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагадати через"
+          }
+        }
+      }
+    },
     "Ring in one minute": {
       "localizations": {
         "de": {
@@ -19563,6 +20027,64 @@
         }
       }
     },
+    "Skip it and end the day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auslassen und Tag beenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltarla y terminar el día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sauter et finir la journée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltala e chiudi la giornata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sla over en sluit de dag af"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomiń i zakończ dzień"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltá-la e terminar o dia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить и закончить день"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустити й закінчити день"
+          }
+        }
+      }
+    },
     "Some alarms are not set": {
       "localizations": {
         "de": {
@@ -20197,6 +20719,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Поставте телефон на підлогу перед головою, а не збоку."
+          }
+        }
+      }
+    },
+    "Start now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt anfangen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar ahora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer maintenant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia ora"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begin nu"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zacznij teraz"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar agora"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почати"
           }
         }
       }
@@ -21647,6 +22227,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Більше не накопичити. Блискавки знову підуть у рахунок, коли заморозка спрацює."
+          }
+        }
+      }
+    },
+    "That was the last break today.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das war die letzte Pause heute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa fue la última pausa de hoy."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’était la dernière pause d’aujourd’hui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Era l’ultima pausa di oggi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dat was de laatste pauze van vandaag."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To była ostatnia przerwa na dziś."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foi a última pausa de hoje."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это был последний перерыв на сегодня."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це була остання перерва на сьогодні."
           }
         }
       }
@@ -24145,6 +24783,64 @@
         }
       }
     },
+    "Waiting since %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet seit %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera desde las %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente depuis %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa dalle %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wacht sinds %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czeka od %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À espera desde as %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ждёт с %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чекає з %@"
+          }
+        }
+      }
+    },
     "Walk": {
       "localizations": {
         "de": {
@@ -24373,6 +25069,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тиждень"
+          }
+        }
+      }
+    },
+    "What about your last break?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist mit deiner letzten Pause?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué hacemos con tu última pausa?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Et votre dernière pause ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E la tua ultima pausa?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En je laatste pauze?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co z ostatnią przerwą?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E a tua última pausa?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что с последним перерывом?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що з останньою перервою?"
           }
         }
       }
@@ -26057,6 +26811,122 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваші присідання, складені у висоту: приблизно %@"
+          }
+        }
+      }
+    },
+    "Your work day is over by then, so no break comes after it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Arbeitstag ist dann schon vorbei, danach kommt keine Pause mehr."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para entonces tu jornada ya habrá terminado, así que después no llega ninguna pausa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre journée de travail sera alors finie, aucune pause ne viendra après."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A quell’ora la giornata di lavoro è finita, quindi dopo non arriva nessuna pausa."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je werkdag is dan al voorbij, dus daarna komt er geen pauze meer."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzień pracy już się wtedy skończy, więc potem nie będzie przerwy."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessa altura o teu dia de trabalho já acabou, por isso depois não vem nenhuma pausa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рабочий день к тому времени закончится, поэтому перерыва после не будет."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робочий день до того часу закінчиться, тому перерви після не буде."
+          }
+        }
+      }
+    },
+    "Your work day is over. Do the last break, or end the day: then it counts as skipped.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Arbeitstag ist vorbei. Mach die letzte Pause oder beende den Tag: dann gilt sie als ausgelassen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu jornada ha terminado. Haz la última pausa o termina el día: entonces cuenta como saltada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre journée de travail est finie. Faites la dernière pause ou finissez la journée : elle comptera alors comme sautée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La giornata di lavoro è finita. Fai l’ultima pausa o chiudi la giornata: allora vale come saltata."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je werkdag is voorbij. Doe de laatste pauze of sluit de dag af: dan telt hij als overgeslagen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzień pracy się skończył. Zrób ostatnią przerwę albo zakończ dzień: wtedy liczy się jako pominięta."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu dia de trabalho acabou. Faz a última pausa ou termina o dia: então conta como saltada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рабочий день закончился. Сделайте последний перерыв или закончите день, тогда он будет считаться пропущенным."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робочий день закінчився. Зробіть останню перерву або закінчіть день, тоді вона вважатиметься пропущеною."
           }
         }
       }

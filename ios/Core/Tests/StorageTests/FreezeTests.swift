@@ -13,7 +13,7 @@ extension StorageTests {
     }
 
     private func pass(to day: Double) throws {
-        try store.recordMissedSlots(now: at(day * 86400 + 7200), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(day * 86400 + 7200), calendar: calendar)
     }
 
     @Test func aMissedDayUsesTheFirstFreezeAndIsShownOnce() throws {

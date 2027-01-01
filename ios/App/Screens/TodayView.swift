@@ -36,9 +36,7 @@ struct TodayView: View {
                     if start != nil, model.today.hold == nil, !model.today.upcoming.isEmpty {
                         VStack(spacing: Space.xs) {
                             AppButton("Don't ring for now", kind: .secondary, fill: true) { asksHowLong = true }
-                                .holdDialog(isPresented: $asksHowLong) { minutes in
-                                    Task { await model.hold(minutes: minutes) }
-                                }
+                                .holdDialog(model, isPresented: $asksHowLong)
                             Text("For a meeting, a meal or a trip.").type(.bodySm).foregroundStyle(AppColor.textMuted)
                                 .multilineTextAlignment(.center)
                         }
@@ -115,9 +113,14 @@ struct TodayView: View {
     }
 
     private func content(isWorkDay: Bool, now: Date) -> CountdownCard.Content {
+        // One that has come waits. No other is counted down to, not even in the second before its page is there.
+        if model.today.waiting != nil { return .due }
         if model.today.startsTomorrow { return .startsTomorrow }
-        if !isWorkDay { return .restDay }
-        guard let next = model.today.upcoming.first(where: { $0 > now }) else { return .noneLeft }
+        if !isWorkDay, model.today.upcoming.isEmpty { return .restDay }
+        // Where alarms are not allowed nobody is called, and the next one follows.
+        let rings = model.alarmAccess == .granted
+        guard let next = model.today.upcoming.first(where: { rings || $0 > now }) else { return .noneLeft }
+        guard next > now else { return .due }
         let left = Duration.seconds(next.timeIntervalSince(now).rounded(.up))
         return .counting(
             left.formatted(.time(pattern: left >= .seconds(3600) ? .hourMinuteSecond : .minuteSecond)))

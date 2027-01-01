@@ -30,6 +30,8 @@ public enum ContactResult: Equatable, Sendable {
     case ringing(breakID: UUID, grace: GraceChange)
     /// Second report of the same alarm. Nothing to register.
     case alreadyHandled(breakID: UUID)
+    /// The break waits, and nothing rings for it: work is over, or the user is in a meeting.
+    case quiet(breakID: UUID, cancel: [UUID])
     /// The test alarm. No break.
     case test
     /// Not ours any more, or its break is over.
@@ -68,7 +70,9 @@ public struct DaySummary: Equatable, Sendable {
     /// Of completed walks only.
     public var steps = 0
     public var streak = DayStreak()
-    /// When something rings, later today. Without the breaks started early or held.
+    /// Since when a break waits. Until it is answered there is no next one.
+    public var waiting: Date?
+    /// When something rings, later today. Without the breaks started early or held. Empty while one waits.
     public var upcoming: [Date] = []
     public var hold: Hold?
     /// The day counts and no break is left. A new schedule starts tomorrow then.
@@ -84,7 +88,7 @@ public struct DaySummary: Equatable, Sendable {
 
     public init(
         slots: Int = 0, completed: Int = 0, squats: Int = 0, pushups: Int = 0, steps: Int = 0,
-        streak: DayStreak = DayStreak(), upcoming: [Date] = [], hold: Hold? = nil, isFinished: Bool = false,
+        streak: DayStreak = DayStreak(), waiting: Date? = nil, upcoming: [Date] = [], hold: Hold? = nil, isFinished: Bool = false,
         startsTomorrow: Bool = false, isPerfect: Bool = false, next: BreakPlan? = nil
     ) {
         self.slots = slots
@@ -93,6 +97,7 @@ public struct DaySummary: Equatable, Sendable {
         self.pushups = pushups
         self.steps = steps
         self.streak = streak
+        self.waiting = waiting
         self.upcoming = upcoming
         self.hold = hold
         self.isFinished = isFinished
@@ -108,8 +113,11 @@ public struct Hold: Equatable, Sendable {
     /// A break was held, or will be, and is due at the end.
     public let hasBreak: Bool
     public let isFromCalendar: Bool
+    /// What was held does not come back: work is over by then.
+    public let outlastsWork: Bool
 
-    public init(until: Date, hasBreak: Bool, isFromCalendar: Bool) {
+    public init(until: Date, hasBreak: Bool, isFromCalendar: Bool, outlastsWork: Bool = false) {
+        self.outlastsWork = outlastsWork
         self.until = until
         self.hasBreak = hasBreak
         self.isFromCalendar = isFromCalendar

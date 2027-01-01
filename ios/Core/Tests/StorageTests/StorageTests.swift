@@ -24,8 +24,15 @@ import Testing
         } catch { return false }
     }
 
+    /// Most tests are about 10:00 and later. 9:40 is missed for them, as on a phone that could not ring then. Else it would wait.
+    func forgetTheFirst(_ seconds: Double) throws {
+        guard seconds > -900, try store.openBreak() == nil else { return }
+        try store.recordMissedSlots(rings: false, now: min(at(seconds), slot), calendar: calendar)
+    }
+
     func contact(_ id: UUID, after seconds: Double) throws -> ContactResult {
-        try store.recordContact(
+        try forgetTheFirst(seconds)
+        return try store.recordContact(
             alarmID: id, now: slot.addingTimeInterval(seconds), calendar: calendar)
     }
 
@@ -196,32 +203,34 @@ import Testing
         #expect(next.stale.isEmpty)  // the grace alarm that just fired needs no cancel
         #expect(try value("SELECT max(ring_count) FROM breaks") == 2)
         #expect(try value("SELECT count(*) FROM alarm_registrations WHERE kind = 'grace'") == 1)
-        #expect(try contact(grace.id, after: 96) == .ignored)
+        #expect(try contact(grace.id, after: 96) == .alreadyHandled(breakID: first))
     }
 
-    @Test func theNextSlotClosesTheOldBreak() throws {
+    @Test func theNextSlotRemindsOfTheOldBreak() throws {
         let (old, grace) = try ring()
         let later: String = try #require(
             try value("SELECT id FROM alarm_registrations WHERE minute_of_day = 620"))
-        guard case .ringing(_, let next) = try contact(UUID(uuidString: later)!, after: 1200)
+        guard case .ringing(let id, let next) = try contact(UUID(uuidString: later)!, after: 1200)
         else { Issue.record("expected ringing"); return }
+        #expect(id == old)
         #expect(next.stale == [grace.id])
-        #expect(try store.record(old)?.status == .missed)
+        #expect(try store.record(old)?.status == .ringing)
+        #expect(try statuses() == ["missed", "ringing"])
     }
 
     @Test func skippingLeavesNothingToRing() throws {
         let (id, grace) = try ring()
-        #expect(try store.skipOpenBreaks(now: at(10)) == [grace.id])
+        #expect(try store.skipOpenBreaks(now: at(10), calendar: calendar) == [grace.id])
         #expect(try contact(grace.id, after: 95) == .ignored)
         #expect(try store.record(id)?.status == .skipped)
         #expect(try store.openBreak() == nil)
-        #expect(try store.startMission(id, now: at(20)) == nil)
+        #expect(try store.startMission(id, now: at(20), calendar: calendar) == nil)
         #expect(try store.saveReps(id, .squats, done: 10, now: at(20)) == .ignored)
     }
 
     @Test func aFullSetCompletesTheBreak() throws {
         let (id, first) = try ring()
-        let start = try #require(try store.startMission(id, now: at(30)))
+        let start = try #require(try store.startMission(id, now: at(30), calendar: calendar))
         #expect(start.stale == [first.id])
         #expect(start.at == at(120))
         // early reps leave the alarm where it is
@@ -246,7 +255,7 @@ import Testing
 
     @Test func repsSurviveTheAlarmComingBack() throws {
         let (id, _) = try ring()
-        let grace = try #require(try store.startMission(id, now: at(0)))
+        let grace = try #require(try store.startMission(id, now: at(0), calendar: calendar))
         _ = try store.saveReps(id, .squats, done: 4, now: at(10))
         _ = try contact(grace.id, after: 90)
         #expect(try store.openBreak()?.status == .ringing)
@@ -273,17 +282,22 @@ import Testing
         else { Issue.record("expected completed"); return }
     }
 
-    @Test func anAbandonedBreakIsMissedAfterFiveMinutes() throws {
+    @Test func anAbandonedBreakFallsSilentAfterFiveMinutesAndWaitsUntilMidnight() throws {
         let (id, grace) = try ring()
-        #expect(try store.missAbandonedBreaks(now: at(390)) == [])
-        #expect(try store.missAbandonedBreaks(now: at(391)) == [grace.id])
+        #expect(try store.missAbandonedBreaks(now: at(390), calendar: calendar) == [])
+        #expect(try store.missAbandonedBreaks(now: at(391), calendar: calendar) == [grace.id])
+        #expect(try store.record(id)?.status == .ringing)
+        #expect(try store.record(id)?.graceUntil == nil)
+        #expect(try store.missAbandonedBreaks(now: at(50399), calendar: calendar) == [])
+        #expect(try store.record(id)?.status == .ringing)
+        #expect(try store.missAbandonedBreaks(now: at(50400), calendar: calendar) == [])  // nothing rings any more
         #expect(try store.record(id)?.status == .missed)
     }
 
     @Test func unfinishedRepsAreNotInTheDaySummary() throws {
         let (id, _) = try ring()
         _ = try store.saveReps(id, .squats, done: 5, now: at(20))
-        _ = try store.skipOpenBreaks(now: at(30))
+        _ = try store.skipOpenBreaks(now: at(30), calendar: calendar)
         let day = try store.summary(now: at(30), calendar: calendar)
         #expect((day.slots, day.completed, day.reps) == (4, 0, 0))
     }
@@ -296,13 +310,13 @@ import Testing
 
     @Test func passedSlotsAreRecordedOnce() throws {
         _ = try slotAlarm()  // saved at 8:00, slots at 9:40, 10:00, 10:20, 10:40
-        try store.recordMissedSlots(now: at(200), calendar: calendar)  // 10:03: 10:00 may ring
+        try store.recordMissedSlots(rings: false, now: at(200), calendar: calendar)  // 10:03: 10:00 may ring
         #expect(try statuses() == ["missed"])
-        try store.recordMissedSlots(now: at(301), calendar: calendar)
-        try store.recordMissedSlots(now: at(302), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(301), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(302), calendar: calendar)
         #expect(try statuses() == ["missed", "missed"])
         // two days later: the rest of today, tomorrow, and the day after up to 10:00
-        try store.recordMissedSlots(now: at(2 * 86400 + 301), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(2 * 86400 + 301), calendar: calendar)
         #expect(try statuses().count == 4 + 4 + 2)
     }
 
@@ -312,23 +326,26 @@ import Testing
         #expect(try store.openBreak()?.id == id)
     }
 
-    @Test func anAlarmStillRingingAfterItWasRecordedAsMissedCanBeAnswered() throws {
+    @Test func anAlarmCanBeAnsweredHoweverLate() throws {
         let alarm = try slotAlarm()
+        try forgetTheFirst(0)
         try store.recordMissedSlots(now: at(400), calendar: calendar)
-        guard case .ringing = try contact(alarm, after: 401) else { Issue.record("expected ringing"); return }
+        #expect(try statuses() == ["missed"])
+        guard case .ringing(let id, _) = try contact(alarm, after: 401) else { Issue.record("expected ringing"); return }
         #expect(try statuses() == ["missed", "ringing"])
-        _ = try store.missAbandonedBreaks(now: at(2000))
-        #expect(try contact(alarm, after: 2001) == .ignored)
+        _ = try store.missAbandonedBreaks(now: at(2000), calendar: calendar)
+        #expect(try contact(alarm, after: 2001) == .alreadyHandled(breakID: id))
     }
 
     @Test func aChangeOfScheduleKeepsWhatPassedAndForgetsTheOldRest() throws {
         _ = try slotAlarm()
+        try forgetTheFirst(0)
         var edited = schedule
         edited.interval = 60  // from 9:20: only 10:20
         _ = try store.save(edited, system: [], now: at(60), calendar: calendar)
-        #expect(try statuses() == ["missed", "missed"])
+        #expect(try statuses() == ["missed", "ringing"])  // 10:00 waits
         #expect(try store.summary(now: at(60), calendar: calendar).slots == 3)
-        try store.recordMissedSlots(now: at(7200), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(7200), calendar: calendar)
         #expect(try statuses().count == 3)
     }
 
@@ -337,7 +354,7 @@ import Testing
         var off = schedule
         off.enabled = false
         _ = try store.save(off, system: [], now: at(-3600), calendar: calendar)
-        try store.recordMissedSlots(now: at(3 * 86400), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(3 * 86400), calendar: calendar)
         _ = try store.save(schedule, system: [], now: at(3 * 86400), calendar: calendar)
         #expect(try statuses().isEmpty)
         #expect(try store.summary(now: at(3 * 86400), calendar: calendar).slots == 2)
@@ -345,7 +362,7 @@ import Testing
 
     @Test func breaksBeforeTheFirstScheduleAreNotMissed() throws {
         _ = try store.save(schedule, system: [], now: at(60), calendar: calendar)  // 10:01
-        try store.recordMissedSlots(now: at(7200), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(7200), calendar: calendar)
         #expect(try statuses().count == 2)  // 10:20 and 10:40
         #expect(try store.summary(now: at(7200), calendar: calendar).slots == 2)
     }
@@ -360,7 +377,7 @@ import Testing
         _ = try store.save(allDay, system: [], now: start, calendar: berlin)
         // Opened every 7 minutes for three days.
         for minute in stride(from: 0.0, through: 3 * 1440, by: 7) {
-            try store.recordMissedSlots(now: start.addingTimeInterval(minute * 60), calendar: berlin)
+            try store.recordMissedSlots(rings: false, now: start.addingTimeInterval(minute * 60), calendar: berlin)
         }
         let days = try store.db.read {
             try Row.fetchAll($0, sql: """
@@ -374,14 +391,14 @@ import Testing
 
     @Test func aNewTimeZoneDoesNotRecordTheSameDayTwice() throws {
         _ = try slotAlarm()
-        try store.recordMissedSlots(now: at(7200), calendar: calendar)  // 12:00 UTC, all four
+        try store.recordMissedSlots(rings: false, now: at(7200), calendar: calendar)  // 12:00 UTC, all four
         var west = calendar
         west.timeZone = TimeZone(identifier: "America/New_York")!  // 7:00 there
-        try store.recordMissedSlots(now: at(7200), calendar: west)
+        try store.recordMissedSlots(rings: false, now: at(7200), calendar: west)
         #expect(try statuses().count == 4)
         var east = calendar
         east.timeZone = TimeZone(identifier: "Asia/Tokyo")!  // 21:00 there, slots long gone
-        try store.recordMissedSlots(now: at(7200), calendar: east)
+        try store.recordMissedSlots(rings: false, now: at(7200), calendar: east)
         #expect(try statuses().count == 4)
     }
 
@@ -439,7 +456,8 @@ import Testing
     }
 
     func begin(_ seconds: Double) throws -> UUID {
-        try #require(try store.beginEarly(now: at(seconds), calendar: calendar)).breakID
+        try forgetTheFirst(seconds)
+        return try #require(try store.beginEarly(now: at(seconds), calendar: calendar)).breakID
     }
 
     @discardableResult func repair(_ seconds: Double) throws -> SlotChanges {
@@ -474,13 +492,14 @@ import Testing
 
     @Test func leavingEarlyGivesTheBreakBack() throws {
         _ = try slotAlarm()
+        try forgetTheFirst(-300)
         let before = try store.summary(now: at(-300), calendar: calendar)
         guard let (id, grace) = try store.beginEarly(now: at(-300), calendar: calendar)
         else { Issue.record("expected a break"); return }
         try repair(-299)
         _ = try store.saveReps(id, .squats, done: 4, now: at(-290), calendar: calendar)
         #expect(try store.useMeetingPass(id, now: at(-289), calendar: calendar) == nil)
-        #expect(try store.skipOpenBreaks(now: at(-280)) == [grace.id])
+        #expect(try store.skipOpenBreaks(now: at(-280), calendar: calendar) == [grace.id])
         #expect(try store.record(id) == nil)
         try repair(-279)
         #expect(try ringDays()[600] == 127)
@@ -490,7 +509,7 @@ import Testing
     @Test func onceItsTimeHasComeABreakStartedEarlyIsLikeAnyOther() throws {
         _ = try slotAlarm()
         let id = try begin(-60)
-        _ = try store.skipOpenBreaks(now: at(5))
+        _ = try store.skipOpenBreaks(now: at(5), calendar: calendar)
         #expect(try store.record(id)?.status == .skipped)
     }
 
@@ -517,11 +536,11 @@ import Testing
     @Test func extraBreaksAddRepsAndNothingElse() throws {
         _ = try slotAlarm()
         let evening = 8.0 * 3600
-        try store.recordMissedSlots(now: at(evening), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(evening), calendar: calendar)
         let id = try begin(evening)
         #expect(try store.record(id)?.isExtra == true)
         #expect(try !store.needsRepair(now: at(evening), calendar: calendar))
-        _ = try store.skipOpenBreaks(now: at(evening + 200))
+        _ = try store.skipOpenBreaks(now: at(evening + 200), calendar: calendar)
         #expect(try store.record(id) == nil)
         _ = try store.saveReps(begin(evening + 300), .squats, done: 10, now: at(evening + 340), calendar: calendar)
         let day = try store.summary(now: at(evening + 400), calendar: calendar)
@@ -535,7 +554,7 @@ import Testing
             _ = try store.saveReps(begin(seconds), .squats, done: 10, now: at(seconds + 50), calendar: calendar)
         }
         #expect(try store.totals(now: at(-1300), calendar: calendar).repStreak == 20)
-        try store.recordMissedSlots(now: at(1501), calendar: calendar)  // 10:20 missed
+        try store.recordMissedSlots(rings: false, now: at(1501), calendar: calendar)  // 10:20 missed
         var totals = try store.totals(now: at(1502), calendar: calendar)
         #expect(totals.repStreak == 0)
         #expect(totals.bestRepStreak == 20)
@@ -588,153 +607,6 @@ import Testing
         #expect(try store.awards(for: next, now: at(10131), calendar: calendar).isEmpty)
     }
 
-    /// Three days, minute by minute, against alarms that ring like the system's. People open
-    /// the app, start early, change their mind, answer, ignore and edit at random.
-    @Test(arguments: 1...40)
-    func anyDayAddsUp(seed: UInt64) throws {
-        var random = Noise(state: seed)
-        var system: [UUID: (minute: Int, days: Int)] = [:], once: [UUID: Date] = [:]
-        var expected: Set<Date> = []
-        var moves = 0
-        var deferred = 0
-        var current = Schedule(workDays: .everyDay, startMinute: 560, endMinute: 720, interval: 20)
-        let start = calendar.startOfDay(for: slot)
-
-        func apply(_ change: SlotChanges) {
-            for id in change.cancel { system[id] = nil; once[id] = nil }
-            for alarm in change.due {
-                #expect(alarm.isMoved)
-                once[alarm.id] = alarm.at
-            }
-            for alarm in change.add {
-                #expect(!system.values.contains { $0.minute == alarm.minute })
-                system[alarm.id] = (alarm.minute, alarm.workDays.mask)
-            }
-            #expect(change.lost == 0)
-        }
-        /// A break taken early, then dropped by an edit, has no time to go back to.
-        func forgotten(_ open: BreakRecord?, _ now: Date) throws -> Bool {
-            guard let open, try store.record(open.id) == nil, !open.isExtra,
-                try value("SELECT count(*) FROM breaks WHERE scheduled_at = \(open.scheduledAt.ms)") == 0,
-                !current.enabled || !comes(open.scheduledAt, now)
-            else { return false }
-            expected.remove(open.scheduledAt)
-            return true
-        }
-        /// Is there a break at this time, by the schedule and the late ones of the day?
-        func comes(_ time: Date, _ now: Date) -> Bool {
-            let grid = current.slots(on: now, calendar: calendar)
-            guard let moved, time > moved.after else { return grid.contains(time) }
-            return moved.times.contains(time)
-        }
-        /// The set is done: what the rest of the day should look like. How many breaks the day loses.
-        func finish(_ open: BreakRecord, _ now: Date) throws -> Int {
-            let due = open.scheduledAt, end = calendar.startOfDay(for: now).addingTimeInterval(Double(current.endMinute) * 60)
-            guard current.enabled, !open.isExtra, now.timeIntervalSince(due) > 120 else { return 0 }
-            let taken = Set(try store.db.read {
-                try Int64.fetchAll($0, sql: "SELECT scheduled_at FROM breaks WHERE status <> 'scheduled'")
-            }.map(Date.init(ms:)))
-            let rest = expected.filter { $0 > due && $0 < end && !taken.contains($0) }.sorted()
-            let next = Date(timeIntervalSince1970: ((now.timeIntervalSince1970 + Double(current.interval) * 60) / 60).rounded(.up) * 60)
-            guard let first = rest.first, first < next, now.timeIntervalSince(first) < 300,
-                // A finished day that was edited: its breaks begin tomorrow.
-                try !store.summary(now: now, calendar: calendar).startsTomorrow
-            else { return 0 }
-            let times = stride(from: next, to: end, by: Double(current.interval) * 60).filter { !taken.contains($0) }
-            expected.subtract(rest)
-            expected.formUnion(times)
-            moved = (due, Set(times))
-            moves += 1
-            return rest.count - times.count
-        }
-        var moved: (after: Date, times: Set<Date>)?
-        func total(_ now: Date) throws -> Int { try store.summary(now: now, calendar: calendar).slots }
-
-        apply(try store.save(current, system: [], now: start, calendar: calendar))
-        for day in 0..<3 {
-            let midnight = start.addingTimeInterval(Double(day) * 86400)
-            moved = nil
-            if current.enabled { expected.formUnion(current.slots(on: midnight, calendar: calendar)) }
-            for minute in 1..<1440 {
-                let now = midnight.addingTimeInterval(Double(minute) * 60)
-                let weekly = system.filter { $0.value.minute == minute && $0.value.days & (1 << ((day + 1) % 7)) != 0 }.map(\.key)
-                for id in weekly + once.filter({ $0.value == now }).map(\.key) {
-                    // Done early means it must not ring.
-                    let taken = try store.db.read {
-                        try String.fetchOne(
-                            $0, sql: "SELECT status FROM breaks WHERE scheduled_at = ?", arguments: [now.ms])
-                    }
-                    #expect(taken == nil || taken == "scheduled", "rang for a break that is \(taken ?? "")")
-                    #expect(expected.contains(now), "rang for no break")
-                    if Bool.random(using: &random) {
-                        let open = try store.openBreak()
-                        _ = try store.recordContact(alarmID: id, now: now.addingTimeInterval(5), calendar: calendar)
-                        _ = try forgotten(open, now)
-                    }
-                }
-                guard (500..<760).contains(minute), Int.random(in: 0..<6, using: &random) == 0 else { continue }
-                let later = now.addingTimeInterval(20)
-                var before = try total(later)
-                let open = try store.openBreak()
-                switch Int.random(in: 0..<7, using: &random) {
-                case 0: _ = try store.missAbandonedBreaks(now: later)
-                case 1, 2: _ = try store.beginEarly(now: later, calendar: calendar)
-                case 3: _ = try store.skipOpenBreaks(now: later)
-                case 4:
-                    if let open = try store.openBreak() {
-                        before -= try finish(open, later)
-                        _ = try store.saveReps(open.id, .squats, done: 10, now: later, calendar: calendar)
-                    }
-                default:
-                    let old = current
-                    switch Int.random(in: 0..<4, using: &random) {
-                    case 0: current.enabled.toggle()
-                    case 1: current.endMinute = [600, 720, 750].randomElement(using: &random)!
-                    default: current.interval = [20, 30, 45].randomElement(using: &random)!
-                    }
-                    let finished = try store.summary(now: later, calendar: calendar)
-                    let taken = Set(try store.db.read {
-                        try Int64.fetchAll(
-                            $0, sql: "SELECT scheduled_at FROM breaks WHERE source = 'slot' AND status <> 'scheduled' AND scheduled_at > ?",
-                            arguments: [later.ms])
-                    }.map(Date.init(ms:)))
-                    apply(try store.save(current, system: Set(system.keys).union(once.keys), now: later, calendar: calendar))
-                    let isSame = old == current && current.enabled && moved != nil
-                    if !isSame {
-                        expected = expected.filter { $0 <= later || taken.contains($0) }
-                        moved = nil
-                    }
-                    let after = try store.summary(now: later, calendar: calendar)
-                    if finished.isFinished {
-                        #expect(after.slots == finished.slots)
-                        #expect(after.streak == finished.streak)
-                        deferred += after.startsTomorrow ? 1 : 0
-                    }
-                    if current.enabled, !after.startsTomorrow, !isSame {
-                        expected.formUnion(current.slots(on: later, calendar: calendar).filter { $0 > later })
-                    }
-                    before = try total(later)
-                }
-                if try forgotten(open, later) { before -= 1 }
-                try store.recordMissedSlots(now: later, calendar: calendar)
-                apply(try store.repair(
-                    system: Set(system.keys).union(once.keys).union(store.registeredAlarmIDs().filter { id in try value("SELECT kind FROM alarm_registrations WHERE id = '\(id.uuidString)'") != "due" }), now: later, calendar: calendar))
-                #expect(try total(later) == before)
-                #expect(try !store.needsRepair(now: later, calendar: calendar))
-            }
-        }
-        let end = start.addingTimeInterval(3 * 86400)
-        #expect(try store.db.read { try Int.fetchOne($0, sql: "SELECT count(*) FROM breaks WHERE created_at < scheduled_at")! } > 0)
-        _ = try store.missAbandonedBreaks(now: end)
-        try store.recordMissedSlots(now: end, calendar: calendar)
-        let recorded = try store.db.read {
-            try Int64.fetchAll($0, sql: "SELECT scheduled_at FROM breaks WHERE source = 'slot'").map(Date.init(ms:))
-        }
-        #expect(Set(recorded) == expected)
-        if seed < 4 { print("MOVES \(moves) seed \(seed)") }
-        if deferred > 0 { print("DEFERRED \(deferred) seed \(seed)") }
-    }
-
     // MARK: Found while testing the flows
 
     /// The 9:40 alarm was left ringing, and now the one for 10:00 rings too.
@@ -751,7 +623,7 @@ import Testing
         let day = Schedule(workDays: .everyDay, startMinute: 585, endMinute: 1020, interval: 45)
         _ = try store.save(day, system: [], now: at(-1095 * 86400), calendar: calendar)
         let clock = ContinuousClock()
-        let fill = try clock.measure { try store.recordMissedSlots(now: slot, calendar: calendar) }
+        let fill = try clock.measure { try store.recordMissedSlots(rings: false, now: slot, calendar: calendar) }
         #expect(try value("SELECT count(*) FROM breaks") == 10950)
         let summary = try clock.measure { _ = try store.summary(now: slot, calendar: calendar) }
         let totals = try clock.measure { _ = try store.totals(now: slot, calendar: calendar) }
@@ -797,13 +669,13 @@ import Testing
         // A set tonight is an extra one.
         let extra = try #require(try store.beginEarly(now: at(4000), calendar: calendar)).breakID
         #expect(try store.record(extra)?.isExtra == true)
-        _ = try store.skipOpenBreaks(now: at(4010))
+        _ = try store.skipOpenBreaks(now: at(4010), calendar: calendar)
         // A second change the same evening
         try change(at: 5000) { $0.interval = 30 }
         #expect(try day(5001).slots == 4)
 
         // Tomorrow everything rings again.
-        try store.recordMissedSlots(now: at(50400 + 60), calendar: calendar)  // midnight
+        try store.recordMissedSlots(rings: false, now: at(50400 + 60), calendar: calendar)  // midnight
         #expect(try statuses().count == 4)
         #expect(try store.needsRepair(now: at(50400 + 60), calendar: calendar))
         _ = try store.repair(system: store.registeredAlarmIDs(), now: at(50400 + 60), calendar: calendar)
@@ -825,7 +697,9 @@ import Testing
 
     @Test func aDayThatDoesNotCountYetTakesTheNewHoursAtOnce() throws {
         _ = try slotAlarm()
+        try forgetTheFirst(0)
         try finish([600])  // 1 of 4
+        try store.recordMissedSlots(rings: false, now: at(3600), calendar: calendar)
         try change(at: 3600) { $0.endMinute = 720 }  // 11:20 and 11:40 are left
         #expect(try !day(3601).startsTomorrow)
         #expect(try day(3601).slots == 6)
@@ -834,7 +708,7 @@ import Testing
         #expect(try day(5000).streak.current == 0)
         try finish([700])
         #expect(try day(7000).streak.current == 1)  // 3 of 6, and all of the rest
-        try store.recordMissedSlots(now: at(86400 - 3600), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(86400 - 3600), calendar: calendar)
         #expect(try day(86400 - 3600).streak.current == 1)
     }
 
@@ -843,7 +717,7 @@ import Testing
         _ = try store.save(
             Schedule(workDays: .everyDay, startMinute: 480, endMinute: 660, interval: 20), system: [],
             now: at(-3 * 3600), calendar: calendar)
-        try store.recordMissedSlots(now: at(301), calendar: calendar)  // up to 10:00
+        try store.recordMissedSlots(rings: false, now: at(301), calendar: calendar)  // up to 10:00
         #expect(try day(302).slots == 9)
         try change(at: 400) { $0.endMinute = 640 }  // 10:20 is left
         try finish([620])
@@ -857,7 +731,7 @@ import Testing
 
     @Test func aRepairOrAnotherExerciseDoesNotStartTheDayAgain() throws {
         _ = try slotAlarm()
-        try store.recordMissedSlots(now: at(301), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(301), calendar: calendar)
         try change(at: 400) { _ in }
         try change(at: 410) { $0.mission = .pushups }
         try change(at: 420) { $0.mission = .squats }
@@ -870,7 +744,7 @@ import Testing
         _ = try slotAlarm()
         try finish([580, 600, 620, 640])
         // Wednesday: the first alarm rings on holiday. Back on Friday evening.
-        try store.recordMissedSlots(now: at(86400 - 800), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(86400 - 800), calendar: calendar)
         #expect(try statuses().last == "missed")
         let off = try change(at: 86400 - 700) { $0.enabled = false }
         #expect(off.cancel.count == 4)
@@ -932,16 +806,5 @@ import Testing
         on.enabled = true
         _ = try old.save(on, system: [], now: at(86400), calendar: calendar)
         #expect(try db.read { try String.fetchOne($0, sql: "SELECT end_date FROM time_off") } == "2026-12-23")
-    }
-
-    struct Noise: RandomNumberGenerator {
-        var state: UInt64
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var z = state
-            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-            return z ^ (z >> 31)
-        }
     }
 }

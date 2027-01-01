@@ -55,20 +55,21 @@ final class ProgressTests: XCTestCase {
     func testTheMonthsBefore() {
         launch("medals")
         let before = app.buttons["Month before"], after = app.buttons["Month after"]
-        reach(days.firstMatch)
+        // The first of a month has no other day to tap yet.
+        let today = app.descendants(matching: .any)["day 0"].firstMatch
+        reach(today)
         XCTAssertFalse(after.isEnabled)
-        let now = days.firstMatch.label
         before.tap()
         XCTAssert(after.wait(for: \.isEnabled, toEqual: true, timeout: 5))
         XCTAssert(days.firstMatch.wait(for: \.isHittable, toEqual: true, timeout: 5))
-        XCTAssertNotEqual(days.firstMatch.label, now)
+        XCTAssertFalse(today.exists && today.isHittable)
         days.firstMatch.tap()
         XCTAssert(text(", Squats").waitForExistence(timeout: 5))
         days.firstMatch.swipeLeft()
         XCTAssert(after.wait(for: \.isEnabled, toEqual: false, timeout: 5), "a swipe does not turn the month")
-        XCTAssertEqual(days.firstMatch.label, now)
+        XCTAssert(today.wait(for: \.isHittable, toEqual: true, timeout: 5))
         let place = before.frame.minY
-        days.firstMatch.swipeUp()
+        today.swipeUp()
         XCTAssertLessThan(before.frame.minY, place - 50, "the calendar holds the page")
     }
 

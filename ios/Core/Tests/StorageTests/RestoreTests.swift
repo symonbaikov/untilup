@@ -24,8 +24,8 @@ extension StorageTests {
 
     /// The order of `AppModel.reconcile`.
     private func wake(_ store: BreakStore, _ seconds: Double) throws -> SlotChanges {
-        _ = try store.missAbandonedBreaks(now: at(seconds))
-        try store.recordMissedSlots(now: at(seconds), calendar: calendar)
+        _ = try store.missAbandonedBreaks(now: at(seconds), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(seconds), calendar: calendar)
         try store.giveAwards(now: at(seconds), calendar: calendar)
         return try store.repair(system: [], now: at(seconds), calendar: calendar)
     }
@@ -190,7 +190,7 @@ extension StorageTests {
 
     @Test func aSetOpenDuringTheBackupIsNeitherDoneNorMissed() throws {
         let id = try ring().breakID
-        _ = try store.startMission(id, now: at(5))
+        _ = try store.startMission(id, now: at(5), calendar: calendar)
         let copy = try opened(86400 - 7200, backup: 10)
         let changes = try wake(copy, 86400 - 7200)
         #expect(try copy.openBreak() == nil && copy.record(id) == nil)
@@ -223,7 +223,7 @@ extension StorageTests {
 
     @Test func aBackupTakenDuringASetDoesNotOpenIt() throws {
         let id = try ring().breakID
-        _ = try store.startMission(id, now: at(5))
+        _ = try store.startMission(id, now: at(5), calendar: calendar)
         _ = try store.saveReps(id, .squats, done: 4, now: at(20), calendar: calendar)
         let copy = try restored()
         #expect(try copy.openBreak() != nil)

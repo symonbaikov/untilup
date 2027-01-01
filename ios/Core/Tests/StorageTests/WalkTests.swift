@@ -37,7 +37,7 @@ extension StorageTests {
     @Test func stepsCountFromTheFirstAnswer() throws {
         let (id, grace) = try ringWalk()
         #expect(try store.record(id)?.startedAt == slot)
-        _ = try store.startMission(id, now: at(20))
+        _ = try store.startMission(id, now: at(20), calendar: calendar)
         #expect(try store.record(id)?.startedAt == slot)
         _ = try contact(grace.id, after: 91)
         #expect(try store.record(id)?.startedAt == slot)
@@ -46,7 +46,7 @@ extension StorageTests {
     @Test func aSetStillStartsWithTheSet() throws {
         let (id, _) = try ring()
         #expect(try store.record(id)?.startedAt == nil)
-        _ = try store.startMission(id, now: at(20))
+        _ = try store.startMission(id, now: at(20), calendar: calendar)
         #expect(try store.record(id)?.startedAt == at(20))
         #expect(try store.record(id)?.walkTime(until: at(60)) == nil)
     }
@@ -54,7 +54,7 @@ extension StorageTests {
     /// The phone reports late, in jumps, and corrects itself.
     @Test func aWalkIsDoneAtItsTargetHoweverTheStepsArrive() throws {
         let (id, _) = try ringWalk()
-        _ = try store.startMission(id, now: at(5))
+        _ = try store.startMission(id, now: at(5), calendar: calendar)
         #expect(try steps(id, 60, at: 40) != .ignored)
         #expect(try steps(id, 55, at: 42) == .saved(nil))
         #expect(try store.record(id)?.stepsDone == 60)
@@ -86,23 +86,24 @@ extension StorageTests {
         #expect(try value("SELECT ring_count FROM breaks WHERE status = 'ringing'") == 2)
     }
 
-    /// 100 steps with the phone locked, and the app opened only after the break was lost.
+    /// 100 steps with the phone locked, and the app opened only after the alarm fell silent.
     @Test func aWalkNobodySawIsFoundLater() throws {
         let (id, _) = try ringWalk()
         let time = try #require(try store.record(id)?.walkTime(until: at(400)))
-        #expect(time.start == slot && time.end == at(390))
+        #expect(time.start == slot && time.end == at(400))
         guard case .completed = try steps(id, 100, at: 400) else { Issue.record("not completed"); return }
-        #expect(try store.missAbandonedBreaks(now: at(400)) == [])
+        #expect(try store.missAbandonedBreaks(now: at(400), calendar: calendar) == [])
         #expect(try store.record(id)?.status == .completed)
     }
 
-    /// Later steps do not bring a lost break back, and too few do not either.
-    @Test func tooFewStepsDoNotReviveALostBreak() throws {
+    /// 11:06, and work is over at 11:00: steps are kept, and do not set an alarm.
+    @Test func stepsAfterWorkCountWithoutASound() throws {
         let (id, _) = try ringWalk()
         #expect(try steps(id, 60, at: 4000) == .saved(nil))
-        #expect(try store.missAbandonedBreaks(now: at(4000)).count == 1)
-        #expect(try store.record(id)?.status == .missed)
+        #expect(try store.missAbandonedBreaks(now: at(4000), calendar: calendar).count == 1)
+        #expect(try store.record(id)?.status == .ringing)
         #expect(try store.summary(now: at(4001), calendar: calendar).steps == 0)
+        #expect(try steps(id, 100, at: 5000) == .completed(cancel: []))
     }
 
     @Test func stepsAreNoReps() throws {

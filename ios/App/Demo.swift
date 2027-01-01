@@ -24,7 +24,11 @@ enum Demo: String {
     case tired
     case ringing, ring, mission, both, pushupsFirst, passed, noPass, early, medal, climb, resume
     // Things that go wrong, for the tests.
-    case refused, broken, abandoned, noCamera, frozen, almost
+    case refused, broken, noCamera, frozen, almost
+    /// It rang nine minutes ago and nobody came. In the second one work is over since.
+    case waiting, waitingLate
+    /// The last break of the day rings, and work is over in ten minutes: asked to ring later, the app asks back.
+    case lastOne
     /// Nobody can be seen, or someone who does not move.
     case dark, uncounted
     /// 100 steps instead of a set: the alarm, under way, and one walk done today.
@@ -81,8 +85,9 @@ enum Demo: String {
     static let openMedal = UserDefaults.standard.string(forKey: "open")
     /// `-pair YES`: `setup`, `desk` and `bolt` with squats and push-ups.
     static let pair = UserDefaults.standard.bool(forKey: "pair")
-    /// `-later YES`: the alarm of `ring` and others begins five seconds after the start, with the app open.
+    /// `-later YES`: the break of `ring` and others comes with the next minute, with the app open.
     static let later = UserDefaults.standard.bool(forKey: "later")
+    private static let nextMinute = Date(timeIntervalSince1970: (Date.now.addingTimeInterval(15).timeIntervalSince1970 / 60).rounded(.up) * 60)
     static let scrollAnchor: UnitPoint = UserDefaults.standard.bool(forKey: "bottom") ? .bottom : .top
 
     static var cameraWasAsked = false
@@ -101,15 +106,14 @@ enum Demo: String {
 
     /// A break is on, or its alarm rings.
     private var rings: Bool {
-        [.ringing, .ring, .tired, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .car, .elephant, .longneck, .whale, .thunder, .globe, .record, .week, .abandoned,
+        [.ringing, .ring, .tired, .five, .bolt, .mission, .both, .pushupsFirst, .passed, .noPass, .medal, .climb, .car, .elephant, .longneck, .whale, .thunder, .globe, .record, .week, .waiting, .waitingLate, .lastOne,
          .noCamera, .frozen, .almost, .dark, .uncounted, .walkRing, .walk, .walkStill, .walkDenied, .walkAway, .distance, .walkUnknown, .walkedBefore, .walkedLittle].contains(self)
     }
 
     /// How long ago the alarm was answered.
     private var answered: Double {
         switch self {
-        // Its alarm came back almost five minutes ago.
-        case .abandoned: 382
+        case .waiting, .waitingLate: 540
         case .walkAway, .distance, .walkUnknown: 600
         case .walkStill, .walkDenied: 45
         // Too long ago for lightning. Else a set begun in the first seconds of a minute would get that medal as well.
@@ -135,6 +139,15 @@ enum Demo: String {
     }
 
     func prepare(_ store: BreakStore) throws -> any AlarmBackend {
+        let alarms = try arrange(store)
+        // Nobody answered the earlier breaks of the day. They are over, or the first of them would wait.
+        if !rings, ![.welcome, .setup, .setupDenied, .permissions, .resume].contains(self) {
+            try store.recordMissedSlots(rings: false, now: .now.addingTimeInterval(Grace.missedAfter))
+        }
+        return alarms
+    }
+
+    private func arrange(_ store: BreakStore) throws -> any AlarmBackend {
         let alarms = PretendAlarms(
             self == .denied ? .denied : [.welcome, .setup, .setupDenied, .permissions, .restored].contains(self) ? .notDetermined : .authorized,
             answer: self == .setupDenied ? .denied : .authorized)
@@ -172,11 +185,13 @@ enum Demo: String {
             return alarms
         }
         // Due the minute it was answered. Else it would be a late one by chance, and move the rest of the day.
-        let answer = calendar.dateComponents([.hour, .minute], from: .now.addingTimeInterval(-answered))
-        let due = answer.hour! * 60 + answer.minute!, first = rings ? 20 + due % 20 : 20
+        // A later one: with the next minute, or the one after it when that is too near to see the app before.
+        let answer = calendar.dateComponents([.hour, .minute], from: Self.later ? Self.nextMinute : .now.addingTimeInterval(-answered))
+        // Otherwise the next one is ten minutes away, so that none comes by chance.
+        let due = answer.hour! * 60 + answer.minute!, first = rings ? 20 + due % 20 : [.noneLeft, .finished].contains(self) ? 20 : 20 + (minute + 10) % 20
         let schedule = [.bolt, .week].contains(self) ? Schedule(workDays: self == .week ? WorkDays(mask: 1 << today)! : .everyDay, startMinute: max(20, due), endMinute: max(21, due + 1), interval: 20, mission: Self.pair ? .both : .squats) : Schedule(
             workDays: self == .rest ? WorkDays(mask: 127 & ~(1 << today))! : .everyDay,
-            startMinute: first, endMinute: [.noneLeft, .finished].contains(self) ? 21 : 1440, interval: 20,
+            startMinute: first, endMinute: [.noneLeft, .finished].contains(self) ? 21 : self == .waitingLate ? max(21, due + 5) : self == .lastOne ? max(21, due + 10) : 1440, interval: 20,
             mission: [.tired, .car, .elephant, .longneck, .whale, .globe].contains(self) ? .pushups : [.both, .pushupsFirst].contains(self) ? .both : self == .turns ? .turns : walks ? .walk : .squats,
             squatReps: self == .five ? 5 : 10, pushupReps: self == .turns ? 5 : self == .globe ? 20 : 10)
 
@@ -230,12 +245,14 @@ enum Demo: String {
             }
         }
         if self == .walked {
-            let time = calendar.startOfDay(for: .now).addingTimeInterval(1205)
+            let time = calendar.startOfDay(for: .now).addingTimeInterval(Double(slots[0].minute * 60 + 5))
             if case .ringing(let id, _) = try store.recordContact(alarmID: slots[0].id, now: time) {
                 _ = try store.saveSteps(id, steps: 100, now: time.addingTimeInterval(60))
             }
         }
         if self == .timeOff {
+            // The earlier breaks are over, or one of them would wait.
+            try store.recordMissedSlots(rings: false, now: .now.addingTimeInterval(Grace.missedAfter))
             var off = schedule
             off.enabled = false
             _ = try store.save(off, system: alarms.ids)
@@ -243,16 +260,20 @@ enum Demo: String {
         }
 
         if rings {
-            let contact = Date.now.addingTimeInterval(-answered)
+            let contact = Self.later ? Self.nextMinute : Date.now.addingTimeInterval(-answered)
             let c = calendar.dateComponents([.hour, .minute], from: contact)
             let now = c.hour! * 60 + c.minute!
             let last = slots.lastIndex { $0.minute <= now } ?? slots.count - 1
-            if self == .ringing {
+            let shown = [.noPass, .globe].contains(self) ? max(0, last - 2) : last
+            try store.recordMissedSlots(rings: false, now: calendar.startOfDay(for: .now).addingTimeInterval(Double(slots[shown].minute) * 60))
+            if [.waiting, .waitingLate].contains(self) {
+                // Nobody heard it.
+            } else if self == .ringing {
                 alarms.ringing = slots[last].id
             } else if Self.later {
                 let id = slots[last].id
                 Task {
-                    try? await Task.sleep(for: .seconds(5))
+                    try? await Task.sleep(for: .seconds(Self.nextMinute.timeIntervalSinceNow))
                     alarms.ringing = id
                 }
             } else {

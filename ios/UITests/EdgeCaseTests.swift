@@ -45,6 +45,9 @@ final class EdgeCaseTests: XCTestCase {
         see("Alarms are off, so no break can ring", within: 10)
         XCTAssertFalse(app.buttons["Set my alarms"].isEnabled)
         XCTAssertFalse(app.alerts.firstMatch.exists)
+        // The phone's own question about the camera would lie over the next test.
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["kTCCServiceCamera-allow-button"].firstMatch
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
     }
 
     /// A new phone, filled from the backup of the old one.
@@ -133,11 +136,64 @@ final class EdgeCaseTests: XCTestCase {
         onlySlotAlarms(71)
     }
 
-    func testABreakLeftOnScreenEndsByItself() {
-        launch("abandoned")
+    /// It rang nine minutes ago: no countdown to the next one, the break itself.
+    func testABreakNobodyAnsweredIsOnScreenAndWaits() {
+        launch("waiting")
         see("Up you get")
-        see("Up next", within: 20)
-        onlySlotAlarms(71)
+        see("Waiting since")
+        XCTAssertFalse(text("Up next").exists)
+        // Still there after another look.
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        see("Waiting since")
+        app.buttons["Start the set"].tap()
+        see("Set finished", within: 45)
+        app.buttons["Back to Today"].tap()
+        // A full interval, and not eleven minutes.
+        see("Up next")
+        XCTAssert(text("19:").waitForExistence(timeout: 3) || text("20:").exists, "the next one is not a full interval away")
+    }
+
+    func testABreakCanBePostponed() throws {
+        launch("ring")
+        app.buttons["Postpone…"].tap()
+        see("this break waits")
+        app.buttons["30 minutes"].tap()
+        see("Quiet until")
+        see("Then your break comes")
+        XCTAssertFalse(text("What about your last break?").exists)
+    }
+
+    /// Work is over in ten minutes: the app says so, and does what it is told.
+    func testALastBreakIsNotPostponedPastTheEndOfWorkWithoutAWord() throws {
+        for answer in ["Back", "Do it at", "Skip it and end the day"] {
+            launch("lastOne")
+            app.buttons["Postpone…"].tap()
+            app.buttons["60 minutes"].tap()
+            see("is later than the end of your work day")
+            app.alerts.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", answer)).firstMatch.tap()
+            switch answer {
+            case "Back": see("Up you get")
+            case "Do it at":
+                see("Quiet until")
+                see("Then your break comes")
+            default: see("That's it for today")
+            }
+        }
+    }
+
+    func testAfterWorkTheLastBreakIsAskedAbout() throws {
+        launch("waitingLate")
+        see("Your work day is over")
+        XCTAssertFalse(app.buttons["Postpone…"].exists)
+        XCTAssertFalse(text("Alarm returns").exists)
+        try app.audit("after work")
+        app.buttons["End the day"].tap()
+        see("That's it for today")
+        launch("waitingLate")
+        app.buttons["Do the last one"].tap()
+        see("Set finished", within: 45)
+        see("That was the last break today")
     }
 
     func testACameraThatStopsIsSaidAndGoesOn() {

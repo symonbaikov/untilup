@@ -6,7 +6,7 @@ public enum Migrations {
     public static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         // Never edited once they are on a phone. Later changes get their own.
-        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15"] {
+        for version in ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15", "v16"] {
             migrator.registerMigration(version) { db in
                 let url = Bundle.module.url(forResource: "schema-\(version)", withExtension: "sql")!
                 try db.execute(sql: String(contentsOf: url, encoding: .utf8))
@@ -42,13 +42,18 @@ public final class BreakStore: Sendable {
 
     /// Saves the schedule and makes the slot registrations match it. `system` is what
     /// AlarmKit has now. Slots of the old schedule that have passed are recorded first.
-    /// On a finished day the new breaks begin tomorrow, unless `startToday`.
+    /// On a finished day the new breaks begin tomorrow, unless `startToday`. A break that waits stays, unless alarms are
+    /// not allowed (`rings` is false).
     public func save(
-        _ schedule: Schedule, system: Set<UUID>, startToday: Bool = false, now: Date = .now,
+        _ schedule: Schedule, system: Set<UUID>, startToday: Bool = false, rings: Bool = true, now: Date = .now,
         calendar: Calendar = .current
     ) throws -> SlotChanges {
         try db.write { db in
-            try Self.fillPassedSlots(before: now, now: now, calendar: calendar, db)
+            if rings, try Self.openWaiting(now: now, calendar: calendar, db) != nil {
+                try Self.fillDeadSlots(now: now, calendar: calendar, db)
+            } else {
+                try Self.fillPassedSlots(before: now, now: now, calendar: calendar, db)
+            }
             let old = try Self.schedule(db)
             let finished = try !startToday && Self.isFinished(
                 Self.today(now: now, calendar: calendar, db), now: now, calendar: calendar, db)
@@ -312,7 +317,8 @@ public final class BreakStore: Sendable {
         try db.read { try Self.record(id, $0) }
     }
 
-    public func summary(now: Date = .now, calendar: Calendar = .current) throws -> DaySummary {
+    /// `rings`: alarms are allowed. Else only a break that was begun waits.
+    public func summary(rings: Bool = true, now: Date = .now, calendar: Calendar = .current) throws -> DaySummary {
         try db.read { db in
             let date = calendar.localDate(now), number = try Self.dayNumber(date, db)
             let days = try Self.tallies(now: now, calendar: calendar, db)
@@ -326,11 +332,13 @@ public final class BreakStore: Sendable {
             let schedule = try Self.schedule(db), start = try Self.startsAt(db)
             let waits = start > now.ms && schedule?.enabled == true
                 && schedule!.slots(on: now, calendar: calendar).contains { $0 > now }
+            let waiting = try rings || Self.isBreakOpen(db) ? Self.waiting(now: now, calendar: calendar, db) : nil
             return DaySummary(
                 slots: today.slots, completed: today.completed, squats: reps[0], pushups: reps[1],
                 steps: reps[2],
                 streak: try Self.streak(days, today: number, db),
-                upcoming: try schedule.map { try Self.upcoming($0, now: now, calendar: calendar, db) } ?? [],
+                waiting: waiting,
+                upcoming: try waiting == nil ? schedule.map { try Self.upcoming($0, now: now, calendar: calendar, db) } ?? [] : [],
                 hold: try schedule.flatMap { try Self.activeHold($0, now: now, calendar: calendar, db) },
                 isFinished: try Self.isFinished(today, now: now, calendar: calendar, db), startsTomorrow: waits,
                 isPerfect: today.isPerfect, next: try schedule.map { try Self.nextPlan($0, db) })
@@ -350,16 +358,19 @@ public final class BreakStore: Sendable {
             let days = try starts.dropLast().enumerated().map { ahead, day in
                 let breaks = try Self.upcoming(schedule, on: day, after: now, calendar: calendar, db)
                 return Glance.Day(
-                    start: day, breaks: breaks, slots: ahead == 0 ? today.slots : breaks.count,
+                    start: day, until: Self.workEnd(schedule, on: day, calendar: calendar), breaks: breaks, slots: ahead == 0 ? today.slots : breaks.count,
                     completed: ahead == 0 ? today.completed : 0)
             }
             var glance = Glance(days: days, ends: starts.last!, zone: calendar.timeZone.identifier)
             glance.isOff = !schedule.enabled
             glance.isDone = today.counts
             glance.quiet = try Self.activeHold(schedule, now: now, calendar: calendar, db)?.until
-            glance.open = try Int64.fetchOne(
-                db, sql: "SELECT coalesce(grace_until, scheduled_at) FROM breaks WHERE status IN ('ringing', 'mission') ORDER BY scheduled_at DESC LIMIT 1")
-                .map { Date(ms: $0).addingTimeInterval(Grace.missedAfter) }
+            if let open = try Self.openRecord(db), let grace = open.graceUntil { glance.open = grace.addingTimeInterval(Grace.missedAfter) }
+            if let waiting = try Self.waiting(now: now, calendar: calendar, db) {
+                // After work it waits without a sound, and there is nothing to call for.
+                let end = Self.workEnd(schedule, on: waiting, calendar: calendar).flatMap { waiting > $0 ? starts.first { $0 > now } : $0 }
+                glance.open = [glance.open, end].compactMap(\.self).max()
+            }
             glance.streak = try Self.streak(tallies, today: number, db).current
             // A day with breaks can end it when it is over, unless it counts. Days without any cannot.
             let risky = days.dropFirst(today.counts || today.slots == 0 ? 1 : 0).first { $0.slots > 0 }
@@ -491,7 +502,7 @@ public final class BreakStore: Sendable {
     // MARK: Transitions
 
     /// Starts today's next break before its alarm, or an extra one when none is left.
-    /// nil when a break is already open, during a hold, or without a schedule.
+    /// One that waits comes first. nil when a break is already open, during a hold, or without a schedule.
     public func beginEarly(
         now: Date = .now, calendar: Calendar = .current
     ) throws -> (breakID: UUID, grace: GraceChange)? {
@@ -499,6 +510,7 @@ public final class BreakStore: Sendable {
             guard try !Self.isBreakOpen(db), let schedule = try Self.schedule(db),
                 try Self.activeHold(schedule, now: now, calendar: calendar, db) == nil
             else { return nil }
+            if let id = try Self.openWaiting(now: now, calendar: calendar, db) { return (id, try Self.setGrace(of: id, now: now, db)) }
             let next = try Self.upcoming(schedule, now: now, calendar: calendar, db).first
             // The one due after a meeting still to come.
             if let next, let id = try String.fetchOne(
@@ -524,16 +536,17 @@ public final class BreakStore: Sendable {
         }
     }
 
-    /// Records slots nobody answered as missed. We cannot see an alarm fire, so a slot that
-    /// never rang looks the same. A slot due a moment ago may still be ringing: not yet.
-    public func recordMissedSlots(now: Date = .now, calendar: Calendar = .current) throws {
+    /// Records the breaks nobody answered on days that are over as missed. Today's wait, unless alarms are not allowed
+    /// (`rings` is false): then nobody was called, and only one due a moment ago is left alone.
+    public func recordMissedSlots(rings: Bool = true, now: Date = .now, calendar: Calendar = .current) throws {
         try db.write {
-            try Self.fillPassedSlots(
-                before: now.addingTimeInterval(-Grace.missedAfter), now: now, calendar: calendar, $0)
+            try rings
+                ? Self.fillDeadSlots(now: now, calendar: calendar, $0)
+                : Self.fillPassedSlots(before: now.addingTimeInterval(-Grace.missedAfter), now: now, calendar: calendar, $0)
         }
     }
 
-    /// First contact after an alarm fired: the user pressed stop or open.
+    /// An alarm rang, and the user pressed stop or open. While a break waits, every alarm is about that one.
     public func recordContact(
         alarmID: UUID, now: Date = .now, calendar: Calendar = .current
     ) throws -> ContactResult {
@@ -541,7 +554,8 @@ public final class BreakStore: Sendable {
             guard let alarm = try Row.fetchOne(
                 db, sql: "SELECT * FROM alarm_registrations WHERE id = ?",
                 arguments: [alarmID.uuidString])
-            else { return .ignored }
+            // Forgotten meanwhile: its break had moved, or nobody had come.
+            else { return try Self.arrive(now: now, calendar: calendar, db) }
 
             let kind: String = alarm["kind"]
             try db.execute(
@@ -551,68 +565,43 @@ public final class BreakStore: Sendable {
                 try Self.delete(alarmID, db)
                 return .test
             }
-            let breakID: UUID
-            var stale: [UUID] = []
-
-            if kind == "grace" {
-                breakID = UUID(uuidString: alarm["break_id"])!
-                guard try Self.isOpen(breakID, db) else { return .ignored }
-            } else {
-                let last: Date?
-                if kind == "due" {
-                    last = Date(ms: alarm["fire_at"])
-                } else {
-                    last = WorkDays(mask: alarm["work_days"])?.lastOccurrence(
-                        ofMinute: alarm["minute_of_day"], before: now, calendar: calendar)
+            var due: Date?, stale: [UUID] = []
+            if kind != "grace" {
+                due = kind == "due"
+                    ? Date(ms: alarm["fire_at"])
+                    : WorkDays(mask: alarm["work_days"])?.lastOccurrence(ofMinute: alarm["minute_of_day"], before: now, calendar: calendar)
+                // A break of the schedule comes before an extra one. Not when it was done early, or held.
+                if let due, try Self.openRecord(db)?.isExtra == true, try Self.waitingSlot(now: now, calendar: calendar, db).map({ $0 <= due }) == true {
+                    stale = try Self.closeOpenBreaks(as: .missed, except: nil, now: now, db)
                 }
-                guard let due = last else { return .ignored }
-
-                if let row = try Row.fetchOne(
-                    db, sql: "SELECT id, status, ring_count FROM breaks WHERE scheduled_at = ?",
-                    arguments: [due.ms])
-                {
-                    breakID = UUID(uuidString: row["id"])!
-                    switch BreakStatus(rawValue: row["status"])! {
-                    case .scheduled: try Self.settlePlan(of: breakID, db)
-                    case .ringing, .mission: return .alreadyHandled(breakID: breakID)
-                    // Recorded as missed while it was in fact still ringing. Not when a later
-                    // one was answered: two can ring at once, and the older one is over.
-                    case .missed where row["ring_count"] == 0:
-                        let later = try Bool.fetchOne(
-                            db, sql: "SELECT EXISTS (SELECT 1 FROM breaks WHERE scheduled_at > ? AND ring_count > 0)",
-                            arguments: [due.ms])!
-                        if later { return .ignored }
-                        try db.execute(
-                            sql: "UPDATE breaks SET ended_at = NULL WHERE id = ?",
-                            arguments: [breakID.uuidString])
-                    default: return .ignored
-                    }
-                } else {
-                    // The schedule starts tomorrow, and this one rang all the same.
-                    guard try due.ms >= Self.startsAt(db), let schedule = try Self.schedule(db) else { return .ignored }
-                    // Held, and it rang all the same.
-                    guard try !Self.heldTimes(after: due.ms, db).contains(due) else { return .ignored }
-                    try Self.fillPassedSlots(before: due, now: now, calendar: calendar, db)
-                    breakID = try Self.addBreak(
-                        due, source: "slot", status: .scheduled,
-                        schedule: schedule, now: now, calendar: calendar, db)
-                }
-                stale = try Self.closeOpenBreaks(as: .missed, except: breakID, now: now, db)
             }
-
-            let grace = try Self.setGrace(of: breakID, now: now, db)
-            try db.execute(
-                sql: """
-                    UPDATE breaks SET status = 'ringing', ring_count = ring_count + 1,
-                      started_at = CASE WHEN steps_target > 0 THEN coalesce(started_at, ?) ELSE started_at END
-                    WHERE id = ?
-                    """,
-                // Who stops the alarm may walk off at once, without opening the app.
-                arguments: [now.ms, breakID.uuidString])
-            return .ringing(
-                breakID: breakID,
-                grace: GraceChange(
-                    id: grace.id, at: grace.at, stale: (stale + grace.stale).filter { $0 != alarmID }))
+            let id: UUID
+            if kind == "grace", let own = (alarm["break_id"] as String?).flatMap(UUID.init), try Self.isOpen(own, db) {
+                id = own
+            } else if let waiting = try Self.openWaiting(now: now, calendar: calendar, db) {
+                id = waiting
+            } else if let due, let open = try Self.openRecord(db), open.scheduledAt == due {
+                return .alreadyHandled(breakID: open.id)
+            } else {
+                return .ignored
+            }
+            let old = try Self.record(id, db)!
+            let isOwn = old.scheduledAt == due
+            // Stop and open can both report the same ring.
+            if isOwn, try Int.fetchOne(db, sql: "SELECT ring_count FROM breaks WHERE id = ?", arguments: [id.uuidString])! > 0 {
+                return .alreadyHandled(breakID: id)
+            }
+            try db.execute(sql: "UPDATE breaks SET ring_count = ring_count + 1 WHERE id = ?", arguments: [id.uuidString])
+            try Self.noteAnswer(to: id, now: now, db)
+            // The app was looked at before the button was heard.
+            if isOwn, old.graceUntil != nil { return .alreadyHandled(breakID: id) }
+            if old.status == .mission { try db.execute(sql: "UPDATE breaks SET status = 'ringing' WHERE id = ?", arguments: [id.uuidString]) }
+            switch try Self.callBack(id, now: now, calendar: calendar, db) {
+            case .ringing(_, let grace):
+                return .ringing(breakID: id, grace: GraceChange(id: grace.id, at: grace.at, stale: (stale + grace.stale).filter { $0 != alarmID }))
+            case .quiet(_, let cancel): return .quiet(breakID: id, cancel: (stale + cancel).filter { $0 != alarmID })
+            case let other: return other
+            }
         }
     }
 
@@ -626,18 +615,19 @@ public final class BreakStore: Sendable {
     }
 
     /// An alarm that rang on in front of the open app was stopped: the time until it returns begins now.
-    /// nil once the set has begun, or the break is over.
-    public func renewGrace(_ id: UUID, now: Date = .now) throws -> GraceChange? {
+    /// nil once the set has begun, or the break is over, or must not ring.
+    public func renewGrace(_ id: UUID, now: Date = .now, calendar: Calendar = .current) throws -> GraceChange? {
         try db.write { db in
-            guard try Self.record(id, db)?.status == .ringing else { return nil }
+            guard try Self.record(id, db)?.status == .ringing, try Self.mayRing(id, now: now, calendar: calendar, db) else { return nil }
             return try Self.setGrace(of: id, now: now, db)
         }
     }
 
     /// The set begins, or goes on after the alarm came back. nil when the break is over.
-    public func startMission(_ id: UUID, now: Date = .now) throws -> GraceChange? {
+    public func startMission(_ id: UUID, now: Date = .now, calendar: Calendar = .current) throws -> GraceChange? {
         try db.write { db in
             guard try Self.isOpen(id, db) else { return nil }
+            try Self.keepClear(after: id, now: now, calendar: calendar, db)
             let grace = try Self.setGrace(of: id, now: now, db)
             try db.execute(
                 sql: "UPDATE breaks SET status = 'mission', started_at = coalesce(started_at, ?) WHERE id = ?",
@@ -698,8 +688,9 @@ public final class BreakStore: Sendable {
                 try Self.giveAwards(for: id, now: now, calendar: calendar, db)
                 return .completed(cancel: cancel)
             }
-            // Read too late to save the break: it is lost all the same.
-            guard movesAlarm, let grace = old.graceUntil, let lostAt = old.lostAt, now <= lostAt else { return .saved(nil) }
+            // Without an alarm to move, the break waits as before, with more steps.
+            guard movesAlarm, let grace = old.graceUntil, try old.status == .mission || Self.mayRing(id, now: now, calendar: calendar, db)
+            else { return .saved(nil) }
             let change = grace.timeIntervalSince(now) < Grace.seconds - Grace.step
                 ? try Self.setGrace(of: id, now: now, db) : nil
             try db.execute(
@@ -766,9 +757,13 @@ public final class BreakStore: Sendable {
     }
 
     /// Emergency stop. Returns the alarms to cancel, so nothing rings again. A break that
-    /// was started early goes back to its time.
-    public func skipOpenBreaks(now: Date = .now) throws -> [UUID] {
-        try db.write { try Self.closeOpenBreaks(as: .skipped, except: nil, now: now, $0) }
+    /// was started early goes back to its time. After a late one the rest of the day moves.
+    public func skipOpenBreaks(now: Date = .now, calendar: Calendar = .current) throws -> [UUID] {
+        try db.write { db in
+            let open = try Self.openRecord(db)
+            let cancel = try Self.closeOpenBreaks(as: .skipped, except: nil, now: now, db)
+            return try cancel + (open.map { try Self.shiftRest(after: $0.id, now: now, calendar: calendar, db) } ?? [])
+        }
     }
 
     /// "Can't right now": ends the break without a set. nil when no pass is left today,
@@ -781,23 +776,25 @@ public final class BreakStore: Sendable {
                 let record = try Self.record(id, db), try Self.isOpen(id, db), !record.isEarly(at: now),
                 try Self.passesLeft(for: id, db) > 0
             else { return nil }
-            let cancel = try Self.close(id, as: .busySkip, now: now, db)
+            let cancel = try Self.close(id, as: .busySkip, now: now, db) + Self.shiftRest(after: id, now: now, calendar: calendar, db)
             try Self.giveAwards(for: id, now: now, calendar: calendar, db)
             return cancel
         }
     }
 
-    /// Open breaks nobody came back to. Returns the alarms to cancel.
-    public func missAbandonedBreaks(now: Date = .now) throws -> [UUID] {
+    /// Open breaks nobody came back to. Returns the alarms to cancel. The break waits on without a sound. It is missed when
+    /// its day is over, and one begun before its time goes back to it.
+    public func missAbandonedBreaks(now: Date = .now, calendar: Calendar = .current) throws -> [UUID] {
         try db.write { db in
-            let limit = now.addingTimeInterval(-Grace.missedAfter)
-            let ids = try String.fetchAll(
-                db, sql: """
-                    SELECT id FROM breaks WHERE status IN ('ringing', 'mission')
-                      AND coalesce(grace_until, scheduled_at) < ?
-                    """, arguments: [limit.ms])
-            return try ids.compactMap(UUID.init).flatMap {
-                try Self.close($0, as: .missed, now: now, db)
+            let open = try String.fetchAll(db, sql: "SELECT id FROM breaks WHERE status IN ('ringing', 'mission')").compactMap(UUID.init)
+            return try open.compactMap { try Self.record($0, db) }.flatMap { record in
+                let isLeft = (record.graceUntil ?? record.scheduledAt).addingTimeInterval(Grace.missedAfter) < now
+                if record.isEarly(at: now) { return isLeft ? try Self.close(record.id, as: .missed, now: now, db) : [] }
+                guard Self.isAlive(record.scheduledAt, touched: record.graceUntil, now: now, calendar: calendar) else {
+                    if !record.isExtra { try Self.forgetRest(after: record.scheduledAt, until: now, calendar: calendar, db) }
+                    return try Self.close(record.id, as: .missed, now: now, db)
+                }
+                return isLeft && record.graceUntil != nil ? try Self.silence(record.id, now: now, db) : []
             }
         }
     }
@@ -1139,7 +1136,7 @@ public final class BreakStore: Sendable {
         return max(0, MeetingPass.perDay - used)
     }
 
-    private static func closeOpenBreaks(
+    static func closeOpenBreaks(
         as status: BreakStatus, except kept: UUID?, now: Date, _ db: Database
     ) throws -> [UUID] {
         let open = try String.fetchAll(
@@ -1153,7 +1150,7 @@ public final class BreakStore: Sendable {
         try close(id, as: .completed, now: now, db) + shiftRest(after: id, now: now, calendar: calendar, db)
     }
 
-    private static func close(
+    static func close(
         _ id: UUID, as status: BreakStatus, now: Date, _ db: Database
     ) throws -> [UUID] {
         if status == .skipped || status == .missed, try record(id, db)?.isEarly(at: now) == true {
@@ -1189,7 +1186,7 @@ public final class BreakStore: Sendable {
         return grace
     }
 
-    private static func dropGrace(of breakID: UUID, _ db: Database) throws -> [UUID] {
+    static func dropGrace(of breakID: UUID, _ db: Database) throws -> [UUID] {
         let ids = try String.fetchAll(
             db, sql: "SELECT id FROM alarm_registrations WHERE break_id = ?",
             arguments: [breakID.uuidString])

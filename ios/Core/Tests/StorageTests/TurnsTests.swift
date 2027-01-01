@@ -91,13 +91,13 @@ extension StorageTests {
         for _ in 0..<2 {
             let early = try #require(try store.beginEarly(now: at(300), calendar: calendar))
             #expect(try store.record(early.breakID)?.isWalk == true)
-            _ = try store.skipOpenBreaks(now: at(310))
+            _ = try store.skipOpenBreaks(now: at(310), calendar: calendar)
         }
         let third = try #require(try store.beginEarly(now: at(400), calendar: calendar))
         try finish(third.breakID, at: 500)
         // 10:40 is skipped.
         guard case .ringing = try contact(alarm(640), after: 2402) else { Issue.record("no break"); return }
-        _ = try store.skipOpenBreaks(now: at(2410))
+        _ = try store.skipOpenBreaks(now: at(2410), calendar: calendar)
         // And an extra one.
         let extra = try #require(try store.beginEarly(now: at(2500), calendar: calendar))
         try finish(extra.breakID, at: 2560)

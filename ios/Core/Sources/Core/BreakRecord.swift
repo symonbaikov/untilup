@@ -57,14 +57,10 @@ public struct BreakRecord: Equatable, Identifiable, Sendable {
     /// Steps instead of a set. Then there are no `exercises`.
     public var isWalk: Bool { stepsTarget > 0 }
 
-    /// When a break nobody came back to is lost. Steps after this do not count for it.
-    public var lostAt: Date? { graceUntil?.addingTimeInterval(Grace.missedAfter) }
-
-    /// The time in which steps count for this walk. nil before its alarm was answered.
+    /// The time in which steps count for this walk: until it is done. nil before its alarm was answered.
     public func walkTime(until now: Date) -> DateInterval? {
-        guard isWalk, let startedAt else { return nil }
-        let end = min(now, lostAt ?? now)
-        return end > startedAt ? DateInterval(start: startedAt, end: end) : nil
+        guard isWalk, let startedAt, now > startedAt else { return nil }
+        return DateInterval(start: startedAt, end: now)
     }
 
     /// What the camera has to count.

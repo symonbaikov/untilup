@@ -20,7 +20,7 @@ final class OpenAppTests: XCTestCase {
         app.launchArguments = ["-demo", demo, "-later", "YES"]
         app.launch()
         see("Up next", line: line)
-        see("Up you get", within: 10, line: line)
+        see("Up you get", within: 90, line: line)
         see("10 squats to do", line: line)
         // It would say so if the alarm had been silenced.
         XCTAssertFalse(text("Alarm returns in").waitForExistence(timeout: 3), line: line)

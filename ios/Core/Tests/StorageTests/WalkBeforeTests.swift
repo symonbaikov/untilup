@@ -81,7 +81,7 @@ extension StorageTests {
         _ = try store.saveReps(id, .squats, done: 1, now: at(1210), calendar: calendar)
         #expect(try store.timeBefore(id, now: at(1211)) == nil && take(id, at: 1211) == nil)
         #expect(try store.record(id)?.squatsDone == 1)
-        _ = try store.skipOpenBreaks(now: at(1220))
+        _ = try store.skipOpenBreaks(now: at(1220), calendar: calendar)
         #expect(try store.timeBefore(id, now: at(1221)) == nil && take(id, at: 1221) == nil)
     }
 
@@ -124,7 +124,7 @@ extension StorageTests {
         for alarm in alarms {
             let seconds = Double(alarm.minute - 600) * 60
             guard case .ringing(let id, _) = try contact(alarm.id, after: seconds) else { Issue.record("no break"); return }
-            _ = try store.startMission(id, now: at(seconds + 2))
+            _ = try store.startMission(id, now: at(seconds + 2), calendar: calendar)
             #expect(try take(id, at: seconds + 5) != nil)
         }
         #expect(try store.summary(now: at(3000), calendar: calendar).streak.current == 1)

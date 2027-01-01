@@ -39,10 +39,12 @@ struct CountdownCard: View {
                 Text("Your new schedule starts tomorrow.").type(.bodySm).foregroundStyle(AppColor.textMuted)
             case .restDay: Text("Rest day").type(.titleSm)
             }
-            if let onStart { AppButton(content.isQuiet ? extra : "Begin early", fill: true, action: onStart) }
+            if let onStart { AppButton(isDue ? "Start now" : content.isQuiet ? extra : "Begin early", fill: true, action: onStart) }
         }
         .panel()
     }
+
+    private var isDue: Bool { if case .due = content { true } else { false } }
 }
 
 /// In place of the countdown while nothing rings.
@@ -55,7 +57,7 @@ struct HoldCard: View {
             Text(hold.isFromCalendar ? "Busy in your calendar" : "As you asked")
                 .type(.label).foregroundStyle(AppColor.textMuted)
             Text("Quiet until \(hold.until.formatted(date: .omitted, time: .shortened))").type(.titleSm)
-            Text(hold.hasBreak ? "Then your break comes." : "No break is waiting.")
+            Text(hold.hasBreak ? "Then your break comes." : hold.outlastsWork ? "Your work day is over by then, so no break comes after it." : "No break is waiting.")
                 .type(.bodySm).foregroundStyle(AppColor.textMuted)
             AppButton("It's over", fill: true, action: onEnd)
         }

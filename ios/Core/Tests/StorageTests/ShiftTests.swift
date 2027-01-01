@@ -30,7 +30,7 @@ extension StorageTests {
         _ = try late(dueAlarm(), answered: 1570, done: 1600)
         try repair(1601)
         #expect(try day(1601).upcoming == [at(2760)])
-        try store.recordMissedSlots(now: at(3600), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(3600), calendar: calendar)
         #expect(try statuses() == ["missed", "completed", "completed", "missed"])
         // Tomorrow is a day like any other.
         try repair(4000)
@@ -54,29 +54,40 @@ extension StorageTests {
         try repair(2461)
         #expect(try day(2461).upcoming.isEmpty)
         #expect(try day(2461).slots == 3)
-        try store.recordMissedSlots(now: at(9000), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(9000), calendar: calendar)
         #expect(try statuses() == ["missed", "completed", "completed"])
     }
 
-    @Test func aSkippedOneAndAnExtraOneMoveNothing() throws {
+    @Test func aSkippedOneMovesTheRestToo() throws {
         guard case .ringing = try contact(slotAlarm(), after: 300) else { Issue.record("no break"); return }
-        _ = try store.skipOpenBreaks(now: at(360))
-        #expect(try day(361).upcoming == [at(1200), at(2400)])
+        _ = try store.skipOpenBreaks(now: at(360), calendar: calendar)
+        #expect(try day(361).upcoming == [at(1560), at(2760)])
+    }
+
+    @Test func aPassMovesTheRestToo() throws {
+        guard case .ringing(let id, _) = try contact(slotAlarm(), after: 300) else { Issue.record("no break"); return }
+        #expect(try store.useMeetingPass(id, now: at(360), calendar: calendar) != nil)
+        #expect(try day(361).upcoming == [at(1560), at(2760)])
+    }
+
+    @Test func anExtraOneMovesNothing() throws {
+        _ = try slotAlarm()
+        try store.recordMissedSlots(rings: false, now: at(3600), calendar: calendar)
         let extra = try begin(3700)
         try finishSet(extra, at: 4200)
         #expect(try value("SELECT count(*) FROM shifts") == 0)
     }
 
-    /// The steps of the 10:00 walk are read at 10:35. When it was done nobody knows, and 10:20 has passed.
-    @Test func stepsReadLongAfterwardsMoveNothing() throws {
+    /// The steps of the 10:00 walk are read at 10:25. When it was done nobody knows, and what was due since then is no break.
+    @Test func stepsReadLongAfterwardsMoveTheRest() throws {
         var walk = schedule
         walk.mission = .walk
         _ = try store.save(walk, system: [], now: at(-7200), calendar: calendar)
         guard case .ringing(let id, _) = try contact(slotAlarmAgain(600), after: 5) else { Issue.record("no break"); return }
-        _ = try store.saveSteps(id, steps: 100, now: at(2100), calendar: calendar)
-        #expect(try day(2101).upcoming == [at(2400)])
-        try store.recordMissedSlots(now: at(2101), calendar: calendar)
-        #expect(try statuses() == ["missed", "completed", "missed"])
+        _ = try store.saveSteps(id, steps: 100, now: at(1500), calendar: calendar)
+        #expect(try day(1501).upcoming == [at(2700)])
+        try store.recordMissedSlots(rings: false, now: at(1501), calendar: calendar)
+        #expect(try statuses() == ["missed", "completed", "scheduled"])
     }
 
     @Test func otherHoursAndTimeOffBeginAnew() throws {
@@ -99,7 +110,7 @@ extension StorageTests {
         try repair(362)
         #expect(try day(363).upcoming == [at(3000)])
         #expect(try value("SELECT count(*) FROM alarm_registrations WHERE kind = 'due'") == 1)
-        try store.recordMissedSlots(now: at(2990), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(2990), calendar: calendar)
         #expect(try statuses() == ["missed", "completed", "scheduled"])
     }
 
@@ -108,7 +119,7 @@ extension StorageTests {
         try repair(361)
         let id = try begin(1000)
         #expect(try store.record(id)?.scheduledAt == at(1560))
-        _ = try store.skipOpenBreaks(now: at(1010))
+        _ = try store.skipOpenBreaks(now: at(1010), calendar: calendar)
         try repair(1011)
         #expect(try day(1012).upcoming == [at(1560), at(2760)])
         #expect(try store.missingAlarms(system: store.registeredAlarmIDs(), now: at(1012), calendar: calendar) == 0)

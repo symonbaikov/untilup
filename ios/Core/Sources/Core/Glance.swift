@@ -5,14 +5,17 @@ import Foundation
 public struct Glance: Codable, Equatable, Sendable {
     public struct Day: Codable, Equatable, Sendable {
         public var start: Date
+        /// When work is over. nil: written by a version that did not know it.
+        public var until: Date?
         /// When something rings, from the moment of writing on.
         public var breaks: [Date]
         /// Every break of the day, and those done.
         public var slots: Int
         public var completed: Int
 
-        public init(start: Date, breaks: [Date], slots: Int, completed: Int = 0) {
+        public init(start: Date, until: Date? = nil, breaks: [Date], slots: Int, completed: Int = 0) {
             self.start = start
+            self.until = until
             self.breaks = breaks
             self.slots = slots
             self.completed = completed
@@ -50,7 +53,7 @@ public struct Glance: Codable, Equatable, Sendable {
     public var isDone = false
     /// Nothing rings until then.
     public var quiet: Date?
-    /// A break is on, and lost at this time.
+    /// A break is on or waits, until this time.
     public var open: Date?
     /// Days in a row. nil: hidden.
     public var streak: Int?
@@ -156,7 +159,8 @@ extension Glance {
         look.slots = day.slots
         if let streakHolds, date < streakHolds { look.streak = streak }
         let next = days.lazy.flatMap(\.breaks).first { $0 > date }
-        let isRinging = day.breaks.contains { $0 <= date && date < $0.addingTimeInterval(Grace.missedAfter) }
+        // Written before it rang, and nobody has answered since: it waits until work is over.
+        let isRinging = day.breaks.contains { $0 <= date && date < max($0.addingTimeInterval(Grace.missedAfter), day.until ?? $0) }
         if let open, date < open {
             look.what = .now
         } else if isRinging {
@@ -186,7 +190,7 @@ extension Glance {
     public func looks(from now: Date, limit: Int) -> [Look] {
         var times = days.flatMap(\.breaks).flatMap { [$0.addingTimeInterval(-Self.soon), $0, $0.addingTimeInterval(Grace.missedAfter)] }
         times += days.flatMap { day in Part.hours.compactMap { calendar.date(bySettingHour: $0, minute: 0, second: 0, of: day.start) } }
-        times += days.map(\.start) + [ends] + [quiet, open, streakHolds].compactMap(\.self)
+        times += days.map(\.start) + days.compactMap(\.until) + [ends] + [quiet, open, streakHolds].compactMap(\.self)
         var looks = [look(at: now)]
         for time in times.filter({ $0 > now }).sorted() {
             guard looks.count < limit else { break }
@@ -208,7 +212,7 @@ extension Glance {
         }
         var moved = self
         moved.zone = zone.identifier
-        moved.days = days.map { Day(start: move($0.start), breaks: $0.breaks.map(move), slots: $0.slots, completed: $0.completed) }
+        moved.days = days.map { Day(start: move($0.start), until: $0.until.map(move), breaks: $0.breaks.map(move), slots: $0.slots, completed: $0.completed) }
         moved.ends = move(ends)
         moved.streakHolds = streakHolds.map(move)
         // A pause and a break under way are moments, not times on the wall.

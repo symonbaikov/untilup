@@ -34,10 +34,10 @@ struct ProgressTab: View {
         }
     }
 
-    /// Demo data shows it only with `-year YES`, at any time of the year: pictures and tests stay the same all year.
+    /// Demo data shows it only with `-year YES`, the year most of its three weeks are in: on 1 January this one is still empty.
     private static func review(_ journal: Journal) -> Journal.Year? {
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "year") { return journal.year(Month(containing: journal.today).year, atLeast: 0) }
+        if UserDefaults.standard.bool(forKey: "year") { return journal.year(Month(containing: journal.today - 11).year, atLeast: 0) }
         if UserDefaults.standard.string(forKey: "demo") != nil { return nil }
         #endif
         return journal.yearInReview

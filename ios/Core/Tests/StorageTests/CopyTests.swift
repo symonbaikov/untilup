@@ -14,8 +14,8 @@ extension StorageTests {
     }
 
     private func wake(_ store: BreakStore, _ seconds: Double, system: Set<UUID> = []) throws -> SlotChanges {
-        _ = try store.missAbandonedBreaks(now: at(seconds))
-        try store.recordMissedSlots(now: at(seconds), calendar: calendar)
+        _ = try store.missAbandonedBreaks(now: at(seconds), calendar: calendar)
+        try store.recordMissedSlots(rings: false, now: at(seconds), calendar: calendar)
         try store.giveAwards(now: at(seconds), calendar: calendar)
         return try store.repair(system: system, now: at(seconds), calendar: calendar)
     }
@@ -93,7 +93,7 @@ extension StorageTests {
 
     @Test func aCopyMadeInTheMiddleOfASetDoesNotOpenIt() throws {
         let id = try ring().breakID
-        _ = try store.startMission(id, now: at(5))
+        _ = try store.startMission(id, now: at(5), calendar: calendar)
         try store.putBack(HistoryCopy(store.copy()), now: at(86400 - 7200), calendar: calendar)
         #expect(try store.openBreak() == nil && wake(store, 86400 - 7200).add.count == 4)
     }

@@ -7,9 +7,12 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | rule | definition |
 | --- | --- |
 | slots | a grid from work start, every interval, strictly before work end. A late break moves the rest of the day. First slot = start: it rings at the time that was set |
-| late break | done more than two minutes after its time: the next one comes a full interval after it was done, on a whole minute, and the rest of the day follows from there. Tomorrow is as the schedule says. What no longer fits before work ends is no slot and not missed. A skipped, passed or missed break, an extra one, or steps read when other breaks had passed move nothing: the app does not know of a break nobody answers. Other hours or time off begin the day anew |
+| a break that waits | a break that has come is the only one until it is answered: done, skipped, passed or postponed. Nobody has to have opened the app for that: it is worked out from the clock and the history. While it waits there is no next one, so no countdown anywhere, and every way into the app leads to it. Any alarm that rings meanwhile reminds of the same break. At midnight it is missed, or an hour after its time when it rang shortly before. Only it is: the others planned for the time it waited were never due, so a day on which nobody came has one missed break. Not without permission for alarms: then nobody was called, and it is missed after 5 minutes |
+| late break | answered more than two minutes after its time, in whatever way: the next one comes a full interval after that, on a whole minute, and the rest of the day follows from there. What was planned while it waited is no slot: not missed, and not in the day's total. So one late break can make a full day. Tomorrow is as the schedule says. What no longer fits before work ends is no slot either. An extra break moves nothing. Other hours or time off begin the day anew |
+| after work | a break that still waits when work is over makes no sound any more, except to call back to a set that has begun. The page asks: do the last one, or end the day, which is a skip. Until midnight nothing changes by itself |
 | "Start now" | takes the next slot of today early. With no slot left, creates a `manual` break (reps count, not part of the day's total). Leaving before the slot's time deletes the row and the slot rings as planned |
-| grace window | 90 s without progress: starts when the alert is stopped or the mission opens, restarts on every counted rep |
+| grace window | 90 s without progress: starts when the alert is stopped or the mission opens, restarts on every counted rep. Five minutes after it has run out the break falls silent and the screen may lock, but the break stays. The next alarm, or the next look into the app, begins it anew. Not in a hold |
+| a set and the next alarm | who answers an alarm or begins a set within 5 minutes of the next alarm is not called again by it: the rest of the day moves at once |
 | empty day | a work day with zero slots is treated as a non-work day |
 | day counts | on a work day: at least one completed, and either (completed + busy_skip) / slots >= 50% or every slot after the day's last restart completed or busy_skip |
 | restart | the hours, days or interval changed, or time off ended, with breaks still left that day. Another exercise, another number of reps or a repair is none |
@@ -31,16 +34,18 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | reps in a break | 5, 10, 15 or 20, chosen for squats and push-ups apart; ten at the start. A break under way keeps the number it began with |
 | a different one each time | squats, push-ups and a walk take turns, at least two of them. Next is the one not had for the longest time, whatever became of it: done, skipped or missed. A break left before its time gives its turn back. A held break gets its turn when it comes. No chance is involved, so Today can say what is next |
 | walk | another choice for a break: 100 steps, counted by the phone, no camera. A break is a walk or a set, never both |
-| where steps count from | the first answer to the alarm (or "Start walking" when begun early), so who stops the alarm can walk off at once. Up to the moment the break is lost: 90 s without a new step plus 5 min. Later steps do not bring a lost break back |
+| where steps count from | the first answer to the alarm (or "Start walking" when begun early), so who stops the alarm can walk off at once. Until the walk is done, skipped, passed or postponed. Postponed, they count from the next answer on |
 | steps | are no reps. A walk counts for the day, the day streak and the week medals; it neither adds to nor ends the rep streak, and gives nothing towards lifetime reps and rep medals. Capped at the target, shown on their own |
 | "I have walked" | offered a minute after the start, when no new step was counted for 20 s. Finishes the break like counting by hand. No steps are made up: the day keeps what the phone counted. Nothing limits it |
 | a walk just taken | a switch in Settings, off at first. When an alarm was answered and the phone counted 100 steps in the last ten minutes, the user can take them as the break. The alarm rings all the same: the app cannot look before. The ten minutes go on while the alarm is on screen, so steps after it count as well. Steps up to the end of the last break done are left out, so none counts twice. Not for a break begun early, and not with a rep in the set. It becomes a walk that is done (`walked_before`), with 100 steps and no reps, so it counts for all that walks count for, distance too. When breaks take turns, what it replaced comes next |
 | sound of the alarms | one for all, the system's unless another is chosen. An alarm keeps the sound it was set with, so a choice sets all of them again; while one rings, at the next look into the app. A sound this version does not have, and any on iOS 26.0, is the system's |
-| widget | the app writes down what it needs (`Glance`) whenever something changes: the breaks of eight days, today's count, the streak, and the reps of today and the six days before. The widget never opens the history. A break nobody answers leaves it after 5 minutes, as in the app. It shows no time while an alarm is missing or not allowed. The streak goes when a day has passed that could have ended it, and after eight days without the app only the wish to open it is left |
-| hold | a time in which nothing rings: 30, 60 or 90 minutes from Today, or a busy calendar event. Not past midnight. Not offered with a break open, during time off, without alarms, or when no break is left today. No second one while one runs |
+| widget | the app writes down what it needs (`Glance`) whenever something changes: the breaks of eight days, today's count, the streak, and the reps of today and the six days before. The widget never opens the history. A break nobody answers stays on it until work is over, and no time is shown meanwhile. It shows no time while an alarm is missing or not allowed. The streak goes when a day has passed that could have ended it, and after eight days without the app only the wish to open it is left |
+| hold | a time in which nothing rings: 30, 60 or 90 minutes from Today or from the page of a break, or a busy calendar event. Not past midnight. Not offered during time off, without alarms, or when no break is left today. No second one while one runs |
+| postponed | a hold from the page of a break: that break comes at the end, with the reps it has. As often as one likes, and no pass is used |
+| a hold that goes past work | would take the last break with it, so the app asks first: do it at that time, or skip it and end the day. The same when a meeting in the calendar goes on from the end of the hold. The late one rings though work is over, and counts for the day |
 | held slot | a slot in a hold is no slot: it is not missed, not in the day's total and not in the countdown. A slot done early stays done |
-| due break | when a hold held at least one slot, one break is due at its end, unless the work day is over by then: nothing rings after work, and what was held is gone. It is a slot like any other: in the total, missed when nobody answers. It cannot be held by the hold it ends. The next slot is held too when it is less than 10 minutes later |
-| ending a hold early | what was held so far is due now; if nothing was, nothing is |
+| due break | when a hold held at least one slot, one break is due at its end, unless the work day is over by then and the user has not asked for it: a meeting in the calendar that is longer than work takes the last break with it, and Today says so. It is a slot like any other: in the total, and it waits. The next one comes a full interval after it. It cannot be held by the hold it ends. The next slot is held too when it is less than 10 minutes later |
+| ending a hold early | what was held so far is due now, also after work when it was wanted then; if nothing was, nothing is |
 | overlapping holds | are one, and so one break. Events that touch as well |
 | asked for the calendar | once, right after the first setup, and again on a phone that was never asked though a copy or a backup says that breaks wait. A no there turns the waiting off. During a meeting no trial break is offered |
 | busy event | not all-day, not longer than 4 hours, not cancelled, not marked free, not declined by the user |
@@ -65,25 +70,30 @@ A break is due at a **slot**. The words in `code` are the ones in the database.
 | Overcoming | the rarest. Only with 20 push-ups every 20 minutes. Of the last seven days the first, today and at least five in all had three sets or more, counted by the camera to the end. The middle set of each day took no longer than that of the day before (2 % are the camera's), and today's a tenth less than the first day's. No day had more hard sets than the one before, and today none. Never announced: nobody should do 20 push-ups at every alarm for it |
 | medals still to come | the next one of each kind, the nearest first. No reps or height for who only walks, no lightning either, no distance for who never does, no weight without push-ups |
 
-Half of the breaks, five minutes and the grid of slots are choices. Ignoring an alarm and skipping it weigh the same for streaks.
+Half of the breaks, the waiting until midnight and the grid of slots are choices. Ignoring an alarm and skipping it weigh the same for streaks.
 
 ## A break, step by step
 
-The app does not run when an alarm fires: the system rings by itself. So a break is known from the first contact, a button of the alarm or the next look into the
-app, with the time it was due. A break nobody answered is known as missed only then.
+The app does not run when an alarm fires: the system rings by itself, also while another break waits. So a break gets its row at the first contact, a button of the
+alarm or the next look into the app, with the time it was due. Which comes first does not matter: both ask for the break that waits (`BreakStore.openWaiting`).
 
 With the app on screen it looks every second. When an alarm begins to ring, the break comes up by itself behind the system's banner, and that is the first contact. The
-alarm rings on until the user starts, skips, passes or stops it, and the 90 s begin anew when it is stopped. Untouched, the break is missed after 90 s and 5 min like any other, and the alarm falls silent.
+alarm rings on until the user starts, skips, passes, postpones or stops it, and the 90 s begin anew when it is stopped. Untouched, it falls silent after 90 s and 5 min, and the page stays. The
+page also comes up when the time has passed and no alarm was seen.
 
 ```
-scheduled --first contact after the slot time / "Start now"--> ringing (or mission, if started by hand)
-ringing   --Open / "Let's go"---------> mission   grace_until = now + 90 s
+(no row)  --the slot time has come------> waits, known from the clock
+(no row)  --first contact-------------> ringing   the earliest one that has come and has no answer
+(no row)  --"Start now"---------------> ringing   the next one, before its time
+ringing   --"Start the set"-----------> mission   grace_until = now + 90 s
 mission   --targets reached------------> completed
 mission   --counted rep---------------> mission   grace_until = now + 90 s again
 mission   --grace_until passes---------> ringing   90 s with no rep; ring_count + 1, reps kept
+ringing   --5 min unanswered-----------> ringing   grace_until = none: it waits without a sound
+ringing | mission --postponed----------> scheduled at the end of the hold, reps kept
 ringing | mission --busy skip (2/day)--> busy_skip
-ringing | mission --emergency stop-----> skipped
-ringing   --5 min unanswered, or next slot due--> missed   (decided at the next contact)
+ringing | mission --skip, end the day--> skipped
+ringing   --midnight-------------------> missed
 ```
 
 Never more than one break is open, and never more than two are passed in a day.

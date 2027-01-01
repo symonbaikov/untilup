@@ -10,6 +10,7 @@ extension StorageTests {
     @Test func theWidgetKnowsAWeekOfBreaks() throws {
         #expect(try store.glance(now: at(0), calendar: calendar) == nil)
         _ = try slotAlarm()
+        try forgetTheFirst(-300)
         let g = try glance(-300)
         #expect(g.days.count == 8)
         #expect(g.days[0].breaks == [at(0), at(1200), at(2400)])

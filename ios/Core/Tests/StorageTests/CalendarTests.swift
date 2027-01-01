@@ -6,6 +6,7 @@ import Testing
 extension StorageTests {
     /// Events in seconds from 10:00, known at `now`.
     func sync(_ events: [(Double, Double)], at now: Double) throws {
+        try forgetTheFirst(now)
         try store.syncEvents(
             events.map { DateInterval(start: at($0.0), end: at($0.1)) }, now: at(now), calendar: calendar)
         try repair(now)
@@ -81,14 +82,16 @@ extension StorageTests {
     @Test func anEventTheUserEndedDoesNotComeBack() throws {
         _ = try slotAlarm()
         try sync([(-60, 1800)], at: -3600)
+        try forgetTheFirst(0)
         let grace = try #require(try store.endHold(now: at(700), calendar: calendar))
         try sync([(-60, 1800)], at: 701)
         #expect(try day(702).hold == nil)
         #expect(try store.openBreak()?.scheduledAt == at(700))
-        guard case .ringing = try contact(grace.id, after: 800) else { Issue.record("no break"); return }
+        guard case .ringing(let id, _) = try contact(grace.id, after: 800) else { Issue.record("no break"); return }
+        try finishSet(id, at: 805)
         // A later one does count.
-        try sync([(-60, 1800), (2300, 3000)], at: 810)
-        #expect(try day(811).upcoming == [at(3000)])
+        try sync([(-60, 1800), (2300, 3300)], at: 810)
+        #expect(try day(811).upcoming == [at(2040), at(3300)])
     }
 
     @Test func theUsersOwnHoldAndAnEventAreOne() throws {
@@ -103,11 +106,10 @@ extension StorageTests {
     @Test func theBreakAfterAMeetingCanBeDoneBeforeIt() throws {
         _ = try slotAlarm()
         try sync([(-60, 1800)], at: -1000)
-        #expect(try day(-900).upcoming.first == at(1800))
-        let id = try begin(-900)
-        try repair(-899)
+        let id = try begin(-890)
+        try repair(-889)
         #expect(try store.record(id)?.scheduledAt == at(1800))
-        _ = try store.skipOpenBreaks(now: at(-880))
+        _ = try store.skipOpenBreaks(now: at(-880), calendar: calendar)
         try repair(-879)
         #expect(try day(-878).upcoming.first == at(1800))
         try finishSet(begin(-870), at: -800)
@@ -124,6 +126,7 @@ extension StorageTests {
         #expect(try ringDays()[600] == 127 & ~1)
         #expect(try proof(monday - 1500).next == at(monday - 1200))
         #expect(try day(3700).slots == 4)
+        try store.recordMissedSlots(rings: false, now: at(monday - 60), calendar: calendar)  // 9:40
         guard case .ringing(let id, _) = try contact(dueAlarm(), after: monday + 1805)
         else { Issue.record("no break"); return }
         #expect(try store.record(id)?.scheduledAt == at(monday + 1800))

@@ -32,6 +32,8 @@ extension StorageTests {
 
     @Test func aTestAlarmOpensNoBreakAndSurvivesARepair() throws {
         _ = try slotAlarm()
+        try forgetTheFirst(0)
+        try finish([600])
         let first = try store.startTest(now: at(100))
         let test = try store.startTest(now: at(110))
         #expect(test.stale == [first.id])

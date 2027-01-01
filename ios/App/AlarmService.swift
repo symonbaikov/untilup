@@ -10,11 +10,14 @@ final class AlarmService {
     struct Denied: Error {}
 
     let store: BreakStore
+    /// The time. The tests have days of their own.
+    let now: () -> Date
     private let backend: any AlarmBackend
     private var lastMatch: Task<Int, any Error>?
 
-    init(store: BreakStore, backend: any AlarmBackend) {
+    init(store: BreakStore, backend: any AlarmBackend, now: @escaping () -> Date = { .now }) {
         self.store = store
+        self.now = now
         self.backend = backend
     }
 
@@ -36,7 +39,9 @@ final class AlarmService {
             if state == .notDetermined { state = try await backend.authorize() }
             guard state == .authorized else { throw Denied() }
         }
-        _ = try await match(renewing: true) { try self.store.save(schedule, system: $0, startToday: startToday) }
+        _ = try await match(renewing: true) {
+            try self.store.save(schedule, system: $0, startToday: startToday, rings: self.access == .granted, now: self.now())
+        }
     }
 
     /// Sets alarms the system has lost, and drops ones we do not know. Returns how many
@@ -44,12 +49,12 @@ final class AlarmService {
     /// app is open: behind a locked screen there may not be the time to set all of them again.
     func repair(renewing: Bool = false) async throws -> Int {
         guard backend.authorization == .authorized else { return 0 }
-        return try await match(renewing: renewing) { try self.store.repair(system: $0) }
+        return try await match(renewing: renewing) { try self.store.repair(system: $0, now: self.now()) }
     }
 
     /// After a break was taken early, held, given back or done late, or its time has passed.
     func moveAlarms() async throws {
-        guard try store.needsRepair(system: Set(backend.alarms().map(\.id))) else { return }
+        guard try store.needsRepair(system: Set(backend.alarms().map(\.id)), now: now()) else { return }
         let lost = try await repair()
         if lost > 0 { EventLog.add("\(lost) lost alarms set again") }
     }
@@ -118,19 +123,33 @@ final class AlarmService {
 
     /// Slot alarms the schedule needs and the system does not have.
     func missingAlarms() throws -> Int {
-        try store.missingAlarms(system: Set(try backend.alarms().map(\.id)))
+        try store.missingAlarms(system: Set(try backend.alarms().map(\.id)), now: now())
     }
 
     /// The user met a ringing alarm: pressed stop or open, or came to the app.
     func contact(_ alarmID: UUID, via: String) async throws {
-        let result = try store.recordContact(alarmID: alarmID)
+        let result = try store.recordContact(alarmID: alarmID, now: now())
         EventLog.add("\(via) \(alarmID.short): \(result.logText)")
         switch result {
         case .ringing(_, let grace): try await register(grace)
-        case .alreadyHandled(let id): if let grace = try store.renewGrace(id) { try await register(grace) }
+        case .alreadyHandled(let id): if let grace = try store.renewGrace(id, now: now()) { try await register(grace) }
+        case .quiet(_, let alarms): cancel(alarms)
         case .test, .ignored: break
         }
         // For people who answer alarms and never open the app otherwise.
+        do { try await moveAlarms() } catch { EventLog.add("moving alarms failed: \(error)") }
+    }
+
+    /// The user looks at the app, whatever brought them. A break that waits is on then, also when nobody heard its alarm.
+    func arrive() async throws {
+        guard access == .granted else { return }
+        let result = try store.arrive(now: now())
+        switch result {
+        case .ringing(_, let grace): try await register(grace)
+        case .quiet(_, let alarms): cancel(alarms)
+        case .alreadyHandled, .test, .ignored: return
+        }
+        EventLog.add("a break waits: \(result.logText)")
         do { try await moveAlarms() } catch { EventLog.add("moving alarms failed: \(error)") }
     }
 
@@ -155,9 +174,13 @@ final class AlarmService {
     /// It rings in front of the open app. It rings on, and no other alarm is moved: that could silence it.
     func meet(_ alarmID: UUID) async throws {
         guard try store.isForBreak(alarmID: alarmID) else { return }
-        let result = try store.recordContact(alarmID: alarmID)
+        let result = try store.recordContact(alarmID: alarmID, now: now())
         EventLog.add("app is open, alarm \(alarmID.short): \(result.logText)")
-        if case .ringing(_, let grace) = result { try await register(grace) }
+        switch result {
+        case .ringing(_, let grace): try await register(grace)
+        case .quiet(_, let alarms): cancel(alarms)
+        case .alreadyHandled, .test, .ignored: break
+        }
     }
 
     func stopRinging(_ id: UUID) { backend.stop(id) }
@@ -180,13 +203,13 @@ final class AlarmService {
     func change(to sound: AlarmSound) async throws -> Int {
         try store.setAlarmSound(sound.name)
         let lost = try await repair(renewing: true)
-        if let at = try proof().test, at > .now { try await test() }
+        if let at = try proof().test, at > now() { try await test() }
         return lost
     }
 
     /// "Ring in one minute".
     func test() async throws {
-        let test = try store.startTest()
+        let test = try store.startTest(now: now())
         cancel(test.stale)
         do { try await backend.schedule(test.id, at: .fixed(test.at), .test, sound) } catch {
             EventLog.add("test alarm failed: \(error)")
@@ -199,7 +222,7 @@ final class AlarmService {
     }
 
     func proof() throws -> AlarmProof {
-        try store.proof(system: Set(try backend.alarms().map(\.id)))
+        try store.proof(system: Set(try backend.alarms().map(\.id)), now: now())
     }
 
     /// Replaces the grace alarm.
@@ -223,6 +246,7 @@ extension ContactResult {
         switch self {
         case .ringing(let id, _): "break \(id.short) is ringing"
         case .alreadyHandled(let id): "break \(id.short) already ringing"
+        case .quiet(let id, _): "break \(id.short) waits without a sound"
         case .test: "the test"
         case .ignored: "ignored"
         }

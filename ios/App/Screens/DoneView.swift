@@ -67,6 +67,10 @@ struct DoneView: View {
                             .type(.bodySm).foregroundStyle(AppColor.textMuted)
                     }
                 }
+                // Said, since a late one moves the rest of the day, and some of it past the end of work.
+                if !record.isExtra, model.today.upcoming.isEmpty, model.today.hold == nil {
+                    Text("That was the last break today.").type(.bodySm).foregroundStyle(AppColor.textMuted)
+                }
                 let others = model.newAwards.filter { $0 != medal }
                 if !others.isEmpty {
                     // Side by side they are seen without scrolling, unless the letters are large.

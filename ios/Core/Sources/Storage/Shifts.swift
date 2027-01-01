@@ -2,22 +2,21 @@ import Core
 import Foundation
 import GRDB
 
-/// After a late break the rest of the day moves, so that the next one comes a full interval later.
+/// After a break that was answered late the rest of the day moves, so that the next one comes a full interval later.
 /// The rule is in docs/rules.md.
 extension BreakStore {
-    /// Up to here a break is on time, and all stay where the schedule has them.
+    /// So much less than an interval is enough: the breaks stay where the schedule has them.
     static let late: Double = 120
 
-    /// Called when `id` is done. Returns the alarms of breaks that are gone; `repair` sets the new ones.
+    /// Called when `id` is answered: done, skipped or passed. What was planned while it waited is no break any more. Returns the alarms of breaks that are gone; `repair` sets the new ones.
     static func shiftRest(after id: UUID, now: Date, calendar: Calendar, _ db: Database) throws -> [UUID] {
-        guard let schedule = try schedule(db), schedule.enabled, let done = try record(id, db), !done.isExtra,
-            now.timeIntervalSince(done.scheduledAt) > late
-        else { return [] }
-        let due = done.scheduledAt, next = wholeMinute(now.addingTimeInterval(Double(schedule.interval) * 60))
-        // Steps can be read long after they were walked. Then nobody knows when it was done, and other breaks have passed.
-        guard let planned = try upcoming(schedule, now: due, calendar: calendar, db).first,
-            planned < next, now.timeIntervalSince(planned) < Grace.missedAfter,
-            let end = calendar.date(byAdding: .minute, value: schedule.endMinute, to: calendar.startOfDay(for: due)), end > due
+        guard let schedule = try schedule(db), schedule.enabled, let done = try record(id, db), !done.isExtra else { return [] }
+        let due = done.scheduledAt, interval = Double(schedule.interval) * 60, next = wholeMinute(now.addingTimeInterval(interval))
+        let planned = try upcoming(schedule, now: due, calendar: calendar, db).first
+        // After a hold the plan has a gap: a slot soon after it was held too.
+        let waited = try Bool.fetchOne(db, sql: "SELECT EXISTS (SELECT 1 FROM holds WHERE ends_at = ? AND covers_until > ends_at)", arguments: [due.ms])!
+        guard waited && now >= due || planned.map({ $0.timeIntervalSince(now) < interval - late }) == true,
+            let end = workEnd(schedule, on: due, calendar: calendar), end > due
         else { return [] }
         try db.execute(sql: "INSERT OR REPLACE INTO shifts VALUES (?, ?, ?)", arguments: [due.ms, next.ms, end.ms])
         let before = try dueAlarms(db)

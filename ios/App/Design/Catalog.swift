@@ -115,6 +115,7 @@ struct CatalogPage: View {
             CountdownCard(content: .restDay)
             HoldCard(hold: Hold(until: .now, hasBreak: true, isFromCalendar: false)) {}
             HoldCard(hold: Hold(until: .now, hasBreak: false, isFromCalendar: true)) {}
+            HoldCard(hold: Hold(until: .now, hasBreak: false, isFromCalendar: true, outlastsWork: true)) {}
         case 1:
             heading("Stats")
             StatStrip {
