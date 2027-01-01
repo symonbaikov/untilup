@@ -202,6 +202,93 @@ extension StorageTests {
         #expect(try store.endHold(now: at(3700), calendar: calendar) == nil)
     }
 
+    /// 10:00 done at 10:05 moves the rest to 10:25 and 10:45. Then a hold past the end of work: no break waits for
+    /// its end, so only the alarms of those two tell that something has to be done.
+    @Test func aHoldTakesAwayTheAlarmsOfBreaksThatMoved() throws {
+        guard case .ringing(let id, _) = try contact(slotAlarm(), after: 5) else { Issue.record("no break"); return }
+        try finishSet(id, at: 300)
+        try repair(301)
+        let system = try store.registeredAlarmIDs(), moved = try store.movedAlarmIDs()
+        #expect(try !store.needsRepair(system: system, now: at(302), calendar: calendar))
+        #expect(moved.count == 2)
+
+        #expect(try store.beginHold(minutes: 90, now: at(360), calendar: calendar) == Hold(until: at(5760), hasBreak: false, isFromCalendar: false))
+        #expect(try store.needsRepair(system: system, now: at(361), calendar: calendar))
+        let change = try store.repair(system: system, now: at(361), calendar: calendar)
+        #expect(moved.isSubset(of: change.cancel))
+        #expect(try !store.needsRepair(system: system.subtracting(change.cancel), now: at(362), calendar: calendar))
+    }
+
+    /// The phone as it is: the app looks whether there is work, and only then changes its alarms.
+    @Test(arguments: 1...5) func nothingRingsInAHold(seed: UInt64) throws {
+        var random = Noise(state: seed &+ 77)
+        let hours = Schedule(
+            workDays: .everyDay, startMinute: 560, endMinute: [900, 1080, 1320].randomElement(using: &random)!,
+            interval: [20, 30, 45, 60].randomElement(using: &random)!)
+        let start = calendar.startOfDay(for: slot)
+        var slots: [UUID: SlotAlarm] = [:], single: [UUID: Date] = [:], hold: Hold?, holds = 0
+        func set(_ grace: GraceChange?) {
+            grace?.stale.forEach { single[$0] = nil }
+            if let grace { single[grace.id] = grace.at }
+        }
+        func move(_ now: Date) throws {
+            let system = Set(slots.keys).union(single.keys)
+            guard try store.needsRepair(system: system, now: now, calendar: calendar) else { return }
+            let change = try store.repair(system: system, now: now, calendar: calendar)
+            for id in change.cancel { slots[id] = nil; single[id] = nil }
+            change.add.forEach { slots[$0.id] = $0 }
+            change.due.forEach { single[$0.id] = $0.at }
+        }
+        try store.save(hours, system: [], now: start, calendar: calendar).add.forEach { slots[$0.id] = $0 }
+        for quarter in 1..<(2 * 5760) where quarter / 4 % 1440 >= 540 {
+            let now = start.addingTimeInterval(Double(quarter) * 15), later = now.addingTimeInterval(6)
+            let c = calendar.dateComponents([.weekday, .hour, .minute], from: now)
+            var rings = single.filter { $0.value <= now }.map(\.key)
+            rings.forEach { single[$0] = nil }
+            if quarter % 4 == 0 {
+                rings += slots.values.filter {
+                    $0.minute == c.hour! * 60 + c.minute! && $0.workDays.contains(calendarWeekday: c.weekday!)
+                }.map(\.id)
+            }
+            if let until = hold?.until, now >= until { hold = nil }
+            #expect(hold == nil || rings.isEmpty, "rang at \(now), quiet until \(hold!.until)")
+            if let id = rings.first, Int.random(in: 0..<5, using: &random) > 0 {
+                switch try store.recordContact(alarmID: id, now: later, calendar: calendar) {
+                case .ringing(_, let grace): set(grace)
+                case .alreadyHandled(let open): set(try store.renewGrace(open, now: later))
+                case .test, .ignored: break
+                }
+                try move(later)
+            }
+            guard Int.random(in: 0..<12, using: &random) == 0 else { continue }
+            try store.missAbandonedBreaks(now: later).forEach { single[$0] = nil }
+            try store.recordMissedSlots(now: later, calendar: calendar)
+            if let open = try store.openBreak() {
+                let gone: [UUID]
+                switch Int.random(in: 0..<4, using: &random) {
+                case 0: gone = try store.useMeetingPass(open.id, now: later, calendar: calendar) ?? []
+                case 1: gone = try store.skipOpenBreaks(now: later)
+                default:
+                    guard case .completed(let alarms) = try store.saveReps(
+                        open.id, .squats, done: 10, now: later, calendar: calendar)
+                    else { Issue.record("not done"); return }
+                    gone = alarms
+                }
+                gone.forEach { single[$0] = nil }
+            } else if hold != nil {
+                if Int.random(in: 0..<10, using: &random) == 0 {
+                    set(try store.endHold(now: later, calendar: calendar))
+                    hold = nil
+                }
+            } else if let next = try store.beginHold(minutes: 90, now: later, calendar: calendar) {
+                hold = next
+                holds += 1
+            }
+            try move(later)
+        }
+        #expect(holds > 0)
+    }
+
     /// Three days, minute by minute: holds, early starts, answers and changes of mind.
     @Test(arguments: 1...20) func holdsAddUp(seed: UInt64) throws {
         var random = Noise(state: seed &+ 1000)

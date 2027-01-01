@@ -49,7 +49,7 @@ final class AlarmService {
 
     /// After a break was taken early, held, given back or done late, or its time has passed.
     func moveAlarms() async throws {
-        guard try store.needsRepair() else { return }
+        guard try store.needsRepair(system: Set(backend.alarms().map(\.id))) else { return }
         let lost = try await repair()
         if lost > 0 { EventLog.add("\(lost) lost alarms set again") }
     }

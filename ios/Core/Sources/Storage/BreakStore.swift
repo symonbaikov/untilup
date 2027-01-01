@@ -97,9 +97,11 @@ public final class BreakStore: Sendable {
     }
 
     /// A break was taken early, held or given back, or its time has passed: `repair` has work to do.
-    public func needsRepair(now: Date = .now, calendar: Calendar = .current) throws -> Bool {
+    /// So it has when the system holds an alarm nobody here knows: that of a break that moved, and then went with a hold.
+    public func needsRepair(system: Set<UUID> = [], now: Date = .now, calendar: Calendar = .current) throws -> Bool {
         try db.read { db in
             guard let schedule = try Self.schedule(db) else { return false }
+            if try !system.isSubset(of: Self.registrations(db)) { return true }
             let rows = try Row.fetchAll(
                 db, sql: "SELECT minute_of_day, work_days FROM alarm_registrations WHERE kind = 'slot'")
             let registered = Dictionary(uniqueKeysWithValues: rows.map { ($0[0] as Int, $0[1] as Int) })
